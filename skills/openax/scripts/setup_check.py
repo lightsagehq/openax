@@ -423,7 +423,8 @@ def said(raw: str) -> str:
         else:
             error = item.get("error")
             if isinstance(error, dict):
-                error = error.get("message") or (error.get("data") or {}).get("message")
+                data = error.get("data")
+                error = error.get("message") or (data.get("message") if isinstance(data, dict) else data)
             message = item.get("message")
             found = error or (message.get("errorMessage") if isinstance(message, dict) else message)
         # A bare code such as authentication_failed comes with a sentence that says more.
@@ -441,6 +442,9 @@ def local_test(agent: str, model: str = "") -> Optional[str]:
             meta = run_agent.run_one(spec, out)
         except OSError:
             return "launch_failed"
+        except (AttributeError, TypeError, ValueError, KeyError):
+            # A CLI can emit a trace the runner cannot decode.
+            return "failed"
         folder = os.path.join(out, agent, "test-run")
         if not meta.get("error"):
             return None if read(os.path.join(folder, "answer.md")).strip() else "failed"

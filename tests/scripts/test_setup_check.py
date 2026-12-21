@@ -350,6 +350,23 @@ echo '{"type":"result","is_error":false,"result":"OK"}'
         self.assertEqual(problem(result, "opencode")["status"], "signed_out")
         self.assertNotIn("dummy-private-value", json.dumps(result))
 
+    def test_unreadable_provider_events_preserve_other_probe_results(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"PATH": d}):
+            for binary, event in {
+                "opencode": '{"type":"text","part":{"text":"OK"}}',
+                "codex": '{"type":"turn.failed","error":{"data":"upstream unavailable"}}',
+                "claude": '[]',
+            }.items():
+                path = os.path.join(d, binary)
+                with open(path, "w") as f:
+                    f.write(f"#!/bin/sh\necho '{event}'\n")
+                os.chmod(path, 0o700)
+            result = setup_check.check(["claude-code", "codex", "opencode"], local=[], test_run=True)
+        self.assertEqual(result["ready"], ["opencode"])
+        self.assertEqual(problem(result, "codex")["status"], "failed")
+        self.assertEqual(problem(result, "claude-code")["status"], "failed")
+        self.assertNotIn("upstream unavailable", json.dumps(result))
+
     def test_reads_why_each_agent_failed(self):
         # Real output from signed-out agents, trimmed; the usage limit is Codex's event with its own text.
         cases = {
