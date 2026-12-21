@@ -108,7 +108,7 @@ python3 <this skill's folder>/scripts/cli_runs.py import .lightsage/runs/<newest
   commands become the eval's `setup`, which the CLI runs in the container
   before the agent. A CLI from before `setup` (0.13.0 and earlier) can't
   run them: `config` then leaves those evals out, lists them under
-  `needs_newer_cli` and prints the fix. Ask the user to run `brew upgrade lightsage`, then run `config`
+  `needs_newer_cli` and prints the fix. Ask the user to update the CLI that way, then run `config`
   again; if they'd rather not, say in the report which evals didn't run.
 - Load the keys file in the same command as `lightsage`; the CLI reads keys
   only from the environment.

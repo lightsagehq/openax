@@ -293,7 +293,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         if dropped:
             summary["needs_newer_cli"] = [r["ids"][d] for d in dropped]
             summary["fix"] = ("This Lightsage CLI can't run setup commands, which need a version newer than 0.13.0: "
-                              "run `brew upgrade lightsage`, then config again")
+                              "run `brew upgrade lightsage` (or the CLI's install script again, if it wasn't installed "
+                              "with Homebrew), then config again")
         print(json.dumps(summary, indent=2))
         return 0
 

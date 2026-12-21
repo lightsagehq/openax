@@ -51,6 +51,9 @@ KEYS_FILE = "~/.config/lightsage/agent-keys.env"
 CLAUDE_KEY_URL = "https://platform.claude.com/settings/keys"
 OPENAI_KEY_URL = "https://platform.openai.com/api-keys"
 DONE = "Pick this once it's done, and the check runs again."
+INSTALL_SCRIPT = "curl -fsSL https://raw.githubusercontent.com/lightsagehq/lightsage-cli/main/scripts/install.sh | bash"
+# Where the install script puts the CLI when it can't write to /usr/local/bin, which is often not on PATH.
+SCRIPT_DIR = "~/.local/bin"
 NAMES = {"claude-code": "Claude Code", "codex": "Codex", "opencode": "OpenCode", "pi": "Pi"}
 OPENROUTER_KEY_URL = "https://openrouter.ai/settings/keys"
 
@@ -145,10 +148,16 @@ def ask(problem: Dict[str, Any]) -> Dict[str, Any]:
             {"label": "Try again", "description": f"Run `lightsage doctor` in a terminal to see where it stops. {DONE}"},
             LOCAL_OPTION,
         ]
+    elif check == "cli" and problem.get("status") == "not_on_path":
+        problem["question"] = f"The Lightsage CLI is installed in {SCRIPT_DIR}, but that folder isn't on your PATH."
+        problem["options"] = [
+            {"label": "Add it to PATH", "description": f"{problem['fix']}. {DONE}"},
+            LOCAL_OPTION,
+        ]
     elif check == "cli" and problem.get("status") == "failed":
         problem["question"] = "This Lightsage CLI can't check agents yet. It needs a newer version."
         problem["options"] = [
-            {"label": "Update the Lightsage CLI", "description": f"Run `brew upgrade lightsage`. {DONE}"},
+            {"label": "Update the Lightsage CLI", "description": f"Run `brew upgrade lightsage`, or `{INSTALL_SCRIPT}` if you didn't install it with Homebrew. {DONE}"},
             LOCAL_OPTION,
         ]
     elif check == "cli":
@@ -156,7 +165,8 @@ def ask(problem: Dict[str, Any]) -> Dict[str, Any]:
                                "so runs can't touch your machine. It isn't installed.")
         problem["options"] = [
             {"label": "Install the Lightsage CLI (recommended)",
-             "description": f"Run `brew install lightsagehq/tools/lightsage`, and have Docker running. {DONE}"},
+             "description": "Run `brew install lightsagehq/tools/lightsage`. If you don't have Homebrew or it stops with an error, "
+             f"run `{INSTALL_SCRIPT}` instead. Have Docker running. {DONE}"},
             LOCAL_OPTION,
         ]
     elif check == "installed":
@@ -299,7 +309,12 @@ def check(agents: List[str], which: Callable[[str], Optional[str]] = shutil.whic
     result = local_check(on_machine, which, run) if on_machine else {"ready": [], "runners": {}, "problems": []}
     if not in_docker:
         return result
-    if not which("lightsage"):
+    if not which("lightsage") and which(os.path.expanduser(f"{SCRIPT_DIR}/lightsage")):
+        cli = {"ready": [], "runners": {}, "problems": [ask({
+            "check": "cli", "status": "not_on_path", "message": f"The Lightsage CLI is in {SCRIPT_DIR}, which isn't on PATH",
+            "fix": "Add `export PATH=\"$HOME/.local/bin:$PATH\"` to your shell profile (~/.zshrc or ~/.bashrc), "
+                   "then restart your coding agent and continue this chat"})]}
+    elif not which("lightsage"):
         cli = {"ready": [], "runners": {}, "problems": [ask({
             "check": "cli", "status": "missing", "message": "The Lightsage CLI isn't installed",
             "fix": "brew install lightsagehq/tools/lightsage"})]}
