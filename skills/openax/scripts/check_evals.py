@@ -31,9 +31,8 @@ Once any eval has a realism score, every eval needs one, and `realism_by`
 must say who gave them: `subagent`, or `self` with `realism_why_self`.
 
 --offline skips fetching sources and packages. --previous, on a rerun, takes
-the last evals.json or bundle and warns about any eval whose surface or first
-prompt changed: Lightsage matches evals by them, so it adds that eval as a new
-one with no history and keeps the old one.
+the last evals.json or bundle. Lightsage matches evals by `id`: an id that
+changed is an error, and a changed surface or first prompt a warning.
 """
 
 from __future__ import annotations

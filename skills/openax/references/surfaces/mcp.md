@@ -60,5 +60,10 @@ what to send instead.
 
 ## Runner extras
 
-`mcp_config`. Most servers need a key. Without one, run only evals that
+`mcp_config`. In Docker, the Lightsage CLI takes one server per eval. A remote
+one must use HTTP and an `Authorization: Bearer ${NAME}` header, so a remote
+server that needs no login can't run there. A local one gets each variable
+under its own name, such as `{"LUMEN_API_KEY": "${LUMEN_API_KEY}"}`.
+
+Most servers need a key. Without one, run only evals that
 need no login, and say in the report which evals didn't run and why.

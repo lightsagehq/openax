@@ -240,6 +240,19 @@ class PretestTest(unittest.TestCase):
         self.run_it("check", ev("QS-01", "Changed with Lumen."), ev("QS-02"))
         self.assertIn("run pretest.py answer first", self.grade(QS_01=good)[1])
 
+    def test_claude_answers_on_the_login_and_on_the_key_only_without_one(self):
+        def status(logged_in):
+            return mock.Mock(stdout=json.dumps({"loggedIn": logged_in}))
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "k"}):
+            with mock.patch.object(pretest.subprocess, "run", return_value=status(True)) as run:
+                self.assertNotIn("ANTHROPIC_API_KEY", pretest.answer_env("claude-code"))
+            self.assertNotIn("ANTHROPIC_API_KEY", run.call_args[1]["env"], "status must report the login, not the key")
+            with mock.patch.object(pretest.subprocess, "run", return_value=mock.Mock(stdout="not JSON")):
+                self.assertNotIn("ANTHROPIC_API_KEY", pretest.answer_env("claude-code"))
+            with mock.patch.object(pretest.subprocess, "run", return_value=status(False)), contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(pretest.answer_env("claude-code")["ANTHROPIC_API_KEY"], "k")
+            self.assertIn("use ANTHROPIC_API_KEY", out.getvalue())
+
     def test_a_stop_keeps_the_answers_so_far_and_edits_made_meanwhile(self):
         evals = [ev(f"QS-{n:02}") for n in range(1, 9)]
         asked = []

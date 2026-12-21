@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check the URLs coding agents cited, and count which product they picked.
 
-    python3 picks.py urls ax/picks/answers --domain example.com [--domain docs.example.com] [--out ax/picks/urls.json]
-    python3 picks.py tally ax/picks/results.json
+    python3 picks.py urls ax/runs/<date> --domain example.com [--domain docs.example.com] [--out ax/runs/<date>/cited-urls.json]
+    python3 picks.py tally ax/runs/<date>/results.json
 
 `urls` reads every answer file (*.md, *.txt) under a folder, finds the URLs,
 and fetches the ones on your domains the way an agent would. For each one that

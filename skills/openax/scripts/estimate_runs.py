@@ -44,12 +44,14 @@ TOKENS_PER_RUN = {"answer": 150_000, "build": 250_000}
 def estimate(specs: List[Dict[str, Any]], brand: Dict[str, Any]) -> Dict[str, Any]:
     runners = brand.get("runners") or {}
     agents = brand.get("agents") or sorted({s["agent"] for s in specs})
-    ids = {s["id"]: s for s in specs}
     per_agent = {}
     for agent in agents:
         counts = {"answer": 0, "build": 0}
-        for s in ids.values():
-            counts[s["mode"]] += 1
+        for s in specs:
+            if s["agent"] == agent:
+                counts[s["mode"]] += 1
+        if not any(counts.values()):
+            continue
         tokens = sum(TOKENS_PER_RUN[m] * n for m, n in counts.items())
         per_agent[agent] = {"runner": runners.get(agent, "cli"), "runs": sum(counts.values()), **counts,
                             "tokens_low": tokens // 2, "tokens_high": tokens * 2}

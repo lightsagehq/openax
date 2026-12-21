@@ -11,7 +11,7 @@ also checks llms.txt, robots.txt rules for agents, Markdown copies of pages
 Usage:
 
     python3 agent_fetch_check.py https://example.com/docs --pages 15 \
-        --out ax/docs-check.json
+        --out ax/site-check.json
 """
 
 from __future__ import annotations

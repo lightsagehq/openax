@@ -34,5 +34,11 @@ jobs:
         run: ${{ matrix.python }} --version
       - name: Repo checks
         run: ${{ matrix.python }} -m unittest discover -s tests -v
+      # One test checks the config we write against the real CLI; without it, that test is skipped.
+      - if: runner.os == 'Linux'
+        name: Install the Lightsage CLI
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/lightsagehq/lightsage-cli/main/scripts/install.sh | bash
+          lightsage version
       - name: Script tests
         run: ${{ matrix.python }} -I -m unittest discover -s tests/scripts -v

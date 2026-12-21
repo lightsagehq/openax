@@ -170,14 +170,30 @@ def closed_book(agent: str, model: Optional[str]) -> list[str]:
     return [c.replace('web_search="live"', 'web_search="disabled"') for c in run_agent.codex_command(spec)["cmd"]]
 
 
-def ask(agent: str, model: Optional[str], prompt: str) -> tuple[str, Optional[str]]:
+def answer_env(agent: str) -> dict[str, str]:
+    """Claude Code answers on the user's login; on ANTHROPIC_API_KEY only when it says there is no login."""
+    if agent != "claude-code" or not os.environ.get("ANTHROPIC_API_KEY"):
+        return dict(os.environ)
+    env = run_agent.claude_login_env()
+    try:
+        proc = subprocess.run(["claude", "auth", "status"], env=env, text=True, timeout=30,
+                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        if json.loads(proc.stdout).get("loggedIn") is not False:
+            return env
+    except (OSError, ValueError, AttributeError, subprocess.TimeoutExpired):
+        return env  # a wrapper or an old version: never bill the key on a guess
+    print("Claude Code isn't signed in here, so these answers use ANTHROPIC_API_KEY.", flush=True)
+    return dict(os.environ)
+
+
+def ask(agent: str, model: Optional[str], prompt: str, env: Optional[dict[str, str]] = None) -> tuple[str, Optional[str]]:
     """The answer, and why there is none."""
     with tempfile.TemporaryDirectory(prefix="openax-") as work, tempfile.TemporaryDirectory() as out:
         raw = os.path.join(out, "raw.jsonl")
         try:
             with open(raw, "w", encoding="utf-8") as fh:
                 proc = subprocess.run(closed_book(agent, model), cwd=work, input=prompt, text=True, stdout=fh,
-                                      stderr=subprocess.STDOUT, timeout=ANSWER_TIMEOUT)
+                                      stderr=subprocess.STDOUT, timeout=ANSWER_TIMEOUT, env=env)
         except subprocess.TimeoutExpired:
             return "", f"took over {ANSWER_TIMEOUT} seconds"
         summary = normalize_trace.normalize(run_agent.READERS[agent], raw, out)
@@ -338,12 +354,13 @@ def cmd_answer(ax: str, evals: list[dict[str, Any]], keys: set[str], saved: dict
     todo = [ev for ev in evals if ev.get("prompts")
             and not (done.get(ev["key"], {}).get("id") == answer_id(ev) and os.path.isfile(path(ev)))]
     failed, streak = 0, 0
+    env = answer_env(agent) if todo else None
     print(f"Asking {agent}{f' ({model})' if model else ''} {len(todo)} prompts with no web and no tools.", flush=True)
     for at in range(0, len(todo), WORKERS):
         batch = todo[at:at + WORKERS]
         with cf.ThreadPoolExecutor(WORKERS) as pool:
             answers = list(pool.map(
-                lambda ev: ask(agent, model, question(ev, (setups.get(ev["key"]) or {}).get("files") or {})), batch))
+                lambda ev: ask(agent, model, question(ev, (setups.get(ev["key"]) or {}).get("files") or {}), env), batch))
         for ev, (text, error) in zip(batch, answers):
             if error:
                 failed, streak = failed + 1, streak + 1

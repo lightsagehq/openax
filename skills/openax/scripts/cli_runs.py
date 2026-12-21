@@ -2,20 +2,22 @@
 """Run the specs on several agents with the Lightsage CLI, and read its results into the run folder.
 
     python3 cli_runs.py config ax/runs/<date>/specs.json --brand ax/brand.json
-    (cd ax/runs/<date> && <the `check` command config printed>)
+    (cd ax/runs/<date> && <each command in `checks` config printed>)
     python3 cli_runs.py import ax/runs/<date>/.lightsage/runs/<session>
 
 `config` writes a lightsage.yaml (JSON is valid YAML) with one prompt per answer
 spec and one eval per eval spec (a build, or a docs eval in answer mode, which
-runs in the CLI's container like any eval), and prints the `check` command that
-runs them on every agent in brand.json. It takes only specs the user approved
-(estimate_runs.py --approve). An agent without a model in brand.json is
+runs in the CLI's container like any eval), and prints the command that runs
+them, in `checks`. The CLI runs everything in a file on every agent it's given,
+so agents with different specs get their own file (lightsage-2.yaml and so on).
+It takes only specs the user approved (estimate_runs.py --approve). An agent without a model in brand.json is
 named by its harness alone in `--agents`, so the CLI runs the default model
 the user's login can run; lightsage.yaml itself takes only full agent IDs.
 A spec's setup
 commands become the eval's `setup`, which the CLI runs in the container before
 the agent. A CLI too old for `setup` gets the config without those evals, and
-`config` lists them under `needs_newer_cli`.
+`config` lists them under `needs_newer_cli`. An MCP eval the CLI can't take is
+left out too, with the reason under `cant_run`: one bad eval stops the whole file.
 `import` writes the same folders run_agent.py does: answer.md, trace.jsonl,
 raw.jsonl, files/ and meta.json, plus cli.json with what the CLI captured and its
 judge's verdicts, which check_results.py compares with step 5's grades.
@@ -28,10 +30,11 @@ import argparse
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import approval  # noqa: E402
@@ -52,18 +55,40 @@ def agent_ids(brand: Dict[str, Any]) -> List[str]:
             if runner_for(brand, a) == "cli"]
 
 
-def mcp_entry(path: str) -> Dict[str, Any]:
+def by_agents(specs: List[Dict[str, Any]], brand: Dict[str, Any]) -> List[Tuple[List[str], List[Dict[str, Any]]]]:
+    """The CLI's agents grouped by the specs they have, since a file runs everything in it on every agent."""
+    groups: Dict[frozenset, List[str]] = {}
+    for agent in brand.get("agents", []):
+        ids = frozenset(s["id"] for s in specs if s["agent"] == agent)
+        if ids and runner_for(brand, agent) == "cli":
+            groups.setdefault(ids, []).append(agent)
+    return [(agents, [s for s in specs if s["agent"] in agents]) for agents in groups.values()]
+
+
+BEARER = re.compile(r"Bearer \$\{([A-Z_][A-Z0-9_]*)\}")
+
+
+def mcp_entry(path: str) -> Tuple[Dict[str, Any], str]:
+    """The eval's server as lightsage.yaml takes it, and why the CLI can't run it ("" when it can)."""
     with open(path) as f:
         servers = json.load(f).get("mcpServers", {})
+    if len(servers) != 1:
+        return {}, f"the CLI takes one MCP server per eval, and this one has {len(servers)}"
     name, server = next(iter(servers.items()))
-    entry: Dict[str, Any] = {"name": name}
     if server.get("url"):
-        entry["url"] = server["url"]
-    else:
-        entry["command"] = " ".join([server["command"], *server.get("args", [])])
-    if server.get("env"):
-        entry["env"] = sorted(server["env"])
-    return entry
+        headers = server.get("headers") or {}
+        token = BEARER.fullmatch(str(next(iter(headers.values()), "")))
+        if server.get("type") == "sse" or [h.lower() for h in headers] != ["authorization"] or not token:
+            return {}, "the CLI takes a remote MCP server only over HTTP, with an `Authorization: Bearer ${NAME}` header and no other"
+        return {"name": name, "url": server["url"], "tokenEnv": token[1]}, ""
+    entry: Dict[str, Any] = {"name": name, "command": shlex.join([server["command"], *server.get("args", [])])}
+    env = server.get("env") or {}
+    renamed = sorted(k for k, v in env.items() if v != f"${{{k}}}")
+    if renamed:
+        return {}, f"the CLI passes a variable under its own name, so {renamed[0]} must be ${{{renamed[0]}}}"
+    if env:
+        entry["env"] = sorted(env)
+    return entry, ""
 
 
 def criteria(ev: Dict[str, Any]) -> List[str]:
@@ -77,7 +102,7 @@ def config(specs: List[Dict[str, Any]], brand: Dict[str, Any], evals: Optional[D
     by_key = {e["key"]: e for e in (evals or {}).get("evals", [])}
     names = re.compile(r"\b(" + "|".join(re.escape(n) for n in [brand["name"], *brand.get("aliases", [])]) + r")\b", re.I)
     prompts, evals, ids = [], [], {}
-    seen = set()
+    seen, secrets, cant_run = set(), set(), {}
     for s in specs:
         if s["id"] in seen:
             continue
@@ -93,7 +118,12 @@ def config(specs: List[Dict[str, Any]], brand: Dict[str, Any], evals: Optional[D
         ev: Dict[str, Any] = {"id": cid, "name": source.get("name") or s["id"], "prompt": prompt, "kind": "custom",
                               "criteria": criteria(source) or ["Pass if it does what the prompt asks."]}
         if s.get("mcp_config"):
-            ev["kind"], ev["mcp"] = "mcp", mcp_entry(os.path.join(base, s["mcp_config"]))
+            entry, why = mcp_entry(os.path.join(base, s["mcp_config"]))
+            if why:
+                cant_run[s["id"]] = why
+                continue
+            ev["kind"], ev["mcp"] = "mcp", entry
+            secrets.update(entry.get("env") or [], [entry["tokenEnv"]] if "tokenEnv" in entry else [])
         setup = (s.get("start") or {}).get("setup_commands") or []
         if setup:
             ev["setup"] = list(setup)
@@ -107,10 +137,12 @@ def config(specs: List[Dict[str, Any]], brand: Dict[str, Any], evals: Optional[D
         "agents": [a for a in agent_ids(brand) if ":" in a],
         "samples": 1,
         "parallel": 2,
+        "secrets": sorted(secrets),
         "prompts": prompts,
         "evals": evals,
     }
-    return {"config": cfg, "ids": ids, "agents": agent_ids(brand), "timeout_min": max(timeouts or [900]) // 60}
+    return {"config": cfg, "ids": ids, "agents": agent_ids(brand), "timeout_min": max(timeouts or [900]) // 60,
+            "cant_run": cant_run}
 
 
 def check_command(config_name: str, agents: List[str], timeout_min: int) -> str:
@@ -281,17 +313,29 @@ def main(argv: Optional[List[str]] = None) -> int:
         if os.path.exists(a.evals):
             with open(a.evals) as f:
                 evals = json.load(f)
-        r = config(specs, brand, evals)
-        with open(a.out, "w") as f:
-            json.dump(r["config"], f, indent=2)
-        with open(os.path.join(os.path.dirname(a.out), IDS_FILE), "w") as f:
-            json.dump(r["ids"], f, indent=2)
-        dropped = without_unsupported_setup(r["config"], a.out) if shutil.which("lightsage") else []
-        summary = {"config": a.out, "agents": r["agents"], "prompts": len(r["config"]["prompts"]),
-                   "evals": len(r["config"]["evals"]), "timeout_min": r["timeout_min"],
-                   "check": check_command(os.path.basename(a.out), r["agents"], r["timeout_min"]) if r["agents"] else None}
+        checks, ids, dropped, cant_run = [], {}, set(), {}
+        for n, (agents, own) in enumerate(by_agents(specs, brand), 1):
+            r = config(own, dict(brand, agents=agents), evals)
+            stem, ext = os.path.splitext(a.out)
+            path = a.out if n == 1 else f"{stem}-{n}{ext}"
+            with open(path, "w") as f:
+                json.dump(r["config"], f, indent=2)
+            ids.update(r["ids"])
+            cant_run.update(r["cant_run"])
+            if shutil.which("lightsage"):
+                dropped.update(r["ids"][d] for d in without_unsupported_setup(r["config"], path))
+            prompts, evs = len(r["config"]["prompts"]), len(r["config"]["evals"])
+            if prompts + evs:
+                checks.append({"config": path, "agents": r["agents"], "prompts": prompts, "evals": evs,
+                               "timeout_min": r["timeout_min"],
+                               "command": check_command(os.path.basename(path), r["agents"], r["timeout_min"])})
+        with open(os.path.join(os.path.dirname(os.path.abspath(a.out)), IDS_FILE), "w") as f:
+            json.dump(ids, f, indent=2)
+        summary: Dict[str, Any] = {"checks": checks}
+        if cant_run:
+            summary["cant_run"] = cant_run
         if dropped:
-            summary["needs_newer_cli"] = [r["ids"][d] for d in dropped]
+            summary["needs_newer_cli"] = sorted(dropped)
             summary["fix"] = ("This Lightsage CLI can't run setup commands, which need a version newer than 0.13.0: "
                               "run `brew upgrade lightsage` (or the CLI's install script again, if it wasn't installed "
                               "with Homebrew), then config again")

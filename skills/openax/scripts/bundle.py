@@ -34,6 +34,7 @@ from urllib import parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_evals  # noqa: E402
 import check_prompts  # noqa: E402
+from run_agent import runner_for  # noqa: E402
 
 SCHEMA = "openax.bundle/v1"
 VERSION = "0.2.0"
@@ -130,7 +131,7 @@ def build(ax: str) -> dict[str, Any]:
         "schema": SCHEMA,
         "bundle_id": str(uuid.uuid4()),
         "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "generator": {"name": "openax", "version": VERSION, "runner": "claude-cli"},
+        "generator": {"name": "openax", "version": VERSION, "runner": ",".join(sorted({runner_for(brand, a) for a in brand.get("agents") or []})) or "cli"},
         "brand": _keep("brand", brand),
         "competitors": [_keep("competitors", c) for c in brand.get("competitors") or []],
         "topics": [_keep("topics", t) for t in setup.get("topics") or []],

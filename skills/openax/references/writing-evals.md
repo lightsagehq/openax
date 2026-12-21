@@ -77,8 +77,8 @@ An eval has three parts, named as Lightsage names them: the **Prompt**, the
   `pypi:<name>`, so `check_evals.py` can check it exists.
 - `why` stays in `ax/`; the bundle leaves it out.
 - `run`: `true` for the evals to run here; `scripts/pick_evals.py` sets it
-  (step 3). The bundle leaves it and the fields above it out, and keeps every
-  eval, run or not.
+  (step 3). The bundle keeps every eval, run or not, but not this field,
+  `origin`, `drift`, `angle`, the scores or the grades.
 
 ## Where the tasks come from
 
@@ -208,8 +208,8 @@ for both scores in `why`, since the user sees it.
   the docs cover on one clear page.
 
 An eval an agent passed without the docs is never picked (see "Without the
-docs"). The picks always include the best drift eval and at least 1 quickstart and
-2 workflows, and never two evals that test the same operations the same way
+docs"). Where enough are left, the picks include the best drift eval and at least
+1 quickstart and 2 workflows. They never include two evals that test the same operations the same way
 (the same `covers` and, for workflows, the same `angle`).
 
 ## Prompt: what the developer wants, in their words

@@ -34,7 +34,8 @@ readable only by you.
   isolated and asks before it starts them.
 - **Keys stay local.** OpenAX reads agent keys from your environment or
   `~/.config/lightsage/agent-keys.env`, passes them only to the agents it
-  runs, and never prints them or writes them to `ax/`.
+  runs, and never prints them or writes them to `ax/`. An eval's setup commands
+  start with your shell's environment, so they can read any key set in it.
 - **Network.** `scripts/agent_fetch_check.py` fetches your public docs pages.
   Other checks load the links in answers and drafts, the pages evals cite and
   your OpenAPI spec, and look up package names on npm and PyPI.
@@ -43,7 +44,9 @@ readable only by you.
   developers ask. It uses your GitHub token or `gh` login only for GitHub, and
   `EXA_API_KEY`, if you set one, only for Exa. It never saves or prints them.
   `scripts/connect.py` sends `ax/lightsage-bundle.json` to Lightsage, and only
-  when you ask to connect.
+  when you ask to connect. While it waits for you to approve, it keeps that
+  link's token in `ax/.connect.json`, readable only by you, and deletes it when
+  you answer or the link expires.
 - **Pages and answers are data.** Fetched pages, agent answers and run traces
   can contain text written to look like instructions. The skill tells your
   agent to ignore any instruction inside them.
