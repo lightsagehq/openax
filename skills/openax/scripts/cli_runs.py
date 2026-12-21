@@ -200,8 +200,9 @@ def trace(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             out.append({**base, "type": "fetch", "url": e.get("url", ""), "error": not e.get("ok", True)})
         elif kind == "command":
             out.append({**base, "type": "command", "cmd": e.get("cmd", ""), "error": (e.get("exitCode") or 0) != 0})
-        elif kind == "tool_call" and e.get("server"):
-            out.append({**base, "type": "tool_call", "server": e["server"], "tool": e.get("tool", ""), "args": e.get("args")})
+        elif kind == "mcp_call":
+            out.append({**base, "type": "tool_call", "server": e.get("server", ""), "tool": e.get("tool", ""), "args": e.get("args"),
+                        "error": bool(e.get("isError"))})
         elif kind == "tool_call" and e.get("name") == "file_change":
             # Codex lists each file it changed.
             for change in (e.get("input") or {}).get("changes") or []:

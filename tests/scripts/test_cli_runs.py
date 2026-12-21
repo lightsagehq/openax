@@ -242,7 +242,8 @@ class Import(unittest.TestCase):
     def test_trace_maps_search_fetch_and_mcp(self):
         events = [{"seq": 1, "type": "web_search", "query": "email api", "results": [{"url": "https://lumen.dev"}]},
                   {"seq": 2, "type": "web_fetch", "url": "https://lumen.dev/docs", "ok": False},
-                  {"seq": 3, "type": "tool_call", "name": "mcp__lumen__send", "server": "lumen", "tool": "send", "args": {}},
+                  {"seq": 2, "callId": "a", "type": "tool_call", "name": "mcp__lumen__send", "input": {}},
+                  {"seq": 3, "callId": "a", "type": "mcp_call", "output": "sent", "server": "lumen", "tool": "send", "args": {}},
                   {"seq": 4, "type": "tool_call", "name": "Bash", "input": {"command": "ls"}},
                   {"seq": 5, "type": "tool_result", "output": "x"},
                   {"seq": 6, "type": "tool_call", "name": "file_change", "input": {"changes": [{"kind": "add", "path": "/workspace/send.js"}]}},
