@@ -122,6 +122,22 @@ class FromDoctor(unittest.TestCase):
         self.assertIn("colima start", docker["options"][0]["description"])
         self.assertFalse([p for p in r["problems"] if p["check"] == "image"], "a skipped image check isn't a problem")
 
+    def test_installing_and_updating_work_without_homebrew(self):
+        script = "lightsage-cli/main/scripts/install.sh | bash"
+        install = problem(setup_check.check(["codex"], which(), with_cli("")), check="cli")
+        self.assertEqual(install["status"], "missing")
+        self.assertIn("brew install lightsagehq/tools/lightsage", install["options"][0]["description"])
+        self.assertIn(script, install["options"][0]["description"])
+        update = problem(setup_check.check(["codex"], which("lightsage"), with_cli("unknown command")), check="cli")
+        self.assertEqual(update["status"], "failed")
+        self.assertIn(script, update["options"][0]["description"])
+
+    def test_a_cli_the_install_script_left_off_path_is_found(self):
+        found = which(os.path.expanduser("~/.local/bin/lightsage"))
+        p = problem(setup_check.check(["codex"], found, with_cli("")), check="cli")
+        self.assertEqual((p["status"], labels(p)), ("not_on_path", ["Add it to PATH", "Run on this machine (not isolated)"]))
+        self.assertIn(".local/bin:$PATH", p["options"][0]["description"])
+
     def test_docker_not_installed_says_to_install_it(self):
         # doctor's text when there's no docker binary (lightsage-cli runner/docker and commands/doctor).
         report = json.dumps({"ok": False, "checks": [
