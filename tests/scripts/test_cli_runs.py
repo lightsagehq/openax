@@ -45,7 +45,7 @@ class Config(unittest.TestCase):
         self.dir = tempfile.mkdtemp()
         self.mcp = os.path.join(self.dir, "mcp.json")
         with open(self.mcp, "w") as f:
-            json.dump({"mcpServers": {"lumen": {"command": "npx", "args": ["-y", "@lumen/mcp"], "env": {"LUMEN_KEY": "x"}}}}, f)
+            json.dump({"mcpServers": {"lumen": {"command": "npx", "args": ["-y", "@lumen/mcp"], "env": {"LUMEN_KEY": "${LUMEN_KEY}"}}}}, f)
         self.specs = [dict(s, mcp_config=self.mcp) if s.get("mcp_config") else s for s in SPECS]
 
     def tearDown(self):
@@ -81,28 +81,74 @@ class Config(unittest.TestCase):
         self.assertEqual(evals["qs-01"]["name"], "Send a receipt")
 
     def test_mcp_eval_names_the_server_and_only_env_names(self):
-        ev = {e["id"]: e for e in cli_runs.config(self.specs, BRAND, EVALS)["config"]["evals"]}["qs-02"]
+        cfg = cli_runs.config(self.specs, BRAND, EVALS)["config"]
+        ev = {e["id"]: e for e in cfg["evals"]}["qs-02"]
+        self.assertEqual(cfg["secrets"], ["LUMEN_KEY"])
         self.assertEqual(ev["kind"], "mcp")
         self.assertEqual(ev["mcp"], {"name": "lumen", "command": "npx -y @lumen/mcp", "env": ["LUMEN_KEY"]})
+
+    def entry(self, *servers):
+        with open(self.mcp, "w") as f:
+            json.dump({"mcpServers": {f"s{n}": s for n, s in enumerate(servers)}}, f)
+        return cli_runs.mcp_entry(self.mcp)
+
+    def test_a_remote_mcp_server_gets_its_token(self):
+        remote = {"type": "http", "url": "https://mcp.lumen.dev", "headers": {"Authorization": "Bearer ${LUMEN_API_KEY}"}}
+        self.assertEqual(self.entry(remote), ({"name": "s0", "url": "https://mcp.lumen.dev", "tokenEnv": "LUMEN_API_KEY"}, ""))
+        self.assertEqual(cli_runs.config(self.specs, BRAND, EVALS)["config"]["secrets"], ["LUMEN_API_KEY"])
+
+    def test_mcp_servers_the_cli_cant_take_are_left_out_with_the_reason(self):
+        url, local = {"type": "http", "url": "https://mcp.lumen.dev"}, {"command": "npx"}
+        for servers in ([url], [dict(url, headers={"X-Key": "${K}"})], [local, local], [dict(local, env={"KEY": "${OTHER}"})],
+                        [dict(url, headers={"Authorization": "Bearer ${K}", "X-Team": "${T}"})],
+                        [dict(url, type="sse", headers={"Authorization": "Bearer ${K}"})]):
+            self.assertTrue(self.entry(*servers)[1], servers)
+        r = cli_runs.config(self.specs, BRAND, EVALS)
+        self.assertEqual(list(r["cant_run"]), ["QS-02"])
+        self.assertEqual([e["id"] for e in r["config"]["evals"]], ["qs-01", "wf-01"])
+
+    @unittest.skipUnless(shutil.which("lightsage"), "needs the Lightsage CLI")
+    def test_the_cli_accepts_the_config(self):
+        remote = {"type": "http", "url": "https://mcp.lumen.dev", "headers": {"Authorization": "Bearer ${LUMEN_API_KEY}"}}
+        path = os.path.join(self.dir, "lightsage.yaml")
+        for server in ({"command": "npx", "args": ["-y", "@lumen/mcp"], "env": {"LUMEN_KEY": "${LUMEN_KEY}"}}, remote):
+            self.entry(server)
+            with open(path, "w") as f:
+                json.dump(cli_runs.config(self.specs, BRAND, EVALS)["config"], f)
+            result = cli_runs._validate(path)
+            self.assertTrue(result.get("valid"), result)
 
     def test_claude_code_on_the_local_runner_is_left_out(self):
         brand = dict(BRAND, runners={"claude-code": "local", "pi": "cli"})
         self.assertEqual(cli_runs.config(self.specs, brand, EVALS)["agents"], ["pi:gpt-6-1-terra", "codex"])
 
-    def test_check_names_every_agent_and_leaves_the_default_model_to_the_cli(self):
+    def run_config(self, specs, brand=BRAND):
         brand_path, specs_path, out = (os.path.join(self.dir, n) for n in ("brand.json", "specs.json", "lightsage.yaml"))
-        for path, data in ((brand_path, BRAND), (specs_path, self.specs)):
+        for path, data in ((brand_path, brand), (specs_path, specs)):
             with open(path, "w") as f:
                 json.dump(data, f)
-        cli_runs.approval.save(specs_path, self.specs, "yes, run them", "")
+        cli_runs.approval.save(specs_path, specs, "yes, run them", "")
         printed = io.StringIO()
         with mock.patch("shutil.which", return_value=None), contextlib.redirect_stdout(printed):
             cli_runs.main(["config", specs_path, "--brand", brand_path, "--evals", os.path.join(self.dir, "none.json"), "--out", out])
-        summary = json.loads(printed.getvalue())
-        self.assertEqual(summary["check"], "lightsage check --full --no-interactive -c lightsage.yaml --timeout 15 "
+        return json.loads(printed.getvalue())["checks"]
+
+    def test_check_names_every_agent_and_leaves_the_default_model_to_the_cli(self):
+        checks = self.run_config([dict(SPECS[0], agent=a) for a in BRAND["agents"]])
+        self.assertEqual(len(checks), 1)
+        self.assertEqual(checks[0]["command"], "lightsage check --full --no-interactive -c lightsage.yaml --timeout 15 "
                                            "--agents claude-code:claude-opus-5-5,pi:gpt-6-1-terra,codex")
-        with open(out) as f:
+        with open(checks[0]["config"]) as f:
             self.assertNotIn("codex", json.load(f)["agents"])
+
+    def test_the_cli_runs_exactly_the_approved_specs(self):
+        specs = [dict(SPECS[0], agent=a) for a in BRAND["agents"]] + [dict(SPECS[3], agent=a) for a in ("claude-code", "pi")]
+        ran = set()
+        for check in self.run_config(specs):
+            with open(check["config"]) as f:
+                cfg = json.load(f)
+            ran |= {(i["id"], a.partition(":")[0]) for i in cfg["prompts"] + cfg["evals"] for a in check["agents"]}
+        self.assertEqual(ran, {(s["id"].lower(), s["agent"]) for s in specs})
 
     def test_setup_commands_become_the_evals_setup(self):
         evals = {e["id"]: e for e in cli_runs.config(self.specs, BRAND, EVALS)["config"]["evals"]}

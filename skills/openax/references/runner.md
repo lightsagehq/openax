@@ -95,13 +95,15 @@ results back into the run folder:
 ```bash
 python3 <this skill's folder>/scripts/cli_runs.py config ax/runs/<date>/specs.json
 cd ax/runs/<date> && set -a; . ~/.config/lightsage/agent-keys.env 2>/dev/null; set +a
-<the check command config printed>
-python3 <this skill's folder>/scripts/cli_runs.py import .lightsage/runs/<newest session> --out .
+<each command in the checks config printed>
+python3 <this skill's folder>/scripts/cli_runs.py import .lightsage/runs/<each new session> --out .
 ```
 
-- `config` runs every spec on every agent in `ax/brand.json` whose runner
-  is `cli`, with its `models`, and prints `check`, the `lightsage check`
-  command to run. Its `--agents` names every agent. An agent with no model
+- `config` takes the specs of every agent in `ax/brand.json` whose runner
+  is `cli`, with its `models`, and prints `checks`, the `lightsage check`
+  commands to run. There is one, or more when evals name different `agents`:
+  the CLI runs all of a file on every agent, so each set of agents gets its
+  own file. Run them one after another. `--agents` names every agent. An agent with no model
   in `models` is named by its harness alone, such as `codex`, so the CLI
   runs the default model that agent's login can run; `lightsage.yaml`
   itself lists only agents with a model. A spec's setup
@@ -110,6 +112,9 @@ python3 <this skill's folder>/scripts/cli_runs.py import .lightsage/runs/<newest
   run them: `config` then leaves those evals out, lists them under
   `needs_newer_cli` and prints the fix. Ask the user to update the CLI that way, then run `config`
   again; if they'd rather not, say in the report which evals didn't run.
+- `cant_run` lists MCP evals the CLI can't take, with why (see "Runner extras"
+  in `surfaces/mcp.md`). They're left out, so say in the report they didn't run.
+  An MCP server's key goes in the keys file too, under the name its config uses.
 - Load the keys file in the same command as `lightsage`; the CLI reads keys
   only from the environment.
 - `import` writes the folders below, with `"runner": "lightsage-cli"` and
@@ -176,7 +181,8 @@ Claude Code's flags above keep out the user's own MCP servers, claude.ai
 connectors, skills, plugins and hooks: only its built-in skills load, plus any
 an eval installs in its folder, and `meta.json` records `"isolation":
 "temp-folder, project settings only"`. `--bare` would skip more but needs an
-API key, which the local runner doesn't use. The user's own `~/.claude/CLAUDE.md`
+API key, which the local runner doesn't use: it hides `ANTHROPIC_API_KEY` from
+Claude Code, which would otherwise bill that key instead of the user's plan. The user's own `~/.claude/CLAUDE.md`
 may still load, and their default model in `~/.claude/settings.json` doesn't,
 so pass the model explicitly. A `claude` on the PATH that is a wrapper
 (`which claude` isn't Claude Code's own install) can add its own MCP servers
