@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPTS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "skills", "openax", "scripts")
@@ -190,6 +191,17 @@ class RunnerTest(unittest.TestCase):
         self.assertIn("openax-", os.path.basename(pwd))
         self.assertNotEqual(pwd, os.getcwd())
         self.assertEqual((meta["runner"], meta["isolation"]), ("local", "temp-folder"))
+
+    def test_a_claude_run_never_sees_the_api_key(self):
+        with tempfile.TemporaryDirectory() as bin_dir, tempfile.TemporaryDirectory() as out:
+            fake = os.path.join(bin_dir, "claude")
+            with open(fake, "w") as fh:
+                fh.write('#!/bin/sh\nprintf \'{"type":"result","result":"key=%s"}\\n\' "$ANTHROPIC_API_KEY"\n')
+            os.chmod(fake, 0o755)
+            with mock.patch.dict(os.environ, {"PATH": bin_dir + os.pathsep + os.environ["PATH"], "ANTHROPIC_API_KEY": "k"}):
+                run_agent.run_one({"id": "QS-01", "agent": "claude-code", "mode": "build", "prompt": "x"}, out)
+            with open(os.path.join(out, "claude-code", "QS-01", "answer.md")) as fh:
+                self.assertEqual(fh.read().strip(), "key=")
 
     def test_runs_leave_out_the_users_own_setup(self):
         cmd = run_agent.claude_command({"id": "AP-01", "mode": "answer", "prompt": "Which email API?"})["cmd"]

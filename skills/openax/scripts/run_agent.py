@@ -65,6 +65,11 @@ def runner_for(brand: dict[str, Any], agent: str) -> str:
     return "local" if runner == "builtin" else runner  # `builtin` is the local runner's earlier name
 
 
+def claude_login_env() -> dict[str, str]:
+    """The environment without ANTHROPIC_API_KEY, which Claude Code would use, and bill, over the user's login."""
+    return {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
+
+
 def native_model(agent: str, model: str) -> str:
     """Model IDs in ax/brand.json are the Lightsage CLI's (gpt-6-1-terra); each agent's own CLI wants its own form."""
     if agent == "claude-code" or "/" in model:
@@ -219,7 +224,7 @@ def run_one(spec: dict[str, Any], out: str) -> dict[str, Any]:
             subprocess.run(command, shell=True, cwd=work, check=True, timeout=600)
         call = COMMANDS[agent](spec, work)
         # Some agents (OpenCode) work in $PWD, not the folder they start in.
-        env = dict(os.environ, PWD=work, **call.get("env", {}))
+        env = dict(claude_login_env() if agent == "claude-code" else os.environ, PWD=work, **call.get("env", {}))
         if call.get("config"):
             name, data = call["config"]
             env["OPENCODE_CONFIG"] = os.path.join(side, name)
