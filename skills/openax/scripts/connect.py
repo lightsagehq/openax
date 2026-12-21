@@ -113,6 +113,8 @@ def wait(timeout: Optional[float] = None) -> dict[str, Any]:
             os.remove(STATE)
             return {"status": result}
         time.sleep(interval)
+    if timeout is None:
+        os.remove(STATE)
     return {"status": "expired"}
 
 

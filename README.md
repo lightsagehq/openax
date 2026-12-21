@@ -104,8 +104,9 @@ ones. Each eval runs once per agent, so one pass or fail is a sample.
 - Python 3.9 or newer. The scripts use only the standard library.
 - To run evals automatically: the [Lightsage CLI](https://github.com/lightsagehq/lightsage-cli)
   and Docker, which run each agent in its own container. Claude Code runs there
-  on your Claude subscription or an Anthropic API key. Without them, the skill can run any agent on your
-  machine instead, on your own login. Those runs aren't isolated: an agent can
+  on your Claude subscription or an Anthropic API key, and Codex, OpenCode and Pi
+  on a ChatGPT login or an API key. Without them, the skill can run any agent on
+  your machine instead, on your own login. Those runs aren't isolated: an agent can
   install packages, run commands and read any file you can.
 
 ## What it doesn't do
@@ -128,9 +129,10 @@ yourself at https://app.lightsage.com/welcome/openax.
 
 ## Contributing
 
-Issues and pull requests are welcome. A new surface is one file in
-`skills/openax/references/surfaces/`. To report a security problem, see
-[SECURITY.md](SECURITY.md). Run the tests with:
+Issues and pull requests are welcome. A new surface is a file in
+`skills/openax/references/surfaces/`, plus its name in the surface lists in the
+bundle schema and the `bundle.py`, `check_evals.py` and `find_questions.py`
+scripts. To report a security problem, see [SECURITY.md](SECURITY.md). Run the tests with:
 
 ```bash
 python3 -m unittest discover -s tests
