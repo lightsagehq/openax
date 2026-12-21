@@ -52,7 +52,7 @@ its heading.
 8. **Limits.** Whether the user chose auto mode, with their reply and run
    limit (`auto` in `brand.json`), so the agents, models and picks were the
    defaults; what `pretest.py check` lists for Limits; who graded the runs (`graded_by`), every criterion changed
-   after the runs, and where the second check or the Lightsage CLI's judge
+   after the runs, every problem no criterion covers (`noted`), and where the second check or the Lightsage CLI's judge
    disagreed (all from `check_results.py`); which agents ran, on which model (from each run's
    `meta.json`), and which didn't; one run each; which runs were isolated
    (`isolation: docker`) and which ran on the user's machine, network and

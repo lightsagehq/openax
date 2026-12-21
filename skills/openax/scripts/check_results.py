@@ -9,7 +9,8 @@ ungraded or one it doesn't have, a verdict with no evidence, evidence naming
 a file or line the run didn't write, a `result` that doesn't follow from the
 verdicts, no `graded_by`, `graded_by: self` without `why_self`, a failure
 with no `recheck`, a run that passed with no `recheck` on its row, a
-disagreement with no `settled`, and a criterion
+disagreement with no `settled`, a criterion added after the runs (it belongs
+in `noted`, which can't change the result), and a criterion
 changed since the user approved the runs that the grade doesn't list in
 `criteria_changed`.
 Warnings: a run graded by the agent that wrote the evals (`graded_by: self`,
@@ -17,7 +18,8 @@ with its reason),
 a passing criterion whose evidence names no file, and a run where the
 Lightsage CLI's own judge came to the other result.
 
-Ends with what the report lists under Limits: changed criteria, and where the
+Ends with what the report lists under Limits: changed criteria, problems no
+criterion covers (`noted`), and where the
 second check or the CLI's judge disagreed.
 """
 
@@ -119,9 +121,20 @@ def check(runs: str) -> tuple[list[Finding], list[str]]:
                     found.append(("error", label, f"{name} changed since the runs were approved, not listed in criteria_changed: {text[:60]}"))
         for change in changes:
             name = "fail criterion" if change.get("field") == "fail_criteria" else "criterion"
+            if change.get("before") is None:
+                found.append(("error", label, f"{name} added after the runs: take it out of evals.json and the grades, "
+                              f"and put the problem in noted: {str(change.get('after'))[:60]}"))
+                continue
             if not str(change.get("why") or "").strip():
                 found.append(("error", label, f"{name} change needs a reason in why"))
             notes.append(f"{label}: {name} changed from {change.get('before')!r} to {change.get('after')!r}: {change.get('why')}")
+
+        for item in row.get("noted") or []:
+            text, evidence = (str(item.get(k) or "").strip() for k in ("text", "evidence"))
+            problem = evidence_problem(run_dir, evidence) if evidence else "no evidence"
+            if not text or problem:
+                found.append(("error", label, f"noted: {problem or 'no text'}: {text[:60]}"))
+            notes.append(f"{label}: no criterion covers this, so it doesn't change the result: {text} ({evidence})")
 
         cli = _load(os.path.join(run_dir, "cli.json"), {})
         verdicts = cli.get("judgeVerdicts") or []
