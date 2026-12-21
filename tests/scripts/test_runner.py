@@ -90,6 +90,32 @@ class RunnerTest(unittest.TestCase):
                 if name != "codex":  # Codex has no timeout to set. Claude Code leaves the command running; OpenCode stops it.
                     self.assertEqual(commands["sleep 20"], name == "opencode")
 
+    def test_a_loaded_skill_is_an_event(self):
+        # Claude Code's and OpenCode's are from real runs. Pi reads the file instead.
+        for name in ("claude", "opencode"):
+            with self.subTest(name), open(os.path.join(LOCAL, name + "-skill.jsonl"), encoding="utf-8") as fh:
+                events, _ = normalize_trace.READERS[name](fh.read().splitlines())
+                self.assertEqual([(e["type"], e["name"], e["error"]) for e in events], [("skill", "resend", False)])
+        start = {"type": "tool_execution_start", "toolCallId": "a", "toolName": "read"}
+        reads = [dict(start, args={"path": "/w/.agents/skills/resend/" + name}) for name in ("SKILL.md", "references/x.md")]
+        events, _ = normalize_trace.read_pi([json.dumps(r) for r in reads])
+        self.assertEqual([(e["type"], e["name"]) for e in events], [("skill", "resend")])
+
+    def test_a_refused_skill_is_an_error(self):
+        blocks = [("assistant", {"type": "tool_use", "id": "a", "name": "Skill", "input": {"skill": "resend"}}),
+                  ("user", {"type": "tool_result", "tool_use_id": "a", "is_error": True, "content": "Unknown skill: resend"})]
+        events, _ = normalize_trace.read_claude([json.dumps({"type": kind, "message": {"content": [b]}}) for kind, b in blocks])
+        self.assertEqual([(e["type"], e["error"]) for e in events], [("skill", True)])
+
+    def test_finding_text_in_a_page_is_not_a_search(self):
+        with open(os.path.join(LOCAL, "codex-find-in-page.jsonl"), encoding="utf-8") as fh:
+            self.assertEqual(normalize_trace.read_codex(fh.read().splitlines())[0], [])
+
+    def test_pi_trusts_a_folder_that_setup_wrote(self):
+        spec = {"id": "QS-01", "mode": "build", "prompt": "x"}
+        self.assertNotIn("--approve", run_agent.pi_command(spec)["cmd"])
+        self.assertIn("--approve", run_agent.pi_command(dict(spec, start={"setup_commands": ["true"]}))["cmd"])
+
     def test_an_mcp_evals_own_server_needs_no_approval(self):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "mcp.json")

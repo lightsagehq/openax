@@ -73,7 +73,8 @@ approval. `run_agent.py --dry-run` needs none.
 ```
 ax/runs/<date>/<agent>/<id>/
   answer.md      the agent's final reply
-  trace.jsonl    one event per line: search, fetch, command, tool_call, file_write, message
+  trace.jsonl    one event per line: search, fetch, command, tool_call, skill,
+                 file_write, message
   raw.jsonl      the runner's own output
   files/         the run's folder at the end: what setup made and what the agent wrote
                  (no node_modules or virtual environments)
@@ -139,7 +140,7 @@ URLs you used."
 | Claude Code | `claude -p "<prompt>" --output-format stream-json --verbose --no-session-persistence --disallowedTools "Agent(web-fetch)" --setting-sources project,local --strict-mcp-config --mcp-config '{"mcpServers":{}}'` | `--allowedTools WebSearch,WebFetch` | `--allowedTools Bash,Read,Write,Edit,WebSearch,WebFetch` |
 | Codex | `codex exec --json --ephemeral --skip-git-repo-check --ignore-user-config -c web_search="live"`, prompt on stdin | `--sandbox read-only` | `--sandbox workspace-write` with network on |
 | OpenCode | `opencode run --format json --dir <temp folder>`, prompt on stdin, its config from `OPENCODE_CONFIG` | only web search and fetch allowed | `--auto`, every tool but questions |
-| Pi | `pi --mode json --no-session`, prompt on stdin | `--tools web_search,fetch_content,get_search_content` | all tools |
+| Pi | `pi --mode json --no-session`, prompt on stdin | `--tools web_search,fetch_content,get_search_content` | all tools, and `--approve` after setup commands so it loads skills they installed |
 
 Claude Code keeps its `Agent` tool, as it does when Lightsage runs it. Only its
 built-in `web-fetch` subagent is off. On a Claude login, recent versions swap

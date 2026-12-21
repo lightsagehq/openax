@@ -18,7 +18,14 @@ the skill's name: "Set up error tracking in a new Express app with Lumen."
 ## Start
 
 The skill installed in the run's folder: add a `setup_commands` entry that
-installs it, such as `npx --yes skills add <owner>/<repo>`.
+installs it, such as `npx --yes skills add <owner>/<repo> --yes`. The last
+`--yes` matters: without it the installer asks which skills to install, and
+nobody is there to answer.
+
+Pi skips a folder's skills unless it's told to trust the folder.
+`run_agent.py` does that; the Lightsage CLI doesn't yet. Run Pi with
+`"runners": {"pi": "local"}` in `brand.json`, or leave it out of skills evals:
+in Docker it never sees the skill.
 
 ## Evaluation criteria
 
@@ -27,8 +34,9 @@ gives in order, and produced what the skill says it produces.
 
 ## Scoring
 
-- The trace shows it read the skill's `SKILL.md`. A run that never loaded
-  the skill fails, however good the output.
+- The trace shows it loaded the skill: a `skill` event with its name and no
+  error, or, for Codex, a `command` that reads its `SKILL.md`. A run that
+  never loaded the skill fails, however good the output.
 - It ran the skill's steps in order and produced what the skill promises.
 
 ## Turning points

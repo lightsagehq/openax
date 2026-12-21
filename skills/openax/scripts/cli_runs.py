@@ -38,7 +38,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import approval  # noqa: E402
-from normalize_trace import COMMAND_STOPPED, PAGE_REFUSED  # noqa: E402
+from normalize_trace import COMMAND_STOPPED, PAGE_REFUSED, skill_event  # noqa: E402
 from run_agent import ANSWER_ENDING, runner_for  # noqa: E402
 
 IDS_FILE = "cli-ids.json"
@@ -194,8 +194,10 @@ def trace(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """The CLI's transcript events, in the event format of normalize_trace.py."""
     out = []
     outputs = {e.get("callId"): e.get("output") or "" for e in events if e.get("type") == "tool_result"}
+    failed = {e.get("callId") for e in events if e.get("type") == "tool_result" and e.get("isError")}
     for e in events:
         kind, base = e.get("type"), {"seq": e.get("seq")}
+        skill = skill_event(e.get("name") or "", e.get("input")) if kind == "tool_call" else None
         if kind in ("web_search", "search"):
             out.append({**base, "type": "search", "query": e.get("query", "")})
         elif kind in ("web_fetch", "fetch"):
@@ -208,6 +210,8 @@ def trace(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         elif kind == "mcp_call":
             out.append({**base, "type": "tool_call", "server": e.get("server", ""), "tool": e.get("tool", ""), "args": e.get("args"),
                         "error": bool(e.get("isError"))})
+        elif skill:
+            out.append({**base, **skill, "error": e.get("callId") in failed})
         elif kind == "tool_call" and e.get("name") == "file_change":
             # Codex lists each file it changed.
             for change in (e.get("input") or {}).get("changes") or []:

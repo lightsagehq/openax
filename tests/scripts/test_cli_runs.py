@@ -267,6 +267,17 @@ class Import(unittest.TestCase):
                   {"seq": 9, "type": "command", "cmd": "ls", "exitCode": 0, "output": "a.txt"}]
         self.assertEqual([e["error"] for e in cli_runs.trace(events)], [True, True, False, True, True, False])
 
+    def test_trace_shows_the_skills_loaded(self):
+        # As the real CLI records Claude Code and OpenCode loading a skill, then one that isn't there.
+        events = [{"seq": 1, "callId": "a", "type": "tool_call", "name": "Skill", "input": {"skill": "resend"}},
+                  {"seq": 2, "callId": "a", "type": "tool_result", "output": "Launching skill: resend"},
+                  {"seq": 3, "callId": "b", "type": "tool_call", "name": "skill", "input": {"name": "email"}},
+                  {"seq": 4, "callId": "b", "type": "tool_result", "output": "not found", "isError": True},
+                  {"seq": 5, "callId": "c", "type": "tool_call", "name": "read", "input": {"path": "/w/.agents/skills/resend/SKILL.md"}},
+                  {"seq": 6, "callId": "d", "type": "tool_call", "name": "read", "input": {"path": "/w/README.md"}}]
+        self.assertEqual([(e["type"], e["name"], e["error"]) for e in cli_runs.trace(events)],
+                         [("skill", "resend", False), ("skill", "email", True), ("skill", "resend", False)])
+
 
 if __name__ == "__main__":
     unittest.main()
