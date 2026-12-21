@@ -17,6 +17,7 @@ import bundle  # noqa: E402
 import check_evals  # noqa: E402
 import cli_runs  # noqa: E402
 import estimate_runs  # noqa: E402
+import make_specs  # noqa: E402
 import pick_evals  # noqa: E402
 import pretest  # noqa: E402
 import run_agent  # noqa: E402
@@ -527,6 +528,44 @@ class ApprovalTest(unittest.TestCase):
     def estimate(self, *extra):
         return self.run_quietly(estimate_runs.main, [self.specs, "--brand", self.brand, "--evals", self.evals,
                                                      "--prompts", os.path.join(self.dir.name, "none.json"), *extra])
+
+    def test_quick_check_through_approval_and_full_continuation(self):
+        ax = self.dir.name
+        run = os.path.dirname(self.specs)
+        brand = {"name": "Lumen Mail", "domain": "lumen.dev", "check_mode": "quick",
+                 "agents": ["claude-code"], "surfaces": ["sdk"], "quick_surface": "sdk",
+                 "auto": {"reply": "yes", "max_runs": 10}}
+        self.write(self.brand, brand)
+        data = surface()
+        items = [data["evals"][i] for i in (0, 3, 6)]
+        data["evals"] = items
+        data["operations"]["sdk"] = [{"name": op} for op in ("send", "events", "templates")]
+        items[0]["origin"] = ISSUE
+        items[1]["start"] = PROJECT
+        for item in items:
+            item["run"] = True
+        pretested(ax, data)
+        self.write(self.evals, data)
+        self.write(os.path.join(ax, "setup", "prompts.json"), {"prompts": [{"text": "Which provider?"}]})
+
+        self.assertEqual(self.run_quietly(pick_evals.main, [self.evals]), 0)
+        specs, _ = make_specs.make(ax, run)
+        self.assertEqual([s["id"] for s in specs], [ev["key"] for ev in items])
+        self.write(self.specs, specs)
+        self.assertEqual(self.estimate("--approve-auto"), 1)
+        self.assertEqual(self.estimate("--approve", "Run these three"), 0)
+        quick_bundle = bundle.build(ax)
+        self.assertEqual(quick_bundle["prompts"], [])
+        for invalid in (specs + specs[:1], [dict(specs[0], agent="codex"), *specs[1:]],
+                        [*specs, dict(specs[0], id="P-01")]):
+            self.write(self.specs, invalid)
+            self.assertEqual(self.estimate("--approve", "yes"), 1)
+        self.write(self.brand, dict(brand, check_mode="full"))
+        self.assertEqual(self.run_quietly(pick_evals.main, [self.evals]), 0)
+        full_bundle = bundle.build(ax)
+        self.assertEqual(full_bundle["evals"], quick_bundle["evals"])
+        self.assertEqual(make_specs.make(ax, run)[0][0]["id"], "P-01")
+        self.assertTrue(full_bundle["prompts"])
 
     def test_runners_need_approval_of_exactly_these_specs(self):
         self.assertEqual(self.run_quietly(run_agent.main, [self.specs, "--brand", self.brand]), 1)

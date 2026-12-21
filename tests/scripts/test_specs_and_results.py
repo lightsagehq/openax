@@ -231,6 +231,11 @@ class CheckResultsTest(unittest.TestCase):
         found, _ = self.check(dict(self.row, graded_by="self", why_self="No tool here starts a subagent."))
         self.assertEqual(found, [("warning", "graded by the agent that wrote the evals")])
 
+    def test_quick_check_requires_an_independent_grader(self):
+        approval.save(os.path.join(self.run, "specs.json"), self.specs, "yes", "2 runs", check_mode="quick")
+        found, _ = self.check(dict(self.row, graded_by="self", why_self="No grader available."))
+        self.assertIn(("error", "Quick check results need an independent grader"), found)
+
     def test_a_criterion_changed_after_approval_must_be_listed(self):
         before = json.loads(json.dumps(EVALS))
         before["evals"][0]["criteria"][1]["text"] = "Reads the key from a file"

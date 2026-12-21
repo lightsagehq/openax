@@ -29,6 +29,7 @@ from typing import Any, Optional
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import approval  # noqa: E402
+import quick_check  # noqa: E402
 
 TIMEOUT_S = 900
 # Surfaces whose evals ask a question the docs answer: search and fetch only.
@@ -57,7 +58,7 @@ def run_folder(ax: str, today: Optional[str] = None) -> str:
     names = sorted(n for n in (os.listdir(runs) if os.path.isdir(runs) else []) if RUN_NAME.fullmatch(n))
     for name in reversed(names):
         path = os.path.join(runs, name)
-        if os.path.isdir(path) and not has_runs(path):
+        if os.path.isdir(path) and not has_runs(path) and not os.path.isfile(os.path.join(path, "report.md")):
             return path
     today = today or time.strftime("%Y-%m-%d")
     name, n = today, 1
@@ -76,7 +77,8 @@ def make(ax: str, run_dir: str, timeout_s: int = TIMEOUT_S,
          only: Optional[list[str]] = None) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
     """The specs, and the MCP config files to write (path under the run folder -> content)."""
     brand = _load(os.path.join(ax, "brand.json"))
-    setup = _load(os.path.join(ax, "setup", "prompts.json"))
+    quick = brand.get("check_mode") == "quick"
+    setup = {} if quick else _load(os.path.join(ax, "setup", "prompts.json"))
     evals = _load(os.path.join(ax, "setup", "evals.json"))
     agents = list(brand.get("agents") or ["claude-code"])
     models = brand.get("models") or {}
@@ -116,6 +118,10 @@ def make(ax: str, run_dir: str, timeout_s: int = TIMEOUT_S,
     if only:
         specs = [s for s in specs if s["id"] in only or s["id"].rsplit("-", 1)[0] in only]
         files = {rel: c for rel, c in files.items() if any(s.get("mcp_config", "").endswith(rel) for s in specs if s.get("mcp_config"))}
+    if quick:
+        errors = quick_check.spec_errors(brand, evals, specs)
+        if errors:
+            raise ValueError(" ".join(errors))
     return specs, files
 
 
@@ -127,7 +133,10 @@ def main(argv: Optional[list[str]] = None) -> int:
     args = parser.parse_args(argv)
     runs = run_folder(args.ax)
     out = os.path.join(runs, "specs.json")
-    specs, files = make(args.ax, runs, args.timeout, args.only)
+    try:
+        specs, files = make(args.ax, runs, args.timeout, args.only)
+    except ValueError as exc:
+        parser.error(str(exc))
     for rel, content in files.items():
         os.makedirs(os.path.dirname(os.path.join(runs, rel)), exist_ok=True)
         with open(os.path.join(runs, rel), "w", encoding="utf-8") as fh:
