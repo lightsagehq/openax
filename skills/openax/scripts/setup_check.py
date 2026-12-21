@@ -78,7 +78,7 @@ SIGN_IN = {"claude-code": "Run `claude` in a terminal, then /login", "codex": "R
            "opencode": "Run `opencode auth login` in a terminal", "pi": "Run `pi` in a terminal, then /login"}
 
 Runner = Callable[[List[str]], "subprocess.CompletedProcess[str]"]
-# Sends one agent a test prompt on this machine, and says why it failed, or None.
+# Returns a local probe status on failure, or None on success.
 Tester = Callable[[str, str], Optional[str]]
 
 
@@ -201,17 +201,23 @@ def ask(problem: Dict[str, Any]) -> Dict[str, Any]:
             skip_option("Pi"),
         ]
     elif check == "local_test_run":
-        name, said = NAMES.get(agent, agent), problem.get("message", "").rstrip(".")
+        name = NAMES[agent]
+        status = problem["status"]
         sign_in = {"label": f"Sign in to {name}", "description": f"{SIGN_IN[agent]}, and finish in the browser. {DONE}"}
-        if problem["status"] == "out_of_usage":
-            problem["question"] = f"{name} has no usage left on the plan or key it uses on this machine: {said}."
+        if status == "out_of_usage":
+            message = f"{name} reached a usage limit on this machine."
             problem["options"] = [{"label": "Try again", "description": f"Wait for the limit to reset, or add credits. {DONE}"}]
-        elif problem["status"] == "signed_out":
-            problem["question"] = f"{name} isn't signed in on this machine: {said}."
+        elif status == "signed_out":
+            message = f"{name} couldn't authenticate on this machine."
             problem["options"] = [sign_in]
+        elif status == "launch_failed":
+            message = f"The local test for {name} couldn't run."
+            problem["options"] = [{"label": "Try again", "description": f"Check that `{BINARIES[agent]}` starts in a terminal. {DONE}"}]
         else:
-            problem["question"] = f"{name} didn't answer a test prompt on this machine: {said}."
+            message = (f"{name} didn't answer within {TEST_RUN_SECONDS} seconds." if status == "timeout"
+                       else f"{name} didn't answer the test prompt on this machine.")
             problem["options"] = [{"label": "Try again", "description": f"Run the test again. {DONE}"}, sign_in]
+        problem["message"] = problem["question"] = message
         problem["options"].append(skip_option(name))
     elif check == "test_run":
         # The login check passed, so signing in again rarely helps; doctor's message says what went wrong.
@@ -431,13 +437,20 @@ def local_test(agent: str, model: str = "") -> Optional[str]:
     spec = {"id": "test-run", "agent": agent, "mode": "build", "prompt": "Reply with only the word OK.",
             "timeout_s": TEST_RUN_SECONDS, **({"model": model} if model else {})}
     with tempfile.TemporaryDirectory(prefix="openax-test-") as out:
-        meta = run_agent.run_one(spec, out)
-        raw, answer = (read(os.path.join(out, agent, "test-run", name)) for name in ("raw.jsonl", "answer.md"))
-    if not meta.get("error"):
-        return None if answer.strip() else "it gave no answer"
-    if meta["error"] == "timed out":
-        return f"it didn't answer in {TEST_RUN_SECONDS} seconds"
-    return said(raw) or f"it stopped with code {meta.get('exit_code')}"
+        try:
+            meta = run_agent.run_one(spec, out)
+        except OSError:
+            return "launch_failed"
+        folder = os.path.join(out, agent, "test-run")
+        if not meta.get("error"):
+            return None if read(os.path.join(folder, "answer.md")).strip() else "failed"
+        if meta["error"] == "timed out":
+            return "timeout"
+        # Provider diagnostics may contain credentials. Only the classification leaves this probe.
+        reason = said(read(os.path.join(folder, "raw.jsonl")))
+        if OUT_OF_USAGE.search(reason):
+            return "out_of_usage"
+        return "signed_out" if SIGNED_OUT.search(reason) else "failed"
 
 
 def local_check(harnesses: List[str], which: Callable[[str], Optional[str]] = shutil.which, run: Runner = _run,
@@ -455,10 +468,9 @@ def local_check(harnesses: List[str], which: Callable[[str], Optional[str]] = sh
         with cf.ThreadPoolExecutor(len(ready)) as pool:
             failed = dict(zip(ready, pool.map(lambda h: tester(h, (models or {}).get(h, "")), ready)))
         ready = [h for h in ready if failed[h] is None]
-        for h, why in failed.items():
-            if why is not None:
-                status = "out_of_usage" if OUT_OF_USAGE.search(why) else "signed_out" if SIGNED_OUT.search(why) else "failed"
-                problems.append(ask({"agent": h, "check": "local_test_run", "status": status, "message": why}))
+        for h, status in failed.items():
+            if status is not None:
+                problems.append(ask({"agent": h, "check": "local_test_run", "status": status}))
     return {"runner": "local" if ready else "none", "ready": ready, "runners": {h: "local" for h in ready},
             "isolation": "temp-folder", "problems": problems, **({"untested": untested} if untested else {})}
 

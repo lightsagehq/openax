@@ -301,8 +301,7 @@ class WithoutTheCLI(unittest.TestCase):
 
         def tester(agent, model):
             asked.append((agent, model))
-            return {"claude-code": "You've hit your session limit \u00b7 resets 6am", "codex": "Not logged in. Run `codex login`",
-                    "opencode": "Unexpected server error"}.get(agent)
+            return {"claude-code": "out_of_usage", "codex": "signed_out", "opencode": "failed"}.get(agent)
         r = setup_check.check(["claude-code:claude-opus-5-5", "codex", "opencode", "pi"], which("claude", "codex", "opencode", "pi"),
                               lambda cmd: subprocess.CompletedProcess(cmd, 0, stdout="npm:pi-web-access", stderr=""),
                               test_run=True, local=[], tester=tester)
@@ -311,7 +310,6 @@ class WithoutTheCLI(unittest.TestCase):
         self.assertNotIn("untested", r)
         claude, codex, opencode = (problem(r, a) for a in ("claude-code", "codex", "opencode"))
         self.assertEqual((claude["status"], labels(claude)), ("out_of_usage", ["Try again", "Skip Claude Code"]))
-        self.assertIn("resets 6am", claude["question"])
         self.assertEqual((codex["status"], labels(codex)), ("signed_out", ["Sign in to Codex", "Skip Codex"]))
         self.assertEqual((opencode["status"], labels(opencode)), ("failed", ["Try again", "Sign in to OpenCode", "Skip OpenCode"]))
 
@@ -322,8 +320,9 @@ class WithoutTheCLI(unittest.TestCase):
     def test_the_test_prompt_runs_the_agents_own_cli(self):
         for script, expected in (
                 ('echo \'{"type":"item.completed","item":{"type":"agent_message","text":"OK"}}\'', None),
-                ("echo 'Error: Not logged in. Run `codex login`.'; exit 1", "Error: Not logged in. Run `codex login`."),
-                ("exit 0", "it gave no answer"), ("exit 7", "it stopped with code 7")):
+                ("echo 'Error: Not logged in. Run `codex login`.'; exit 1", "signed_out"),
+                ("exit 0", "failed"), ("exit 7", "failed"),
+                ("echo 'Usage limit reached'; exit 1", "out_of_usage")):
             with self.subTest(script), tempfile.TemporaryDirectory() as d:
                 path = os.path.join(d, "codex")
                 with open(path, "w") as f:
@@ -331,6 +330,25 @@ class WithoutTheCLI(unittest.TestCase):
                 os.chmod(path, os.stat(path).st_mode | stat.S_IEXEC)
                 with mock.patch.dict(os.environ, {"PATH": d + os.pathsep + os.environ["PATH"]}):
                     self.assertEqual(setup_check.local_test("codex"), expected)
+
+    def test_failed_probes_keep_other_results_and_provider_output_private(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"PATH": d}):
+            for name, script in {
+                "claude": """#!/bin/sh
+echo '{"type":"result","is_error":false,"result":"OK"}'
+""",
+                "codex": "#!/missing-openax-test-interpreter",
+                "opencode": "#!/bin/sh\necho 'Incorrect API key provided: dummy-private-value' >&2\nexit 1",
+            }.items():
+                path = os.path.join(d, name)
+                with open(path, "w") as f:
+                    f.write(script + "\n")
+                os.chmod(path, 0o700)
+            result = setup_check.check(["codex", "claude-code", "opencode"], local=[], test_run=True)
+        self.assertEqual(result["ready"], ["claude-code"])
+        self.assertEqual(problem(result, "codex")["status"], "launch_failed")
+        self.assertEqual(problem(result, "opencode")["status"], "signed_out")
+        self.assertNotIn("dummy-private-value", json.dumps(result))
 
     def test_reads_why_each_agent_failed(self):
         # Real output from signed-out agents, trimmed; the usage limit is Codex's event with its own text.
