@@ -55,6 +55,15 @@ class CheckEvalsTest(unittest.TestCase):
         }
         self.assertEqual(check_evals.check(self.evals(good)), [])
 
+    def test_every_cli_eval_has_the_same_rule_on_unknown_flags(self):
+        rule = {"text": check_evals.CLI_FAIL, "source": "https://docs.lumen.dev/cli"}
+        evals = [{"key": "QS-01", "fail_criteria": [rule]}, {"key": "QS-02", "fail_criteria": [{"text": "Runs lumen push"}]}, {"key": "QS-03"}]
+        found = check_evals.surface_rules("cli", evals, [])
+        self.assertEqual(found, [("error", "cli", f"QS-02, QS-03 need this in fail_criteria, word for word: {check_evals.CLI_FAIL}")])
+        self.assertEqual(check_evals.surface_rules("sdk", evals, []), [])
+        with open(os.path.join(os.path.dirname(check_evals.__file__), "..", "references", "surfaces", "cli.md"), encoding="utf-8") as fh:
+            self.assertIn(f"> {check_evals.CLI_FAIL}\n", fh.read())
+
     def test_problems_are_reported(self):
         bad = {
             "key": "QS-1",

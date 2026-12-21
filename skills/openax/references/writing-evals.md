@@ -140,6 +140,9 @@ Most developers ask an agent to change code they already have. On `api`,
   it worked once.
 - Leave no hint in it: no `TODO`, and no comment naming the fix.
 - Pin the old version.
+- Put real data in every file the task reads, enough that the right command or
+  code gives a result worth checking: a list with no items in it makes the
+  right answer look like a failure.
 - `setup_commands` run without a terminal, so pass the flags that skip
   questions (`--yes`). In Docker the folder above the workspace isn't
   writable, and `create-next-app .` refuses to run there: create the app in a
@@ -238,6 +241,10 @@ Mail").
 - Take each one from the current docs page, and put that page in `source`.
 - Grade the code, not a live call. The agent has no keys.
 - Accept every approach the docs give, such as the SDK or the raw API.
+- Accept any other way that does what the prompt asks, too. Fail one only
+  when the docs say it's wrong, deprecated or removed, or the prompt asks for
+  something it can't do. To test a new setting, write a prompt the old way
+  can't meet, not a criterion that names the setting.
 - Check what the user ends up with, not only the steps: the file written,
   the number reported, the old calls gone.
 - Only require what the prompt asks for, or how the product works per its
@@ -275,12 +282,17 @@ to this prompt fail it? List it if it:
 
 - asks for something the prompt doesn't ask for and the product doesn't need;
 - turns down a way of doing it that the docs, or a page they link to, allow;
+- turns down a way that works and that the docs don't call wrong, deprecated
+  or removed, such as requiring a new setting when the old way still does
+  the job. This goes for fail criteria too;
 - names one file, variable or command where another would do;
 - can't be judged from the files or the answer, such as a live result;
+- needs a command run that can't work without a login, and doesn't accept it
+  given in the answer instead;
 - fails a docs answer for a dead link on someone else's site.
 
 Also list the prompt itself if nobody could do it from its start: it asks to
-change code or read a file that isn't there.
+change code or read a file that isn't there, or one with no data in it.
 
 Give the criterion's text and one line on the answer it would wrongly fail.
 

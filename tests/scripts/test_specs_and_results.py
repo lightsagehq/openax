@@ -259,6 +259,24 @@ class CheckResultsTest(unittest.TestCase):
         self.assertIn("Creates a receipt", notes[0])
         self.assertIn("fail criterion changed from 'Hardcodes the key' to 'Uses lumen-js'", notes[1])
 
+    def test_a_criterion_added_after_the_runs_is_refused(self):
+        before = json.loads(json.dumps(EVALS))
+        before["evals"][0]["fail_criteria"] = []
+        approval.save(os.path.join(self.run, "specs.json"), self.specs, "yes", "2 runs", before)
+        added = {"field": "fail_criteria", "before": None, "after": "Uses lumen-js", "why": "No criterion covered it."}
+        found, _ = self.check(dict(self.row, criteria_changed=[added]))
+        self.assertEqual(found, [("error", "fail criterion added after the runs: take it out of evals.json and the grades, "
+                                  "and put the problem in noted: Uses lumen-js")])
+
+    def test_a_noted_problem_is_reported_and_keeps_the_result(self):
+        found, notes = self.check(dict(self.row, noted=[{"text": "Sends the key in the URL", "evidence": "server.js:24"}]))
+        self.assertEqual(found, [])
+        self.assertEqual(notes, ["claude-code/QS-01: no criterion covers this, so it doesn't change the result: "
+                                 "Sends the key in the URL (server.js:24)"])
+        found, _ = self.check(dict(self.row, noted=[{"text": "Leaks the key", "evidence": "gone.js:1"}, {"text": "No proof"}]))
+        self.assertEqual([msg for _level, msg in found],
+                         ["noted: evidence names gone.js, which the run didn't write: Leaks the key", "noted: no evidence: No proof"])
+
     def test_older_approval_still_checks_regular_criteria(self):
         path = approval.path_for(os.path.join(self.run, "specs.json"))
         write(path, {"criteria": {"QS-01": [c["text"] for c in self.row["criteria"]] + ["Removed"]}})

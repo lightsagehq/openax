@@ -18,7 +18,8 @@ criteria nobody checked, or that a correct answer could still fail, a docs
 criterion on links that isn't limited to the product's own site, a task on code
 the developer already has that starts from an empty folder, too few api, sdk and
 cli workflows that start from a project, a migration with nothing to migrate,
-an mcp eval with 1 criterion or only tool calls to check, a docs eval
+an mcp eval with 1 criterion or only tool calls to check, a cli eval without
+the fail criterion on commands the CLI doesn't have, a docs eval
 with setup_commands, a docs operation with no docs page, and a docs eval covering
 an operation whose page none of its criteria cite.
 Warnings: prompts that look like they give away the answer or spell out
@@ -108,6 +109,8 @@ ADDS_TO = re.compile(r"\b(?:add|connect|integrate)\b.*?\bto an?\s+(?!oauth\b)" +
 LINKS_LOAD = re.compile(r"^(?!\s*(?:says?|states?|explains?|mentions?|notes?|gives?|names?|tells?|warns?)\b)"
                         r"(?=.*\b(every|all|any|each|no|none|the)\b).*\b(links?|linked|urls?|cites?|cited)\b.*"
                         r"\b(loads?|resolves?|opens?|404|200|works?|broken|dead)\b", re.I)
+# Every cli eval has it from the start, so no run is failed by a rule the others weren't held to.
+CLI_FAIL = "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)"
 CALLS = re.compile(r"^(calls?(?! out\b)|invokes?)\b", re.I)
 USES = re.compile(r"^(uses?|runs?|picks?)\b", re.I)  # a tool call only when a tool is named
 TOOL_NAME = re.compile(r"\btools?\b|\b[a-z0-9]+(_[a-z0-9]+)+\b", re.I)
@@ -373,6 +376,11 @@ def surface_rules(surface: str, evals: list[dict[str, Any]], operations: list[An
                 found.append(("error", ev.get("key") or "?", "an mcp eval needs at least 2 criteria, one of them on the result"))
             elif all(is_tool_call(t, tools) for t in texts):
                 found.append(("error", ev.get("key") or "?", "every criterion is a tool call: add one on what the user ends up with"))
+    if surface == "cli":
+        without = [ev.get("key") or "?" for ev in evals
+                   if CLI_FAIL not in [str(c.get("text") or "").strip() for c in ev.get("fail_criteria") or []]]
+        if without:
+            found.append(("error", surface, f"{', '.join(without)} need this in fail_criteria, word for word: {CLI_FAIL}"))
     if surface == "docs":
         for ev in evals:
             if (ev.get("start") or {}).get("setup_commands"):

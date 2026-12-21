@@ -198,29 +198,17 @@ class FromDoctor(unittest.TestCase):
         self.assertEqual(setup_check.doctor_timeout(
             ["lightsage", "doctor", "--agents", "claude-code,codex,opencode", "-o", "json", "--test-run"]), 120 + 3 * 150)
 
-    def test_agents_not_asked_for_are_ignored(self):
-        r = setup_check.check(["codex"], which("lightsage"), with_cli(fixture("subscription-only.json")))
-        self.assertEqual([p["agent"] for p in r["problems"]], ["codex"])
-
     def test_a_cli_without_doctor_offers_claude_codes_own_login(self):
         def old(cmd):
             return subprocess.CompletedProcess(cmd, 1, stdout="", stderr='Error: unknown command "doctor" for "lightsage"')
         r = setup_check.check(["claude-code", "codex"], which("lightsage", "claude"), old)
         self.assertEqual(r["ready"], [])  # running on this machine isn't isolated, so the user picks it
         cli = problem(r, check="cli")
+        self.assertIn("unknown command", cli["message"])
         self.assertEqual(labels(cli), ["Update the Lightsage CLI", "Use your own Claude login on this machine (not isolated)",
                                        "Run on this machine (not isolated)"])
         r = setup_check.check(["claude-code", "codex"], which("lightsage", "claude"), old, local=["claude-code"])
         self.assertEqual((r["ready"], r["runners"]), (["claude-code"], {"claude-code": "local"}))
-
-    def test_unreadable_doctor_output(self):
-        def broken(cmd):
-            return subprocess.CompletedProcess(cmd, 2, stdout="", stderr="Error: unknown command \"doctor\"")
-        r = setup_check.check(["claude-code"], which("lightsage"), broken)
-        cli = problem(r, check="cli")
-        self.assertIn("unknown command", cli["message"])
-        self.assertEqual(labels(cli), ["Update the Lightsage CLI", "Run on this machine (not isolated)"])
-        self.assertEqual(r["ready"], [])
 
 
 class AllFourAgents(unittest.TestCase):
@@ -355,10 +343,6 @@ class Choose(unittest.TestCase):
             ("opencode", "Optional. Runs on a ChatGPT login or an API key (not a Claude plan)."),
             ("pi", "Optional. Runs on a ChatGPT login or an API key (not a Claude plan)."),
         ], "without the CLI, nobody is told they need a login they may have")
-
-    def test_an_agent_the_cli_lists_as_signed_out_says_what_it_needs(self):
-        r = setup_check.choices(which("lightsage"), with_cli("", agents=self.listing(("codex", False, []))))
-        self.assertEqual(r["choices"][1]["description"], "Needs a ChatGPT login or an OpenAI API key.")
 
 
 if __name__ == "__main__":

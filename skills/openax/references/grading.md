@@ -26,7 +26,8 @@ grade them yourself, with `graded_by: "self"` and the reason in `why_self`.
   "fail_criteria": [
     {"text": "Uses the deprecated lumen-js package", "met": true, "evidence": "package.json:12"}
   ],
-  "criteria_changed": []
+  "criteria_changed": [],
+  "noted": []
 }
 ```
 
@@ -85,8 +86,8 @@ Add what it found to the run's row, as `recheck` beside `result`:
 
 If it's right, fail the criterion that should have caught it, and give that
 criterion a `recheck` with `agrees` `true` and the same evidence, since the
-second check agrees it fails. If no criterion covers it, add one as "When a
-criterion is wrong" says, and grade every run of that eval again. Keep the
+second check agrees it fails. If no criterion covers it, the result stays a
+pass: put it in `noted` as "When no criterion covers a problem" says. Keep the
 row's `recheck` either way, and say what you did in the row's `settled`.
 
 If it disagrees on a failure, set `agrees` to `false`, read the lines both of
@@ -102,10 +103,25 @@ the second check.
 If a criterion failed work the docs call correct, don't grade around it.
 Change it in `evals.json`, add `{"before": ..., "after": ..., "why": ...}`
 to `criteria_changed` in every row for that eval, and grade those runs
-again. Use `null` for `before` when adding a criterion and for `after`
-when deleting one. For a fail criterion, also set `"field": "fail_criteria"`
-on the change. The report lists every change, because a criterion changed after
-the runs can turn a fail into a pass.
+again. Use `null` for `after` when deleting one. For a fail criterion, also set
+`"field": "fail_criteria"` on the change. A change can only accept more correct
+work, never ask for more than the user approved. The report lists every
+change, because a criterion changed after the runs can turn a fail into a pass.
+
+## When no criterion covers a problem
+
+You may find something wrong that no criterion asks about, from "Scoring" or
+the second check. Don't add a criterion for it: a rule written after seeing a
+run fails that run for something the others weren't held to. Leave the
+criteria and the `result` alone, and add it to the run's row:
+
+```json
+"noted": [{"text": "Sends the key in the URL, which the docs say not to do",
+           "evidence": "server.js:24", "why": "No criterion checks where the key goes"}]
+```
+
+The report lists each one, and a task can be based on it. Offer to add it as a
+criterion before the next run.
 
 ## Check it
 
@@ -115,6 +131,6 @@ python3 <this skill's folder>/scripts/check_results.py ax/runs/<date>
 
 It fails a finished run with no row, an ungraded criterion, a failure or a pass
 nobody checked again, evidence naming a file or line the run didn't write, a
-`result` the verdicts don't support, and a criterion changed since the user approved the runs that no row lists.
+`result` the verdicts don't support, a criterion added after the runs, and one changed since the user approved them that no row lists.
 It warns where the Lightsage CLI's own judge came to the other result. Put
 what it prints under "For the report's Limits" in the report.

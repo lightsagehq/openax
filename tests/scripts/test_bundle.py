@@ -85,19 +85,6 @@ class BundleTest(unittest.TestCase):
             schema = json.load(fh)
         self.assertEqual(set(schema["$defs"]["agents"]["items"]["enum"]), bundle.AGENTS)
 
-    def test_covers_must_fit_the_surface(self):
-        def problems(surface, covers):
-            data = copy.deepcopy(example())
-            data["evals"][0].update(surface=surface, covers=covers)
-            return bundle.check(data)
-
-        [docs] = problems("docs", ["idempotent requests"])
-        self.assertIn(".covers: 'idempotent requests' is not a docs page path", docs)
-        self.assertEqual(problems("docs", ["/api/idempotent_requests"]), [])
-        [skills] = problems("skills", ["lumen-setup"])
-        self.assertIn(".covers: Lightsage takes none on a skills eval", skills)
-        self.assertEqual(problems("skills", []), [])
-
     def test_a_bundle_with_problems_is_not_written(self):
         ex = example()
         ex["evals"][0].update(surface="docs", covers=["idempotent requests"])

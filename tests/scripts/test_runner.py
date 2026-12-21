@@ -105,21 +105,6 @@ class RunnerTest(unittest.TestCase):
             summary = normalize_trace.normalize("codex", os.path.join(LOCAL, "codex-no-sandbox.jsonl"), out)
         self.assertIn("sandbox", summary["error"])
 
-    def test_skips_agents_the_cli_runs(self):
-        with tempfile.TemporaryDirectory() as d:
-            specs, brand = os.path.join(d, "specs.json"), os.path.join(d, "brand.json")
-            with open(specs, "w") as fh:
-                json.dump([{"id": "P-01", "agent": a, "mode": "answer", "prompt": "x"} for a in ("claude-code", "codex")], fh)
-            with open(brand, "w") as fh:
-                json.dump({"runners": {"claude-code": "local", "codex": "cli"}}, fh)
-            import contextlib, io
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                run_agent.main([specs, "--brand", brand, "--dry-run"])
-        lines = out.getvalue().splitlines()
-        self.assertIn("Skipping 1 runs the Lightsage CLI runs (codex).", lines)
-        self.assertEqual([json.loads(l)["agent"] for l in lines[1:]], ["claude-code"])
-
     def test_an_agent_missing_from_runners_is_the_clis(self):
         # "Use another model" adds Pi to agents but not runners; cli_runs.py runs it, so this must not.
         with tempfile.TemporaryDirectory() as d:

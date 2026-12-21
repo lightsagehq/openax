@@ -340,8 +340,9 @@ OpenAPI spec for api, the registry for sdk, `--help` for cli, the tool list
 for mcp). A claim about what the product does that no run checked, such as
 "the API returns 400", cites the page, changelog entry or source file it
 comes from. If a criterion failed correct work, change it and record the
-change as `references/grading.md` says. Then check the grades, and fix every
-error:
+change as `references/grading.md` says. Never add one after the runs: a
+problem no criterion covers goes in the row's `noted`. Then check the grades,
+and fix every error:
 
 ```bash
 python3 <this skill's folder>/scripts/check_results.py ax/runs/<date>
