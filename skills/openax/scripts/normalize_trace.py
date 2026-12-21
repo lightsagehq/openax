@@ -9,7 +9,7 @@ prints a JSON summary. Events:
     {"t": 1.2, "type": "search",     "query": "..."}
     {"t": 2.0, "type": "fetch",      "url": "...", "error": false}
     {"t": 3.1, "type": "command",    "cmd": "...", "error": false}
-    {"t": 3.9, "type": "tool_call",  "tool": "...", "server": "...", "args": {...}}
+    {"t": 3.9, "type": "tool_call",  "tool": "...", "server": "...", "args": {...}, "error": false}
     {"t": 4.4, "type": "file_write", "path": "..."}
     {"t": 5.0, "type": "message",    "text": "..."}
 
@@ -24,10 +24,20 @@ import os
 import re
 import sys
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any, Iterable, Optional
 
 WRITE_TOOLS = {"Write", "Edit", "MultiEdit", "NotebookEdit"}
 SKIP_TOOLS = {"ToolSearch", "TodoWrite", "Read", "Glob", "Grep", "LS"}
+# Claude Code's WebFetch reports a 404 as a normal result with this text, not as an error.
+PAGE_REFUSED = re.compile(r"The server returned HTTP [45]\d\d\b")
+# OpenCode gives a command it stopped the exit code 0.
+COMMAND_STOPPED = "shell tool terminated command after exceeding timeout"
+
+
+def text_of(content: Any) -> str:
+    if isinstance(content, list):
+        return "\n".join(b.get("text") or "" for b in content if isinstance(b, dict))
+    return content if isinstance(content, str) else ""
 
 
 def _time(stamp: Optional[str]) -> Optional[float]:
@@ -89,14 +99,15 @@ def read_claude(lines: list[str]) -> tuple[list[dict[str, Any]], dict[str, Any]]
                 event = _event(block.get("name", ""), block.get("input") or {})
                 if event:
                     event = {"t": t, **event}
-                    if event["type"] in ("fetch", "command"):
+                    if event["type"] in ("fetch", "command", "tool_call"):
                         event["error"] = False
                     events.append(event)
                     by_id[block.get("id", "")] = event
-            elif btype == "tool_result" and block.get("is_error"):
+            elif btype == "tool_result":
                 event = by_id.get(block.get("tool_use_id", ""))
                 if event is not None and "error" in event:
-                    event["error"] = True
+                    refused = event["type"] == "fetch" and PAGE_REFUSED.match(text_of(block.get("content")))
+                    event["error"] = bool(block.get("is_error") or refused)
             elif btype == "text" and kind == "assistant" and block.get("text", "").strip():
                 events.append({"t": t, "type": "message", "text": block["text"]})
     summary["events"] = len(events)
@@ -115,7 +126,7 @@ def _parse(lines: list[str]) -> list[dict[str, Any]]:
     return items
 
 
-def _tool(name: str, args: dict[str, Any]) -> Optional[dict[str, Any]]:
+def _tool(name: str, args: dict[str, Any], servers: Iterable[str] = ()) -> Optional[dict[str, Any]]:
     """Codex, OpenCode and Pi name their tools in lower case."""
     lower = name.lower()
     if lower in ("bash", "shell"):
@@ -132,8 +143,12 @@ def _tool(name: str, args: dict[str, Any]) -> Optional[dict[str, Any]]:
         return {"type": "file_write", "path": args.get("filePath") or args.get("path") or args.get("file_path", "")}
     if lower in ("read", "glob", "grep", "list", "ls", "todowrite", "todoread", "get_search_content"):
         return None
-    server, _, tool = name.partition("__") if "__" in name else ("", "", name)
-    return {"type": "tool_call", "server": server, "tool": tool, "args": args} if server else {"type": "tool_call", "tool": name, "args": args}
+    # OpenCode names an MCP tool <server>_<tool>. The longest match wins: one server's name can start another's.
+    for server in sorted(servers, key=len, reverse=True):
+        prefix = re.sub(r"[^A-Za-z0-9_-]", "_", server) + "_"
+        if name.startswith(prefix):
+            return {"type": "tool_call", "server": server, "tool": name[len(prefix):], "args": args, "error": False}
+    return {"type": "tool_call", "tool": name, "args": args, "error": False}
 
 
 def read_codex(lines: list[str]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -160,20 +175,24 @@ def read_codex(lines: list[str]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         elif itype == "web_search":
             action = item.get("action") or {}
             if action.get("url") and action.get("type") in ("open_page", "find_in_page"):
-                events.append({"t": None, "type": "fetch", "url": action["url"], "error": failed})
+                # Codex completes a page it couldn't open with this title in place of the page's own.
+                titles = {r.get("title") for r in item.get("results") or []}
+                events.append({"t": None, "type": "fetch", "url": action["url"], "error": failed or titles == {"Internal Error"}})
             else:
                 events.append({"t": None, "type": "search", "query": item.get("query") or action.get("query", "")})
         elif itype == "file_change":
             for change in item.get("changes") or []:
                 events.append({"t": None, "type": "file_write", "path": change.get("path", "")})
         elif itype == "mcp_tool_call":
+            result = item.get("result") or {}
             events.append({"t": None, "type": "tool_call", "server": item.get("server", ""),
-                           "tool": item.get("tool", ""), "args": item.get("arguments") or {}})
+                           "tool": item.get("tool", ""), "args": item.get("arguments") or {},
+                           "error": bool(failed or item.get("error") or result.get("isError"))})
     summary["events"] = len(events)
     return events, summary
 
 
-def read_opencode(lines: list[str]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def read_opencode(lines: list[str], servers: Iterable[str] = ()) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     events: list[dict[str, Any]] = []
     summary: dict[str, Any] = {"answer": "", "model": None, "error": False}
     start: Optional[float] = None
@@ -190,11 +209,12 @@ def read_opencode(lines: list[str]) -> tuple[list[dict[str, Any]], dict[str, Any
             events.append({"t": t, "type": "message", "text": part["text"]})
         elif item.get("type") == "tool_use":
             state = part.get("state") or {}
-            event = _tool(part.get("tool", ""), state.get("input") or {})
+            event = _tool(part.get("tool", ""), state.get("input") or {}, servers)
             if event:
                 if "error" in event:
                     exit_code = (state.get("metadata") or {}).get("exit")
-                    event["error"] = state.get("status") == "error" or bool(exit_code)
+                    stopped = event["type"] == "command" and COMMAND_STOPPED in str(state.get("output") or "")
+                    event["error"] = state.get("status") == "error" or bool(exit_code) or stopped
                 events.append({"t": t, **event})
     summary["events"] = len(events)
     return events, summary
@@ -235,9 +255,11 @@ def read_pi(lines: list[str]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
 READERS = {"claude": read_claude, "codex": read_codex, "opencode": read_opencode, "pi": read_pi}
 
 
-def normalize(runner: str, raw_path: str, out_dir: str) -> dict[str, Any]:
+def normalize(runner: str, raw_path: str, out_dir: str, servers: Iterable[str] = ()) -> dict[str, Any]:
+    """`servers` are the run's MCP servers; OpenCode's output doesn't say which part of a tool's name is the server."""
     with open(raw_path, encoding="utf-8", errors="replace") as fh:
-        events, summary = READERS[runner](fh.read().splitlines())
+        lines = fh.read().splitlines()
+    events, summary = read_opencode(lines, servers) if runner == "opencode" else READERS[runner](lines)
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "trace.jsonl"), "w", encoding="utf-8") as fh:
         for event in events:

@@ -10,9 +10,9 @@ Open `ax/runs/<date>/<agent>/<id>/trace.jsonl` and walk it event by event.
 | Event | Look for |
 |---|---|
 | `search` | Did the query name the product? Which results came back first? |
-| `fetch` | Which pages did it read, and did any return an error or a 404? Was it the product's docs, a competitor's, or a third-party post? |
+| `fetch` | Which pages did it read, and did any return an error or a 404? Was it the product's docs, a competitor's, or a third-party post? For Codex in Docker the trace can't show a failed page: check its answer. |
 | `command` | Which packages did it install, at which versions? Did a command fail, and what did it try next? |
-| `tool_call` | For MCP evals: which tools it called, with which arguments, and what came back. |
+| `tool_call` | For MCP evals: which tools it called, with which arguments, and which calls failed. What a tool returned is in `raw.jsonl`. |
 | `file_write` | Where the code it wrote first appears. Compare it with the criterion it failed. |
 | `message` | What it told the user, including claims it didn't check. |
 

@@ -1,0 +1,12 @@
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "toolu_1", "name": "WebFetch", "input": {"url": "https://resend.com/docs/nope-xyz", "prompt": "Summarize what this page says."}}]}}
+{"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "toolu_1", "content": "The server returned HTTP 404 Not Found.\n\nThe response body w"}]}}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "toolu_2", "name": "WebFetch", "input": {"url": "https://resend.com/docs/introduction", "prompt": "Summarize what this page says."}}]}}
+{"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "toolu_2", "content": "Resend is an email API for developers. To get started, you n"}]}}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "toolu_3", "name": "Bash", "input": {"command": "ls /nope-xyz", "description": "List a directory that may not exist"}}]}}
+{"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "toolu_3", "content": "Exit code 1\nls: /nope-xyz: No such file or directory", "is_error": true}]}}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "toolu_4", "name": "Bash", "input": {"command": "sleep 20", "description": "Sleep 20 seconds with a 2 second timeout", "timeout": 2000}}]}}
+{"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "toolu_4", "content": "Command did not complete within its 2s timeout and was moved", "is_error": false}]}}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "toolu_5", "name": "mcp__lumen__count_sent", "input": {}}]}}
+{"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "toolu_5", "content": [{"type": "text", "text": "42 sent"}]}]}}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "toolu_6", "name": "mcp__lumen__list_bounces", "input": {}}]}}
+{"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "toolu_6", "content": "bounce store is down", "is_error": true}]}}
