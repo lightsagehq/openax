@@ -104,10 +104,10 @@ Pick tasks the docs cover, so every claim can be checked against a page.
 
 ## Reruns
 
-Lightsage recognises a prompt or eval by its text, so editing the wording
-starts a new one with no history. On a rerun, leave existing prompts as
-they are, give anything new its own key, and mention any deliberate edit in
-the report.
+Lightsage recognises a prompt or Agent Preference eval by its text, so
+editing the wording starts a new one with no history. On a rerun, leave
+existing prompts as they are, give anything new its own key, and mention any
+deliberate edit in the report.
 
 ## Scoring answers
 
