@@ -72,7 +72,7 @@ DOCTOR_SECONDS = 120
 TEST_RUN_SECONDS = 150
 
 # What a failed local test prompt says when the plan or key has run out, and when the login is the problem.
-OUT_OF_USAGE = re.compile(r"\b(usage|session|weekly|rate|spend(ing)?) limit|quota|out of credits|credit balance|insufficient (credits|balance)|hit your limit|too many requests|\b429\b", re.I)
+OUT_OF_USAGE = re.compile(r"\b(usage|session|weekly|rate|spend(ing)?) limit|\b\d+[- ]hour limit\b|\brate_limit(?:_error)?\b|quota|out of (?:usage )?credits|credit balance|insufficient (credits|balance)|hit your limit|too many requests|\b429\b", re.I)
 SIGNED_OUT = re.compile(r"\blog(ged)? ?in\b|/login|\bsign(ed)? ?in\b|unauthori[sz]ed|authenticat|api key|token (has )?expired|\b401\b", re.I)
 SIGN_IN = {"claude-code": "Run `claude` in a terminal, then /login", "codex": "Run `codex login` in a terminal",
            "opencode": "Run `opencode auth login` in a terminal", "pi": "Run `pi` in a terminal, then /login"}
@@ -430,7 +430,9 @@ def said(raw: str) -> str:
                 error = error.get("message") or (data.get("message") if isinstance(data, dict) else data)
             message = item.get("message")
             found = error or (message.get("errorMessage") if isinstance(message, dict) else message)
-        # A bare code such as authentication_failed comes with a sentence that says more.
+        # Some versions emit only a machine-readable reason on the assistant event.
+        if found in ("rate_limit", "rate_limit_error"):
+            return found
         if isinstance(found, str) and " " in found.strip():
             lines.append(" ".join(found.split())[:300])
     return next((x for x in lines if OUT_OF_USAGE.search(x) or SIGNED_OUT.search(x)), lines[-1] if lines else "")

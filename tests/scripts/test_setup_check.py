@@ -8,6 +8,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import shlex
 import stat
 import subprocess
 import tempfile
@@ -359,6 +360,26 @@ exit 1
                 os.chmod(path, os.stat(path).st_mode | stat.S_IEXEC)
                 with mock.patch.dict(os.environ, {"PATH": d + os.pathsep + os.environ["PATH"]}):
                     self.assertEqual(setup_check.local_test("codex"), expected)
+
+    def test_claude_five_hour_limit_is_a_usage_problem(self):
+        message = "You've hit your 5-hour limit · resets 6am (Asia/Singapore) · out of usage credits"
+        for events in [
+            [{"type": "assistant", "error": "rate_limit", "message": {"content": []}}],
+            [{"type": "result", "is_error": True, "result": message}],
+        ]:
+            with self.subTest(events=events), tempfile.TemporaryDirectory() as d:
+                path = os.path.join(d, "claude")
+                with open(path, "w") as f:
+                    f.write("#!/bin/sh\n")
+                    for event in events:
+                        f.write(f"printf '%s\\n' {shlex.quote(json.dumps(event))}\n")
+                    f.write("exit 1\n")
+                os.chmod(path, 0o700)
+                with mock.patch.dict(os.environ, {"PATH": d}):
+                    result = setup_check.check(["claude-code"], local=[], test_run=True)
+                failure = problem(result, "claude-code")
+                self.assertEqual(failure["status"], "out_of_usage")
+                self.assertEqual(labels(failure), ["Try again", "Skip Claude Code"])
 
     def test_codex_reconnect_needs_a_completed_turn_and_successful_exit(self):
         retry = {"type": "error", "message": "Reconnecting... 1/5"}
