@@ -1,0 +1,29 @@
+{
+  "checks": [
+    {
+      "fix": "Start Docker Desktop or OrbStack, or run `colima start`",
+      "message": "Docker is installed but not running. Start Docker Desktop and try again.",
+      "name": "docker",
+      "status": "missing"
+    },
+    {
+      "message": "Needs Docker first",
+      "name": "image",
+      "status": "skipped"
+    },
+    {
+      "agent": "claude-code",
+      "message": "Claude Code is ready (macOS Keychain (Claude Code-credentials)), default claude-code:claude-sonnet-5-5",
+      "name": "agent",
+      "status": "ok"
+    },
+    {
+      "agent": "codex",
+      "fix": "Run `codex login` and sign in with ChatGPT",
+      "message": "Codex isn't signed in",
+      "name": "agent",
+      "status": "missing"
+    }
+  ],
+  "ok": false
+}

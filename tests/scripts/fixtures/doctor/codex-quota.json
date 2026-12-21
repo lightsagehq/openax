@@ -1,0 +1,40 @@
+{
+  "checks": [
+    {
+      "message": "Docker is running",
+      "name": "docker",
+      "status": "ok"
+    },
+    {
+      "message": "ghcr.io/lightsagehq/lightsage-runtime:0.0.0 is here",
+      "name": "image",
+      "status": "ok"
+    },
+    {
+      "agent": "claude-code",
+      "message": "Claude Code is ready (ANTHROPIC_API_KEY), default claude-code:claude-sonnet-5-5",
+      "name": "agent",
+      "status": "ok"
+    },
+    {
+      "agent": "codex",
+      "message": "Codex is ready (OPENAI_API_KEY), default codex:gpt-6-1-terra",
+      "name": "agent",
+      "status": "ok"
+    },
+    {
+      "agent": "claude-code",
+      "message": "claude-code:claude-sonnet-5-5 answered in Docker",
+      "name": "test_run",
+      "status": "ok"
+    },
+    {
+      "agent": "codex",
+      "fix": "The account behind this login or key has no quota left: add credits, or use another key or login. Run `codex login` and sign in with ChatGPT",
+      "message": "codex:gpt-6-1-terra: Quota exceeded. Check your plan and billing details.",
+      "name": "test_run",
+      "status": "failed"
+    }
+  ],
+  "ok": false
+}

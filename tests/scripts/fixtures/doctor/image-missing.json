@@ -1,0 +1,22 @@
+{
+  "checks": [
+    {
+      "message": "Docker is running",
+      "name": "docker",
+      "status": "ok"
+    },
+    {
+      "fix": "docker pull ghcr.io/lightsagehq/lightsage-runtime:does-not-exist",
+      "message": "ghcr.io/lightsagehq/lightsage-runtime:does-not-exist isn't on this machine yet",
+      "name": "image",
+      "status": "missing"
+    },
+    {
+      "agent": "claude-code",
+      "message": "Claude Code is ready (ANTHROPIC_API_KEY), default claude-code:claude-sonnet-5-5",
+      "name": "agent",
+      "status": "ok"
+    }
+  ],
+  "ok": false
+}

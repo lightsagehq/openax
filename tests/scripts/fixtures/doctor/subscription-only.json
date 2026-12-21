@@ -1,0 +1,36 @@
+{
+  "checks": [
+    {
+      "message": "Docker is running",
+      "name": "docker",
+      "status": "ok"
+    },
+    {
+      "message": "ghcr.io/lightsagehq/lightsage-runtime:0.0.0 is here",
+      "name": "image",
+      "status": "ok"
+    },
+    {
+      "agent": "claude-code",
+      "message": "Claude Code is ready (macOS Keychain (Claude Code-credentials)), default claude-code:claude-sonnet-5-5",
+      "name": "agent",
+      "status": "ok"
+    },
+    {
+      "agent": "codex",
+      "fix": "Run `codex login` and sign in with ChatGPT",
+      "message": "Codex isn't signed in",
+      "name": "agent",
+      "status": "missing"
+    },
+    {
+      "agent": "opencode",
+      "fix": "Run `codex login` or `opencode auth login` and sign in with ChatGPT, or set OPENAI_API_KEY (Claude models need ANTHROPIC_API_KEY or OPENROUTER_API_KEY)",
+      "message": "OpenCode isn't signed in",
+      "name": "agent",
+      "optional": true,
+      "status": "missing"
+    }
+  ],
+  "ok": false
+}

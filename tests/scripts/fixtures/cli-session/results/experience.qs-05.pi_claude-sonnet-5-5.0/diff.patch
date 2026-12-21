@@ -1,0 +1,22 @@
+diff --git a/webhook.sh b/webhook.sh
+new file mode 100755
+index 0000000..69aed64
+--- /dev/null
++++ b/webhook.sh
+@@ -0,0 +1,16 @@
++#!/usr/bin/env bash
++# Forward Stripe test-mode checkout.session.completed webhooks to a local server.
++# Requires the Stripe CLI: https://stripe.com/docs/stripe-cli
++set -euo pipefail
++
++# One-time: authenticate the CLI with your Stripe account (test mode)
++# stripe login
++
++# Forward events to the local endpoint.
++# The CLI prints a webhook signing secret (whsec_...) - set it as STRIPE_WEBHOOK_SECRET in your app.
++stripe listen \
++  --events checkout.session.completed \
++  --forward-to localhost:3000/webhook
++
++# In another terminal, trigger a test event:
++# stripe trigger checkout.session.completed

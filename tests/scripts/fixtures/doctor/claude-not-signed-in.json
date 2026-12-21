@@ -1,0 +1,29 @@
+{
+  "checks": [
+    {
+      "message": "Docker is running",
+      "name": "docker",
+      "status": "ok"
+    },
+    {
+      "message": "ghcr.io/lightsagehq/lightsage-runtime:0.0.0 is here",
+      "name": "image",
+      "status": "ok"
+    },
+    {
+      "agent": "claude-code",
+      "fix": "Run `claude` and sign in with your Claude subscription, or `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN",
+      "message": "Claude Code isn't signed in",
+      "name": "agent",
+      "status": "missing"
+    },
+    {
+      "agent": "codex",
+      "fix": "Run `codex login` and sign in with ChatGPT",
+      "message": "Codex isn't signed in",
+      "name": "agent",
+      "status": "missing"
+    }
+  ],
+  "ok": false
+}

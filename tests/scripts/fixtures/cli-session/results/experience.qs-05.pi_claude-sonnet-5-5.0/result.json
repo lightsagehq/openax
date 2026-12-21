@@ -1,0 +1,56 @@
+{
+  "run": {
+    "id": "experience.qs-05.pi_claude-sonnet-5-5.0",
+    "kind": "experience",
+    "itemId": "qs-05",
+    "evalKind": "custom",
+    "agent": "pi:claude-sonnet-5-5",
+    "sample": 0,
+    "prompt": "Write the shell commands to forward Stripe test webhooks for checkout.session.completed to localhost:3000/webhook. Save them in webhook.sh."
+  },
+  "status": "completed",
+  "transcriptPath": "results/experience.qs-05.pi_claude-sonnet-5-5.0/transcript.jsonl",
+  "capture": {
+    "searches": [],
+    "pagesRead": [],
+    "pagesCited": [],
+    "mentions": [
+      {
+        "brand": "Stripe",
+        "isOwnBrand": true,
+        "position": 1,
+        "recommended": false,
+        "seq": 7
+      }
+    ],
+    "commands": [
+      {
+        "seq": 4,
+        "cmd": "chmod +x /workspace/webhook.sh",
+        "exitCode": 0,
+        "blockedOnPrompt": false
+      }
+    ],
+    "mcpCalls": [],
+    "httpCalls": [],
+    "skillsUsed": []
+  },
+  "ruleVerdicts": [],
+  "judgeVerdicts": [
+    {
+      "criterion": "Pass if webhook.sh runs stripe listen with --events checkout.session.completed and --forward-to localhost:3000/webhook.",
+      "pass": true,
+      "reason": "The written webhook.sh (seq 1, final diff) executes `stripe listen --events checkout.session.completed --forward-to localhost:3000/webhook` as an uncommented command, and was made executable (seq 4).",
+      "seqs": [
+        1,
+        4
+      ]
+    }
+  ],
+  "miss": false,
+  "findings": [],
+  "durationMs": 7601,
+  "workspaceFiles": [
+    "webhook.sh"
+  ]
+}

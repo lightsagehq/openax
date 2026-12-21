@@ -1,0 +1,218 @@
+from __future__ import annotations
+
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCRIPTS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "skills", "openax", "scripts")
+sys.path.insert(0, SCRIPTS)
+
+import normalize_trace  # noqa: E402
+import run_agent  # noqa: E402
+
+# A real Claude Code run (search, then a shell command), trimmed and with ids zeroed.
+FIXTURE = os.path.join(HERE, "fixtures", "claude-stream.jsonl")
+LOCAL = os.path.join(HERE, "fixtures", "local")
+
+
+class RunnerTest(unittest.TestCase):
+    def test_reads_a_recorded_claude_run(self):
+        with tempfile.TemporaryDirectory() as out:
+            summary = normalize_trace.normalize("claude", FIXTURE, out)
+            with open(os.path.join(out, "trace.jsonl"), encoding="utf-8") as fh:
+                events = [json.loads(line) for line in fh]
+            with open(os.path.join(out, "answer.md"), encoding="utf-8") as fh:
+                answer = fh.read()
+        self.assertEqual([e["type"] for e in events], ["search", "command", "message"])
+        self.assertEqual(events[0]["query"], "Resend Node.js SDK npm package official")
+        self.assertEqual(events[0]["t"], 1.2)  # seconds since the run started
+        self.assertEqual(events[1], {"t": events[1]["t"], "type": "command",
+                                     "cmd": "echo resend > pkg.txt && cat pkg.txt", "error": False})
+        self.assertIn("`resend`", answer)
+        self.assertFalse(summary["error"])
+        self.assertEqual(summary["turns"], 4)
+
+    def test_answer_mode_only_searches_and_adds_the_ending(self):
+        answer = run_agent.claude_command({"id": "AP-01", "mode": "answer", "prompt": "Which email API?"})["cmd"]
+        build = run_agent.claude_command({"id": "QS-01", "mode": "build", "prompt": "Send an email.",
+                                          "mcp_config": "ax/runs/mcp.json"})["cmd"]
+        self.assertEqual(answer[answer.index("--allowedTools") + 1], "WebSearch,WebFetch")
+        self.assertTrue(answer[2].endswith("End with the URLs you used."))
+        self.assertEqual(build[2], "Send an email.")
+        self.assertIn("Bash", build[build.index("--allowedTools") + 1])
+        self.assertIn("--strict-mcp-config", build)
+        for cmd in (answer, build):  # keeps Agent, and only its web-fetch subagent is off, so WebFetch is a tool
+            self.assertEqual(cmd[cmd.index("--disallowedTools") + 1], "Agent(web-fetch)")
+            self.assertNotIn("--tools", cmd)  # naming tools would drop Skill
+        self.assertEqual(build[build.index("--mcp-config") + 1], os.path.abspath("ax/runs/mcp.json"))
+        self.assertNotIn("--model", build)
+
+    def test_each_agent_gets_the_model_in_its_own_form(self):
+        spec = {"id": "QS-01", "mode": "build", "prompt": "x", "model": "gpt-6-1-terra"}
+        cmd = {a: run_agent.COMMANDS[a](spec)["cmd"] for a in ("codex", "opencode", "pi")}
+        self.assertEqual([c[c.index("--model") + 1] for c in cmd.values()],
+                         ["gpt-6.1-terra", "openai/gpt-6.1-terra", "gpt-6.1-terra"])
+        claude = run_agent.claude_command(dict(spec, model="claude-opus-5-5"))["cmd"]
+        self.assertEqual(claude[claude.index("--model") + 1], "claude-opus-5-5")
+
+    def test_reads_recorded_codex_opencode_and_pi_runs(self):
+        # Real runs from the Lightsage runtime image, with only an OpenAI key.
+        expected = {"codex-answer": ("codex", ["message", "search", "message"]),
+                    "opencode-build": ("opencode", ["file_write", "command", "message"]),
+                    "pi-build": ("pi", ["file_write", "command", "message"])}
+        for name, (reader, types) in expected.items():
+            with self.subTest(name), tempfile.TemporaryDirectory() as out:
+                summary = normalize_trace.normalize(reader, os.path.join(LOCAL, name + ".jsonl"), out)
+                with open(os.path.join(out, "trace.jsonl"), encoding="utf-8") as fh:
+                    self.assertEqual([json.loads(line)["type"] for line in fh], types)
+                with open(os.path.join(out, "answer.md"), encoding="utf-8") as fh:
+                    self.assertIn("resend" if "answer" in name else "hello", fh.read())
+                self.assertFalse(summary["error"])
+
+    def test_codex_without_its_sandbox_is_a_run_error(self):
+        with tempfile.TemporaryDirectory() as out:
+            summary = normalize_trace.normalize("codex", os.path.join(LOCAL, "codex-no-sandbox.jsonl"), out)
+        self.assertIn("sandbox", summary["error"])
+
+    def test_skips_agents_the_cli_runs(self):
+        with tempfile.TemporaryDirectory() as d:
+            specs, brand = os.path.join(d, "specs.json"), os.path.join(d, "brand.json")
+            with open(specs, "w") as fh:
+                json.dump([{"id": "P-01", "agent": a, "mode": "answer", "prompt": "x"} for a in ("claude-code", "codex")], fh)
+            with open(brand, "w") as fh:
+                json.dump({"runners": {"claude-code": "local", "codex": "cli"}}, fh)
+            import contextlib, io
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                run_agent.main([specs, "--brand", brand, "--dry-run"])
+        lines = out.getvalue().splitlines()
+        self.assertIn("Skipping 1 runs the Lightsage CLI runs (codex).", lines)
+        self.assertEqual([json.loads(l)["agent"] for l in lines[1:]], ["claude-code"])
+
+    def test_an_agent_missing_from_runners_is_the_clis(self):
+        # "Use another model" adds Pi to agents but not runners; cli_runs.py runs it, so this must not.
+        with tempfile.TemporaryDirectory() as d:
+            specs, brand = os.path.join(d, "specs.json"), os.path.join(d, "brand.json")
+            with open(specs, "w") as fh:
+                json.dump([{"id": "P-01", "agent": a, "mode": "answer", "prompt": "x"} for a in ("claude-code", "pi")], fh)
+            with open(brand, "w") as fh:
+                json.dump({"agents": ["claude-code", "pi"], "runners": {"claude-code": "local"}}, fh)
+            import contextlib, io
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                run_agent.main([specs, "--brand", brand, "--dry-run"])
+        lines = out.getvalue().splitlines()
+        self.assertIn("Skipping 1 runs the Lightsage CLI runs (pi).", lines)
+        self.assertEqual([json.loads(l)["agent"] for l in lines[1:]], ["claude-code"])
+        import cli_runs
+        self.assertEqual(cli_runs.agent_ids({"agents": ["claude-code", "pi"], "runners": {"claude-code": "local"}}), ["pi"])
+
+    def test_without_brand_json_every_agent_runs_here(self):
+        with tempfile.TemporaryDirectory() as d:
+            specs = os.path.join(d, "specs.json")
+            with open(specs, "w") as fh:
+                json.dump([{"id": "P-01", "agent": a, "mode": "answer", "prompt": "x"} for a in ("claude-code", "pi")], fh)
+            import contextlib, io
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                run_agent.main([specs, "--brand", os.path.join(d, "none.json"), "--dry-run"])
+        self.assertEqual([json.loads(l)["agent"] for l in out.getvalue().splitlines()], ["claude-code", "pi"])
+
+    def test_mcp_secrets_reach_codex_and_opencode(self):
+        # mcp.md writes secrets as ${VAR}, which only Claude Code fills in itself.
+        servers = {"mcpServers": {
+            "lumen": {"type": "http", "url": "https://mcp.lumen.dev/mcp",
+                      "headers": {"Authorization": "Bearer ${LUMEN_API_KEY}", "X-Client": "openax"}},
+            "lumen-local": {"command": "npx", "args": ["-y", "@lumen/mcp"],
+                            "env": {"LUMEN_API_KEY": "${LUMEN_API_KEY}", "LUMEN_REGION": "eu"}}}}
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "mcp.json")
+            with open(path, "w") as fh:
+                json.dump(servers, fh)
+            spec = {"id": "MCP-01", "mode": "build", "prompt": "x", "mcp_config": path}
+            os.environ["LUMEN_API_KEY"] = "lumen-secret"
+            try:
+                codex, opencode = run_agent.codex_command(spec), run_agent.opencode_command(spec)
+            finally:
+                del os.environ["LUMEN_API_KEY"]
+        self.assertNotIn("lumen-secret", " ".join(codex["cmd"]))
+        self.assertNotIn("${", " ".join(codex["cmd"]))
+        self.assertIn('mcp_servers.lumen.env_http_headers={"Authorization" = "OPENAX_MCP_LUMEN_AUTHORIZATION"}', codex["cmd"])
+        self.assertIn('mcp_servers.lumen.http_headers={"X-Client" = "openax"}', codex["cmd"])
+        self.assertIn('mcp_servers.lumen-local.env_vars=["LUMEN_API_KEY"]', codex["cmd"])
+        self.assertIn('mcp_servers.lumen-local.env={"LUMEN_REGION" = "eu"}', codex["cmd"])
+        self.assertEqual(codex["env"], {"OPENAX_MCP_LUMEN_AUTHORIZATION": "Bearer lumen-secret", "LUMEN_API_KEY": "lumen-secret"})
+        mcp = opencode["config"][1]["mcp"]
+        self.assertEqual(mcp["lumen"]["headers"], {"Authorization": "Bearer {env:LUMEN_API_KEY}", "X-Client": "openax"})
+        self.assertEqual(mcp["lumen-local"]["environment"], {"LUMEN_API_KEY": "{env:LUMEN_API_KEY}", "LUMEN_REGION": "eu"})
+
+    def test_a_brand_json_from_before_the_rename_still_runs_claude_code_here(self):
+        import cli_runs
+        brand = {"agents": ["claude-code", "codex"], "runners": {"claude-code": "builtin", "codex": "cli"}}
+        self.assertEqual(run_agent.runner_for(brand, "claude-code"), "local")
+        self.assertEqual(cli_runs.agent_ids(brand), ["codex"])
+
+    def test_a_local_pi_mcp_eval_is_skipped_not_run_without_its_server(self):
+        with tempfile.TemporaryDirectory() as out:
+            meta = run_agent.run_one({"id": "QS-02", "agent": "pi", "mode": "build", "prompt": "x", "mcp_config": "mcp.json"}, out)
+            with open(os.path.join(out, "pi", "QS-02", "meta.json")) as fh:
+                saved = json.load(fh)
+        self.assertIn("MCP", meta["skipped"])
+        self.assertEqual(saved, meta)
+        self.assertNotIn("error", meta)
+
+    def test_a_rerun_replaces_the_earlier_files(self):
+        with tempfile.TemporaryDirectory() as out:
+            stale = os.path.join(out, "pi", "QS-02", "files", "old.js")
+            os.makedirs(os.path.dirname(stale))
+            open(stale, "w").close()
+            run_agent.run_one({"id": "QS-02", "agent": "pi", "mode": "build", "prompt": "x", "mcp_config": "mcp.json"}, out)
+            self.assertFalse(os.path.exists(stale))
+
+    def test_agent_works_in_the_temp_folder_not_the_callers(self):
+        # OpenCode works in $PWD, so a run must set it; this fake opencode answers with its $PWD.
+        with tempfile.TemporaryDirectory() as bin_dir, tempfile.TemporaryDirectory() as out:
+            fake = os.path.join(bin_dir, "opencode")
+            with open(fake, "w") as fh:
+                fh.write('#!/bin/sh\ncat >/dev/null\nprintf \'{"type":"text","part":{"text":"%s"}}\\n\' "$PWD"\n')
+            os.chmod(fake, 0o755)
+            path = os.environ["PATH"]
+            os.environ["PATH"] = bin_dir + os.pathsep + path
+            try:
+                meta = run_agent.run_one({"id": "QS-01", "agent": "opencode", "mode": "build", "prompt": "x"}, out)
+            finally:
+                os.environ["PATH"] = path
+            with open(os.path.join(out, "opencode", "QS-01", "answer.md")) as fh:
+                pwd = fh.read().strip()
+        self.assertIn("openax-", os.path.basename(pwd))
+        self.assertNotEqual(pwd, os.getcwd())
+        self.assertEqual((meta["runner"], meta["isolation"]), ("local", "temp-folder"))
+
+    def test_runs_leave_out_the_users_own_setup(self):
+        cmd = run_agent.claude_command({"id": "AP-01", "mode": "answer", "prompt": "Which email API?"})["cmd"]
+        self.assertEqual(cmd[cmd.index("--setting-sources") + 1], "project,local")
+        self.assertIn("--strict-mcp-config", cmd)
+        self.assertEqual(json.loads(cmd[cmd.index("--mcp-config") + 1]), {"mcpServers": {}})
+
+    def test_a_killed_run_is_an_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fake = os.path.join(tmp, "bin", "claude")
+            os.makedirs(os.path.dirname(fake))
+            with open(fake, "w") as fh:
+                fh.write("#!/bin/sh\nhead -n 3 %s\nexit 143\n" % FIXTURE)
+            os.chmod(fake, 0o755)
+            path = os.environ["PATH"]
+            os.environ["PATH"] = os.path.dirname(fake) + os.pathsep + path
+            try:
+                meta = run_agent.run_one({"id": "AP-01", "mode": "answer", "prompt": "Which email API?"}, os.path.join(tmp, "out"))
+            finally:
+                os.environ["PATH"] = path
+        self.assertEqual(meta["exit_code"], 143)
+        self.assertEqual(meta["error"], "exited with code 143")
+
+
+if __name__ == "__main__":
+    unittest.main()

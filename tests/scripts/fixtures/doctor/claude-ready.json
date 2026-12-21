@@ -1,0 +1,21 @@
+{
+  "checks": [
+    {
+      "message": "Docker is running",
+      "name": "docker",
+      "status": "ok"
+    },
+    {
+      "message": "ghcr.io/lightsagehq/lightsage-runtime:0.0.0 is here",
+      "name": "image",
+      "status": "ok"
+    },
+    {
+      "agent": "claude-code",
+      "message": "Claude Code is ready (ANTHROPIC_API_KEY), default claude-code:claude-sonnet-5-5",
+      "name": "agent",
+      "status": "ok"
+    }
+  ],
+  "ok": true
+}

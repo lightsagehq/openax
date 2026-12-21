@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+"""Run the specs on several agents with the Lightsage CLI, and read its results into the run folder.
+
+    python3 cli_runs.py config ax/runs/<date>/specs.json --brand ax/brand.json
+    (cd ax/runs/<date> && <the `check` command config printed>)
+    python3 cli_runs.py import ax/runs/<date>/.lightsage/runs/<session>
+
+`config` writes a lightsage.yaml (JSON is valid YAML) with one prompt per answer
+spec and one eval per eval spec (a build, or a docs eval in answer mode, which
+runs in the CLI's container like any eval), and prints the `check` command that
+runs them on every agent in brand.json. It takes only specs the user approved
+(estimate_runs.py --approve). An agent without a model in brand.json is
+named by its harness alone in `--agents`, so the CLI runs the default model
+the user's login can run; lightsage.yaml itself takes only full agent IDs.
+A spec's setup
+commands become the eval's `setup`, which the CLI runs in the container before
+the agent. A CLI too old for `setup` gets the config without those evals, and
+`config` lists them under `needs_newer_cli`.
+`import` writes the same folders run_agent.py does: answer.md, trace.jsonl,
+raw.jsonl, files/ and meta.json, plus cli.json with what the CLI captured and its
+judge's verdicts, which check_results.py compares with step 5's grades.
+files/ is setup.patch (what setup left) with diff.patch (what the agent changed) applied.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from typing import Any, Callable, Dict, List, Optional
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import approval  # noqa: E402
+from run_agent import ANSWER_ENDING, runner_for  # noqa: E402
+
+IDS_FILE = "cli-ids.json"
+WRITE_TOOLS = {"write", "edit", "multiedit", "create", "str_replace", "apply_patch", "notebookedit"}
+
+
+def cli_id(spec_id: str) -> str:
+    return re.sub(r"[^a-z0-9-]+", "-", spec_id.lower()).strip("-")
+
+
+def agent_ids(brand: Dict[str, Any]) -> List[str]:
+    """The agents the CLI runs: every agent whose runner isn't local."""
+    models = brand.get("models") or {}
+    return [f"{a}:{models[a]}" if models.get(a) else a for a in brand.get("agents", [])
+            if runner_for(brand, a) == "cli"]
+
+
+def mcp_entry(path: str) -> Dict[str, Any]:
+    with open(path) as f:
+        servers = json.load(f).get("mcpServers", {})
+    name, server = next(iter(servers.items()))
+    entry: Dict[str, Any] = {"name": name}
+    if server.get("url"):
+        entry["url"] = server["url"]
+    else:
+        entry["command"] = " ".join([server["command"], *server.get("args", [])])
+    if server.get("env"):
+        entry["env"] = sorted(server["env"])
+    return entry
+
+
+def criteria(ev: Dict[str, Any]) -> List[str]:
+    """The eval's criteria for the CLI's judge, fail criteria phrased as fails."""
+    text = lambda c: c["text"] if isinstance(c, dict) else c  # noqa: E731
+    return [text(c) for c in ev.get("criteria", [])] + [f"Fail if it: {text(c)}" for c in ev.get("fail_criteria", [])]
+
+
+def config(specs: List[Dict[str, Any]], brand: Dict[str, Any], evals: Optional[Dict[str, Any]] = None,
+           base: str = ".") -> Dict[str, Any]:
+    by_key = {e["key"]: e for e in (evals or {}).get("evals", [])}
+    names = re.compile(r"\b(" + "|".join(re.escape(n) for n in [brand["name"], *brand.get("aliases", [])]) + r")\b", re.I)
+    prompts, evals, ids = [], [], {}
+    seen = set()
+    for s in specs:
+        if s["id"] in seen:
+            continue
+        seen.add(s["id"])
+        cid = cli_id(s["id"])
+        ids[cid] = s["id"]
+        if s["mode"] == "answer" and s["id"] not in by_key:
+            prompts.append({"id": cid, "text": f"{s['prompt']}\n\n{ANSWER_ENDING}", "topic": s["id"].rsplit("-", 1)[0],
+                            "branded": bool(names.search(s["prompt"]))})
+            continue
+        source = by_key.get(s["id"]) or by_key.get(s["id"].rsplit("-", 1)[0]) or {}
+        prompt = f"{s['prompt']}\n\n{ANSWER_ENDING}" if s["mode"] == "answer" else s["prompt"]
+        ev: Dict[str, Any] = {"id": cid, "name": source.get("name") or s["id"], "prompt": prompt, "kind": "custom",
+                              "criteria": criteria(source) or ["Pass if it does what the prompt asks."]}
+        if s.get("mcp_config"):
+            ev["kind"], ev["mcp"] = "mcp", mcp_entry(os.path.join(base, s["mcp_config"]))
+        setup = (s.get("start") or {}).get("setup_commands") or []
+        if setup:
+            ev["setup"] = list(setup)
+        evals.append(ev)
+    timeouts = [s.get("timeout_s", 900) for s in specs]
+    cfg = {
+        "version": 1,
+        "brand": {"name": brand["name"], "domain": brand["domain"], "aliases": brand.get("aliases", [])},
+        "competitors": [{"name": c["name"], "domain": c["domain"]} if c.get("domain") else c["name"]
+                        for c in brand.get("competitors", [])],
+        "agents": [a for a in agent_ids(brand) if ":" in a],
+        "samples": 1,
+        "parallel": 2,
+        "prompts": prompts,
+        "evals": evals,
+    }
+    return {"config": cfg, "ids": ids, "agents": agent_ids(brand), "timeout_min": max(timeouts or [900]) // 60}
+
+
+def check_command(config_name: str, agents: List[str], timeout_min: int) -> str:
+    """`--agents` names every agent, harness alone for the CLI's default model, and wins over the file's list."""
+    return (f"lightsage check --full --no-interactive -c {config_name} --timeout {timeout_min} "
+            f"--agents {','.join(agents)}")
+
+
+Validate = Callable[[str], Dict[str, Any]]
+
+
+def _validate(path: str) -> Dict[str, Any]:
+    res = subprocess.run(["lightsage", "validate", "-c", os.path.basename(path), "-o", "json"],
+                         cwd=os.path.dirname(os.path.abspath(path)), capture_output=True, text=True, timeout=120)
+    try:
+        return json.loads(res.stdout)
+    except ValueError:
+        return {}
+
+
+def without_unsupported_setup(cfg: Dict[str, Any], path: str, validate: Validate = _validate) -> List[str]:
+    """Drops the evals with `setup` when this CLI rejects the key (0.13.0 and earlier); returns their ids."""
+    if not any(ev.get("setup") for ev in cfg["evals"]):
+        return []
+    issues = validate(path).get("issues") or []
+    if not any(i.get("message") == 'Unknown key "setup"' for i in issues):
+        return []
+    dropped = [ev["id"] for ev in cfg["evals"] if ev.get("setup")]
+    cfg["evals"] = [ev for ev in cfg["evals"] if not ev.get("setup")]
+    with open(path, "w") as f:
+        json.dump(cfg, f, indent=2)
+    return dropped
+
+
+def apply_patch(patch: str, files: str) -> str:
+    """Applies a CLI patch to files/; returns git's first error line, or "" when it applied."""
+    if not (os.path.exists(patch) and os.path.getsize(patch)):
+        return ""
+    # The ceiling stops git from finding a repo above ax/, so paths stay relative to files/.
+    applied = subprocess.run(["git", "apply", "--whitespace=nowarn", os.path.abspath(patch)], cwd=files, capture_output=True,
+                             text=True, env={**os.environ, "GIT_CEILING_DIRECTORIES": os.path.dirname(files)})
+    if applied.returncode == 0:
+        return ""
+    return ((applied.stderr or "").strip().splitlines() or ["git apply failed"])[0]
+
+
+def trace(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """The CLI's transcript events, in the event format of normalize_trace.py."""
+    out = []
+    for e in events:
+        kind, base = e.get("type"), {"seq": e.get("seq")}
+        if kind in ("web_search", "search"):
+            out.append({**base, "type": "search", "query": e.get("query", "")})
+        elif kind in ("web_fetch", "fetch"):
+            out.append({**base, "type": "fetch", "url": e.get("url", ""), "error": not e.get("ok", True)})
+        elif kind == "command":
+            out.append({**base, "type": "command", "cmd": e.get("cmd", ""), "error": (e.get("exitCode") or 0) != 0})
+        elif kind == "tool_call" and e.get("server"):
+            out.append({**base, "type": "tool_call", "server": e["server"], "tool": e.get("tool", ""), "args": e.get("args")})
+        elif kind == "tool_call" and e.get("name") == "file_change":
+            # Codex lists each file it changed.
+            for change in (e.get("input") or {}).get("changes") or []:
+                out.append({**base, "type": "file_write", "path": change.get("path", "")})
+        elif kind == "tool_call" and (e.get("name") or "").lower() in WRITE_TOOLS:
+            args = e.get("input") if isinstance(e.get("input"), dict) else {}
+            path = args.get("file_path") or args.get("path") or args.get("filePath") or ""
+            if not path and args.get("patchText"):
+                path = ", ".join(re.findall(r"^\*\*\* (?:Add|Update) File: (.+)$", args["patchText"], re.M))
+            out.append({**base, "type": "file_write", "path": path})
+        elif kind == "message" and e.get("role", "assistant") == "assistant" and e.get("text"):
+            out.append({**base, "type": "message", "text": e["text"]})
+    return out
+
+
+def import_run(run_dir: str, out: str, ids: Dict[str, str]) -> Optional[str]:
+    with open(os.path.join(run_dir, "result.json")) as f:
+        result = json.load(f)
+    run = result["run"]
+    harness, _, model = run["agent"].partition(":")
+    spec_id = ids.get(run["itemId"], run["itemId"].upper())
+    if run.get("sample"):
+        spec_id += f"-s{run['sample'] + 1}"
+    dest = os.path.join(out, harness, spec_id)
+    # A rerun replaces the earlier attempt, so its patch applies to an empty files/.
+    shutil.rmtree(dest, ignore_errors=True)
+    os.makedirs(os.path.join(dest, "files"))
+
+    events, meta_line = [], {}
+    raw = os.path.join(run_dir, "transcript.jsonl")
+    if os.path.exists(raw):
+        with open(raw) as f, open(os.path.join(dest, "raw.jsonl"), "w") as w:
+            for line in f:
+                w.write(line)
+                try:
+                    e = json.loads(line)
+                except ValueError:
+                    continue
+                if "meta" in e:
+                    meta_line = e["meta"]
+                else:
+                    events.append(e)
+    with open(os.path.join(dest, "trace.jsonl"), "w") as f:
+        for e in trace(events):
+            f.write(json.dumps(e) + "\n")
+    final = next((e.get("text", "") for e in reversed(events) if e.get("type") == "final"), "")
+    if not final:
+        final = next((e.get("text", "") for e in reversed(events) if e.get("type") == "message"), "")
+    with open(os.path.join(dest, "answer.md"), "w") as f:
+        f.write(final)
+
+    # What setup left first, then the agent's changes on top: files/ ends as the container's workspace did.
+    files = os.path.abspath(os.path.join(dest, "files"))
+    patch_error = ""
+    for name in ("setup.patch", "diff.patch"):
+        why = apply_patch(os.path.join(run_dir, name), files)
+        if why:
+            patch_error = f"its files didn't copy ({name}): {why}"
+            break
+
+    meta = {"id": spec_id, "agent": harness, "model": model, "runner": "lightsage-cli", "isolation": "docker",
+            "status": result.get("status"), "exit_code": meta_line.get("exitCode"),
+            "started_at": meta_line.get("startedAt"), "ended_at": meta_line.get("endedAt")}
+    if meta_line.get("timedOut"):
+        meta["error"] = "timed out"
+    elif result.get("status") != "completed":
+        meta["error"] = result.get("error") or f"status {result.get('status')}"
+    elif meta_line.get("exitCode") not in (0, None):
+        meta["error"] = f"exited with code {meta_line['exitCode']}"
+    elif patch_error:
+        meta["error"] = patch_error
+    with open(os.path.join(dest, "meta.json"), "w") as f:
+        json.dump(meta, f, indent=2)
+    with open(os.path.join(dest, "cli.json"), "w") as f:
+        json.dump({k: result.get(k) for k in ("capture", "findings", "workspaceFiles", "judgeVerdicts", "ruleVerdicts")}, f, indent=2)
+    return dest
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = p.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("config", help="write lightsage.yaml from specs.json")
+    c.add_argument("specs")
+    c.add_argument("--brand", default="ax/brand.json")
+    c.add_argument("--evals", default="ax/setup/evals.json")
+    c.add_argument("--out", help="Default: lightsage.yaml next to specs.json")
+    i = sub.add_parser("import", help="read a lightsage check session into the run folder")
+    i.add_argument("session", help="ax/runs/<date>/.lightsage/runs/<session>")
+    i.add_argument("--out", help="Default: the run folder the session is in")
+    a = p.parse_args(argv)
+    if a.cmd == "config" and not a.out:
+        a.out = os.path.join(os.path.dirname(os.path.abspath(a.specs)), "lightsage.yaml")
+    if a.cmd == "import" and not a.out:
+        before, sep, _ = os.path.abspath(a.session).partition(os.sep + ".lightsage" + os.sep)
+        if not sep:
+            p.error("--out is needed when the session isn't under <run folder>/.lightsage/")
+        a.out = before
+
+    if a.cmd == "config":
+        with open(a.specs) as f:
+            specs = json.load(f)
+        unapproved = approval.problem(a.specs, specs)
+        if unapproved:
+            print(unapproved, file=sys.stderr)
+            return 1
+        with open(a.brand) as f:
+            brand = json.load(f)
+        evals = None
+        if os.path.exists(a.evals):
+            with open(a.evals) as f:
+                evals = json.load(f)
+        r = config(specs, brand, evals)
+        with open(a.out, "w") as f:
+            json.dump(r["config"], f, indent=2)
+        with open(os.path.join(os.path.dirname(a.out), IDS_FILE), "w") as f:
+            json.dump(r["ids"], f, indent=2)
+        dropped = without_unsupported_setup(r["config"], a.out) if shutil.which("lightsage") else []
+        summary = {"config": a.out, "agents": r["agents"], "prompts": len(r["config"]["prompts"]),
+                   "evals": len(r["config"]["evals"]), "timeout_min": r["timeout_min"],
+                   "check": check_command(os.path.basename(a.out), r["agents"], r["timeout_min"]) if r["agents"] else None}
+        if dropped:
+            summary["needs_newer_cli"] = [r["ids"][d] for d in dropped]
+            summary["fix"] = ("This Lightsage CLI can't run setup commands, which need a version newer than 0.13.0: "
+                              "run `brew upgrade lightsage`, then config again")
+        print(json.dumps(summary, indent=2))
+        return 0
+
+    ids_path = os.path.join(a.out, IDS_FILE)
+    ids = json.load(open(ids_path)) if os.path.exists(ids_path) else {}
+    results = os.path.join(a.session, "results")
+    done = [import_run(os.path.join(results, d), a.out, ids) for d in sorted(os.listdir(results))
+            if os.path.exists(os.path.join(results, d, "result.json"))]
+    print(json.dumps({"imported": len(done), "folders": done}, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

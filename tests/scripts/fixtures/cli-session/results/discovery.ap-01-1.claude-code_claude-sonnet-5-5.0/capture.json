@@ -1,0 +1,25 @@
+{
+  "searches": [],
+  "pagesRead": [],
+  "pagesCited": [],
+  "mentions": [
+    {
+      "brand": "Paddle",
+      "isOwnBrand": false,
+      "position": 1,
+      "recommended": true,
+      "seq": 2
+    },
+    {
+      "brand": "Stripe",
+      "isOwnBrand": true,
+      "position": 2,
+      "recommended": false,
+      "seq": 2
+    }
+  ],
+  "commands": [],
+  "mcpCalls": [],
+  "httpCalls": [],
+  "skillsUsed": []
+}

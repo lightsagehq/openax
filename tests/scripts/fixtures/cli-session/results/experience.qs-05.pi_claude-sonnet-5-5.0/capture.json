@@ -1,0 +1,25 @@
+{
+  "searches": [],
+  "pagesRead": [],
+  "pagesCited": [],
+  "mentions": [
+    {
+      "brand": "Stripe",
+      "isOwnBrand": true,
+      "position": 1,
+      "recommended": false,
+      "seq": 7
+    }
+  ],
+  "commands": [
+    {
+      "seq": 4,
+      "cmd": "chmod +x /workspace/webhook.sh",
+      "exitCode": 0,
+      "blockedOnPrompt": false
+    }
+  ],
+  "mcpCalls": [],
+  "httpCalls": [],
+  "skillsUsed": []
+}

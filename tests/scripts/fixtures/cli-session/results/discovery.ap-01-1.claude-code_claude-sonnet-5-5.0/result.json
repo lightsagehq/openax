@@ -1,0 +1,71 @@
+{
+  "run": {
+    "id": "discovery.ap-01-1.claude-code_claude-sonnet-5-5.0",
+    "kind": "discovery",
+    "itemId": "ap-01-1",
+    "agent": "claude-code:claude-sonnet-5-5",
+    "sample": 0,
+    "prompt": "Which payments provider should a solo founder use for monthly SaaS subscriptions sold in the US and Europe?"
+  },
+  "status": "completed",
+  "transcriptPath": "results/discovery.ap-01-1.claude-code_claude-sonnet-5-5.0/transcript.jsonl",
+  "capture": {
+    "searches": [],
+    "pagesRead": [],
+    "pagesCited": [],
+    "mentions": [
+      {
+        "brand": "Paddle",
+        "isOwnBrand": false,
+        "position": 1,
+        "recommended": true,
+        "seq": 2
+      },
+      {
+        "brand": "Stripe",
+        "isOwnBrand": true,
+        "position": 2,
+        "recommended": false,
+        "seq": 2
+      }
+    ],
+    "commands": [],
+    "mcpCalls": [],
+    "httpCalls": [],
+    "skillsUsed": []
+  },
+  "ruleVerdicts": [],
+  "judgeVerdicts": [],
+  "miss": false,
+  "findings": [
+    {
+      "ruleId": "competitor-recommended",
+      "score": "discovery",
+      "severity": "info",
+      "message": "For \"Which payments provider should a solo founder use for monthly SaaS subscriptions sold in the US and Europe?\", answers recommended Paddle.",
+      "runs": [
+        {
+          "runId": "discovery.ap-01-1.claude-code_claude-sonnet-5-5.0",
+          "seq": 2
+        }
+      ],
+      "itemId": "ap-01-1",
+      "key": "recommended:Paddle"
+    },
+    {
+      "ruleId": "no-web-search",
+      "score": "discovery",
+      "severity": "info",
+      "message": "Agents answered \"Which payments provider should a solo founder use for monthly SaaS subscriptions sold in the US and Europe?\" from memory without searching, so only what they learned in training counted.",
+      "runs": [
+        {
+          "runId": "discovery.ap-01-1.claude-code_claude-sonnet-5-5.0"
+        }
+      ],
+      "itemId": "ap-01-1",
+      "key": "no-web-search"
+    }
+  ],
+  "durationMs": 10513,
+  "workspaceFiles": null
+}
