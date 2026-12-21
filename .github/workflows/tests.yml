@@ -1,0 +1,38 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The Python macOS ships as /usr/bin/python3 (3.9), the oldest we support.
+          - label: macOS system Python
+            os: macos-latest
+            python: /usr/bin/python3
+          - label: latest Python
+            os: ubuntu-latest
+            python: python
+            setup: "3.x"
+    steps:
+      - uses: actions/checkout@v4
+      - if: matrix.setup
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.setup }}
+      - name: Python version
+        run: ${{ matrix.python }} --version
+      - name: Repo checks
+        run: ${{ matrix.python }} -m unittest discover -s tests -v
+      - name: Script tests
+        run: ${{ matrix.python }} -I -m unittest discover -s tests/scripts -v
