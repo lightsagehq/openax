@@ -35,7 +35,7 @@ API = "https://api.lightsage.com"
 UPLOAD_URL = "https://app.lightsage.com/welcome/openax?domain={domain}"
 STATE = os.path.join("ax", ".connect.json")
 KEY_PATH = os.path.join("~", ".config", "lightsage", "api-key")
-VERSION = "0.2.1"
+VERSION = "0.2.2"
 
 
 def _call(method: str, url: str, body: Optional[dict[str, Any]] = None) -> tuple[int, dict[str, Any]]:
