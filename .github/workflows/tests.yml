@@ -37,7 +37,12 @@ jobs:
       # One test checks the config we write against the real CLI; without it, that test is skipped.
       - if: runner.os == 'Linux'
         name: Install the Lightsage CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # Without a token, GitHub often rate-limits the script's own lookup on shared runners.
+          CLI_VERSION=$(gh release view -R lightsagehq/homebrew-tools --json tagName -q .tagName)
+          export CLI_VERSION
           curl -fsSL https://raw.githubusercontent.com/lightsagehq/lightsage-cli/main/scripts/install.sh | bash
           lightsage version
       - name: Script tests
