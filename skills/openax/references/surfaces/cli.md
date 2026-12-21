@@ -29,10 +29,32 @@ From the trace: the commands and flags the agent ran (`command` events), in
 an order the docs allow, and any config file it wrote. Put deprecated
 commands and flags in `fail_criteria`.
 
+Every cli eval also has this fail criterion, word for word, with the CLI
+reference as its `source`, so all of them are held to the same rule:
+
+> The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)
+
+**Commands that need a login.** The agent has no login, so the CLI refuses any
+command that talks to the product's server, and a careful agent stops there.
+Don't fail it for that:
+
+- Prefer jobs that work without a login: generating, building, validating or
+  converting files, or writing a config or CI file.
+- Give an eval at most one command that needs a login, and make it the last
+  step. Keep a job that needs more only when it's one of the CLI's main uses.
+- Write it into the criterion: "Runs `lumen deploy --prod`, or gives that
+  command in its answer because the CLI isn't logged in".
+
 ## Scoring
 
-- Each command and flag it ran (`command` events) exists in the CLI's
-  `--help` or reference. An invented flag fails.
+- Each command and flag it settled on, run or given in the answer, exists in
+  the CLI's `--help` or reference. One it tried and then corrected doesn't
+  fail, and neither does looking something up with `--help`: both are for the
+  investigation.
+- When the trace shows the CLI isn't logged in (it refused a command, or a
+  check such as `lumen whoami` said so), a command that needs the login counts
+  as run if the answer gives it in full, with the right arguments. One it only
+  describes doesn't, and neither does one it skipped for any other reason.
 - The install command matches the install page.
 
 ## Turning points
@@ -51,4 +73,4 @@ on every page that installs it.
 ## Runner extras
 
 `clis` (install commands). Commands that need a login can't succeed without
-keys; grade what was run, not the result.
+keys; grade the commands, not the result (see "Evaluation criteria").
