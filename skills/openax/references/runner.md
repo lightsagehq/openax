@@ -139,10 +139,10 @@ URLs you used."
 Claude Code keeps its `Agent` tool, as it does when Lightsage runs it. Only its
 built-in `web-fetch` subagent is off. On a Claude login, recent versions swap
 `WebFetch` for that subagent, and in tests only 2 of 150 runs opened a page on
-the product's site. With it off, `WebFetch` is a normal tool again. The
-Lightsage CLI sets its own tools, and may still leave `WebFetch` out: if a
-Claude Code run in Docker fetched no page, look for `WebFetch` in the tools its
-trace starts with, and say in the report's Limits when it isn't there.
+the product's site. With it off, `WebFetch` is a normal tool again. Runs
+in Docker already have both `Agent` and `WebFetch`, so the Lightsage CLI needs
+no such flag. Claude Code can still answer without opening a page: the `fetch`
+events in a run's trace show which pages it read.
 
 An MCP eval adds the spec's `mcp_config` servers to Claude Code, Codex and
 OpenCode's own config (Claude Code passes its config file to `--mcp-config`
