@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/lightsagehq/openax/blob/main/skills/openax/schema/bundle.v1.json",
+  "title": "OpenAX bundle v1",
+  "description": "What an OpenAX run set up, in the shape Lightsage imports: brand, competitors, prompts, Agent Preference evals, custom evals and tasks. No secrets and no run results. scripts/bundle.py builds and checks it.",
+  "type": "object",
+  "required": ["schema", "bundle_id", "brand"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "openax.bundle/v1" },
+    "bundle_id": { "type": "string", "format": "uuid", "description": "New for every bundle. Importing the same file again creates nothing; a later bundle adds only what the workspace does not have." },
+    "created_at": { "type": "string", "format": "date-time" },
+    "generator": {
+      "type": "object",
+      "properties": { "name": { "type": "string" }, "version": { "type": "string" }, "runner": { "type": "string" } }
+    },
+    "brand": {
+      "type": "object",
+      "required": ["name", "domain"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "domain": { "type": "string", "pattern": "^[a-z0-9.-]+\\.[a-z]{2,}$" },
+        "docs_url": { "type": "string", "format": "uri" },
+        "description": { "type": "string", "maxLength": 300 },
+        "surfaces": { "type": "array", "items": { "$ref": "#/$defs/surface" } }
+      }
+    },
+    "competitors": {
+      "type": "array", "maxItems": 10,
+      "items": {
+        "type": "object", "required": ["name", "domain"], "additionalProperties": false,
+        "properties": { "name": { "type": "string" }, "domain": { "type": "string" } }
+      }
+    },
+    "topics": {
+      "type": "array", "maxItems": 10,
+      "items": {
+        "type": "object", "required": ["key", "name"], "additionalProperties": false,
+        "properties": { "key": { "type": "string" }, "name": { "type": "string" } }
+      }
+    },
+    "prompts": {
+      "type": "array", "maxItems": 50,
+      "items": {
+        "type": "object", "required": ["text", "topic"], "additionalProperties": false,
+        "properties": { "text": { "type": "string", "minLength": 1 }, "topic": { "type": "string", "description": "A topics[].key" } }
+      }
+    },
+    "agent_preference_evals": {
+      "type": "array", "maxItems": 20,
+      "items": {
+        "type": "object", "required": ["key", "competitor", "prompts"], "additionalProperties": false,
+        "properties": {
+          "key": { "type": "string" },
+          "competitor": { "type": "string", "description": "A competitors[].domain" },
+          "prompts": { "$ref": "#/$defs/prompts" },
+          "agents": { "$ref": "#/$defs/agents" }
+        }
+      }
+    },
+    "evals": {
+      "type": "array", "maxItems": 60,
+      "items": {
+        "type": "object", "required": ["key", "name", "surface", "prompts", "criteria"], "additionalProperties": false,
+        "allOf": [
+          {
+            "if": { "properties": { "surface": { "const": "docs" } } },
+            "then": { "properties": { "covers": { "items": { "pattern": "^/", "maxLength": 500 } } } }
+          },
+          {
+            "if": { "properties": { "surface": { "const": "skills" } } },
+            "then": { "properties": { "covers": { "maxItems": 0 } } }
+          }
+        ],
+        "properties": {
+          "key": { "type": "string" },
+          "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$", "description": "Kept across runs: Lightsage updates the saved eval with this id in place." },
+          "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "surface": { "$ref": "#/$defs/surface" },
+          "covers": { "type": "array", "maxItems": 50, "items": { "type": "string" }, "description": "Operation, command or tool names. On a docs eval, page paths starting with /. Never on a skills eval." },
+          "prompts": { "$ref": "#/$defs/prompts" },
+          "criteria": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/criterion" } },
+          "fail_criteria": { "type": "array", "items": { "$ref": "#/$defs/criterion" } },
+          "agents": { "$ref": "#/$defs/agents" },
+          "start": {
+            "type": "object", "additionalProperties": false,
+            "properties": {
+              "setup_commands": { "type": "array", "maxItems": 20, "items": { "type": "string" } }
+            }
+          },
+          "clis": { "type": "array", "maxItems": 20, "items": { "type": "string" }, "description": "Install commands" },
+          "mcps": {
+            "type": "array", "maxItems": 20,
+            "items": {
+              "type": "object", "required": ["name", "type"], "additionalProperties": false,
+              "properties": {
+                "name": { "type": "string" },
+                "type": { "enum": ["http", "sse", "stdio"] },
+                "url": { "type": "string" },
+                "command": { "type": "string" },
+                "args": { "type": "array", "items": { "type": "string" } },
+                "headers": { "type": "object", "additionalProperties": { "type": "string", "pattern": "\\$\\{[A-Z][A-Z0-9_]*\\}" }, "description": "Each value references a run secret as ${NAME}, such as \"Bearer ${LUMEN_API_KEY}\"; the user sets the secret in Lightsage" },
+                "env": { "type": "object", "additionalProperties": { "type": "string", "pattern": "\\$\\{[A-Z][A-Z0-9_]*\\}" }, "description": "For stdio servers; each value references a run secret as ${NAME}" }
+              }
+            }
+          },
+          "tags": { "type": "array", "maxItems": 20, "items": { "type": "string" } }
+        }
+      }
+    },
+    "tasks": {
+      "type": "array", "maxItems": 30,
+      "items": {
+        "type": "object", "required": ["key", "title"], "additionalProperties": false,
+        "properties": {
+          "key": { "type": "string" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "why": { "type": "string" },
+          "next_action": { "type": "string" },
+          "target_url": { "type": "string" },
+          "task_type": { "enum": ["Create", "Refresh", "Win back", "Outreach", "Community", "Docs", "Redirect"] },
+          "action_type": { "enum": ["agent_discovery", "agent_preference", "agent_usability"] },
+          "effort": { "enum": ["Low", "Medium", "High"] },
+          "priority": { "enum": ["urgent", "high", "medium", "low"] },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object", "required": ["kind", "summary"], "additionalProperties": false,
+              "properties": {
+                "kind": { "enum": ["site_check", "run", "other"] },
+                "summary": { "type": "string", "maxLength": 300 }
+              }
+            }
+          },
+          "fix_draft": { "type": "string", "description": "Path of a draft in ax/fixes/" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "surface": { "enum": ["custom", "api", "sdk", "cli", "mcp", "skills", "docs"] },
+    "agents": { "type": "array", "maxItems": 10, "items": { "enum": ["claude-code", "codex", "opencode", "pi", "cursor", "github-copilot", "antigravity"] } },
+    "prompts": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "type": "string", "minLength": 1 } },
+    "criterion": {
+      "type": "object", "required": ["text", "source"], "additionalProperties": false,
+      "properties": { "text": { "type": "string", "minLength": 1 }, "source": { "type": "string", "format": "uri" } }
+    }
+  }
+}

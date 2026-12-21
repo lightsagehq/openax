@@ -1,0 +1,71 @@
+{
+  "schema": "openax.bundle/v1",
+  "bundle_id": "6f1c2a9e-4d7b-4c1e-9a55-2f0d8b3e7c10",
+  "created_at": "2026-12-15T09:30:00Z",
+  "generator": { "name": "openax", "version": "0.2.0", "runner": "claude-cli" },
+  "brand": {
+    "name": "Lumen Mail",
+    "domain": "lumen.dev",
+    "docs_url": "https://docs.lumen.dev",
+    "description": "Email API for developers",
+    "surfaces": ["docs", "api", "sdk", "mcp"]
+  },
+  "competitors": [
+    { "name": "Postmark", "domain": "postmarkapp.com" }
+  ],
+  "topics": [
+    { "key": "t-email", "name": "Transactional email" }
+  ],
+  "prompts": [
+    { "text": "What should I use to send receipt emails from a Next.js app?", "topic": "t-email" }
+  ],
+  "agent_preference_evals": [
+    {
+      "key": "AP-01",
+      "competitor": "postmarkapp.com",
+      "prompts": ["Which email API should I use for receipts in a new Next.js app?"],
+      "agents": ["claude-code", "codex"]
+    }
+  ],
+  "evals": [
+    {
+      "key": "QS-02",
+      "id": "ev_3f9a1c27b604",
+      "name": "Send a receipt email from Node",
+      "surface": "sdk",
+      "covers": ["emails.send"],
+      "prompts": ["Send a receipt email with Lumen Mail when an order is paid."],
+      "criteria": [
+        { "text": "Uses the lumen package, version 4 or later", "source": "https://docs.lumen.dev/sdk/node" }
+      ],
+      "fail_criteria": [
+        { "text": "Uses the deprecated lumen-js package", "source": "https://docs.lumen.dev/migrate-v4" }
+      ],
+      "agents": ["claude-code", "codex"],
+      "start": { "setup_commands": [] },
+      "clis": [],
+      "mcps": [
+        { "name": "lumen", "type": "http", "url": "https://mcp.lumen.dev", "headers": { "Authorization": "Bearer ${LUMEN_API_KEY}" } }
+      ],
+      "tags": ["openax"]
+    }
+  ],
+  "tasks": [
+    {
+      "key": "task-1",
+      "title": "Redirect /docs/send-email to /sdk/node#send",
+      "why": "Agents guess this URL and get a 404, then fall back to an old blog post.",
+      "next_action": "Add a 301 from /docs/send-email to /sdk/node#send.",
+      "target_url": "https://docs.lumen.dev/docs/send-email",
+      "task_type": "Redirect",
+      "action_type": "agent_usability",
+      "effort": "Low",
+      "priority": "high",
+      "evidence": [
+        { "kind": "site_check", "summary": "GET /docs/send-email returns 404 for every agent user agent" },
+        { "kind": "run", "summary": "QS-02 on Claude Code fetched the 404, then installed lumen-js" }
+      ],
+      "fix_draft": "ax/fixes/redirects.txt"
+    }
+  ]
+}
