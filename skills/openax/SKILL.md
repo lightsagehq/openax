@@ -179,15 +179,21 @@ agent, which its logins can run. Offer the agent's current default first
 `~/.codex/config.toml`), and say that the model changes which product
 agents pick and whether builds pass. Write the answers to `models` in
 `ax/brand.json` as full model IDs, never an alias like `opus`, so a later
-run can use the same model. With the CLI, check the choices once more, and
-ask about any problem as above:
+run can use the same model. When rerunning, reuse the earlier model choices
+unless the user asks to change them.
 
-```bash
-python3 <this skill's folder>/scripts/setup_check.py --agents claude-code:claude-opus-5-5,pi:gpt-6-1-terra
-```
+Before scheduling runs, check the selected models on their assigned runners:
 
-When rerunning, reuse `models` from the earlier run unless the user asks to
-change it.
+- For Docker agents, pass their `harness:model` IDs to the CLI setup check,
+  for example `setup_check.py --agents claude-code:claude-opus-5-5`.
+- For local agents, if the selected model differs from the one just tested
+  or you only tested an unknown default, send the test prompt to the selected
+  model. For example, if Pi runs locally, use
+  `setup_check.py --agents pi:gpt-6-1-terra --local --test-run`.
+  Include only the local agents that need this check in that command.
+
+Handle each problem as above. If the user picks a replacement model, check
+it on the same runner before recording it as ready.
 
 ## Step 2: Site check
 
