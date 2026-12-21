@@ -11,7 +11,8 @@ can grade several), and give it only:
 - "Scoring" in `surfaces/<surface>.md` and this file.
 
 It returns one row per run for `ax/runs/<date>/results.json` under `evals`, with
-`graded_by: "subagent"`. Only if you have no tool that starts a subagent,
+`graded_by: "subagent"`. In a quick check, pause if an independent grader is unavailable.
+In a full check only, if you have no tool that starts a subagent,
 grade them yourself, with `graded_by: "self"` and the reason in `why_self`.
 
 ```json

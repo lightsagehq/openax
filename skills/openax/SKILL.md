@@ -66,9 +66,30 @@ start at that step and do only what it needs.
 
 ## Step 1: Intake
 
-Find, or ask for only what you can't find: the product, its domain and docs
-URL, the surfaces it ships, and 3 to 5 competitors (the agents come from one
-question below). Detect surfaces from the docs: an OpenAPI spec (`api`), packages
+For an end-to-end check, first ask **"Quick check or full check?"** unless the
+user already chose. Save the answer as `check_mode` (`quick` or `full`) in
+`ax/brand.json`. Existing setups without a mode use full. For a rerun,
+keep the earlier scope unless the user asks to change it.
+
+- **Quick:** Check the docs site and one surface with one coding agent. Use the
+  user's priority, or suggest the surface used by the product's main quickstart
+  and explain why. Save it as `quick_surface`. Keep the discovered surfaces
+  in `surfaces` for later. Skip competitor research and preference prompts.
+  Write three evals and run up to three with explicit approval.
+- **Full:** Check each surface, include preference, and offer one to four agents.
+
+If a quick check already exists and the user wants full, continue in the same
+`ax/`. Set the mode to full, expand the operation lists, and add evals around the
+existing three until each surface has its usual coverage. Keep their keys, IDs,
+prompts, criteria and pretest evidence. Update agent assignments to reflect the
+full selection. If stronger replacements are needed, replace new candidates first
+and keep the original three in the collection. Pick again, check against the previous bundle with
+`check_evals.py --previous`, and ask for a fresh approval. Keep earlier reports.
+To start a quick check when a full setup already exists, use a separate working
+directory so the three candidates don't replace the larger collection.
+
+Find, or ask for only what you need: the product, its domain and docs
+URL, and the surfaces it ships. For full checks also find 3 to 5 competitors. Detect surfaces from the docs: an OpenAPI spec (`api`), packages
 on npm or PyPI (`sdk`), a CLI install page (`cli`), an MCP server (`mcp`),
 published skills (`skills`), and the docs themselves (`docs`). Write
 `ax/brand.json`:
@@ -77,7 +98,7 @@ published skills (`skills`), and the docs themselves (`docs`). Write
 {
   "name": "Lumen Mail", "aliases": ["Lumen"], "domain": "lumen.dev",
   "docs_url": "https://docs.lumen.dev", "description": "Email API for developers",
-  "surfaces": ["docs", "api", "sdk", "mcp"],
+  "check_mode": "full", "surfaces": ["docs", "api", "sdk", "mcp"],
   "competitors": [{"name": "Postmark", "domain": "postmarkapp.com"}],
   "agents": ["claude-code", "codex", "opencode", "pi"],
   "models": {"claude-code": "claude-opus-5-5", "pi": "gpt-6-1-terra"}
@@ -93,7 +114,7 @@ python3 <this skill's folder>/scripts/setup_check.py --choose
 
 It prints `choices`: Claude Code and Codex, recommended, then OpenCode and
 Pi, optional, each with a `description` saying whether this machine is
-signed in to it (before the CLI is installed, what it runs on). It sends no prompt. Ask one multi-select question, "Which
+signed in to it (before the CLI is installed, what it runs on). It sends no prompt. For a quick check ask for exactly one agent from these choices. For full, ask one multi-select question, "Which
 coding agents should run the evals?", with each choice as an option, its
 `label` and `description` word for word, in that order. The user can pick any
 of them, one alone included (only Claude Code, or only Codex); if they pick
@@ -109,6 +130,11 @@ isolated. Other agents (`cursor`,
 `github-copilot`, `antigravity`) only run by hand, as in
 `references/runner.md`.
 
+For quick checks, tell the user the readiness probe uses their quota and the
+pretests try setup commands in temp folders and send three closed-book prompts.
+Keep Docker as the default. Use a local runner
+only if the user explicitly chooses it after hearing what it can access.
+
 Then check the picked agents can run:
 
 ```bash
@@ -123,7 +149,8 @@ timeout that long.
 It prints the `ready` agents, the `runners` that run them, and the
 `problems`. Copy `runners` into `ax/brand.json`.
 
-Then, unless this is a rerun, ask once whether to run in auto mode: with
+For quick checks, go directly to the problem and model questions below.
+For full checks, unless this is a rerun, ask once whether to run in auto mode: with
 the defaults, without stopping to ask again until the report. Say in the
 question what auto mode does:
 - runs only the ready agents, each on its runner, and skips the rest (name
@@ -222,30 +249,34 @@ Lightsage's words for the parts of an eval: **Prompt** (the task, as a
 developer types it), **Evaluation criteria** (what the docs say a correct
 result does) and **Agents** (which coding agents run it).
 
-1. Read `references/prompts.md` and write `ax/setup/prompts.json`: 1 to 3
+1. For full checks only, read `references/prompts.md` and write `ax/setup/prompts.json`: 1 to 3
    topics, 3 to 8 prompts, and Agent Preference evals (prompts that ask which
    product to use or build something in the category, never naming the
    product): a category eval per main competitor and a problem eval against
    the main competitor, worded as in "Where the wording comes from" there.
-2. For each surface in `brand.json`, read `references/surfaces/<surface>.md`,
-   then `references/writing-evals.md`. List the surface's main operations in
-   `ax/setup/evals.json`. Read what changed in the last year, and run
-   `scripts/find_questions.py` for what developers get stuck on (see "Where
-   the tasks come from" there), then write about 10 custom evals: about 3
-   quickstarts and 7 workflows (see "How many, and which" there), at least
-   one marked `drift`, each with its `origin` and scored for `reach` and
-   `risk`.
+2. For each surface in scope, read `references/surfaces/<surface>.md` and
+   `references/writing-evals.md`. List the operations in `ax/setup/evals.json`,
+   read what changed in the last year and run `scripts/find_questions.py` for
+   that surface. In quick, scope the operation list to the main workflow on
+   `quick_surface` and write one quickstart and two distinct workflows. In full,
+   cover each shipped surface with about three quickstarts and seven workflows.
+   In both, include a drift eval, cite each task's origin and score reach and risk.
 3. Start a subagent with your Agent or Task tool, and have it grade every
    prompt for realism as "Realism rubric" in `references/writing-evals.md`
    says; save the scores and `realism_by`. Then have it check every eval's
    criteria as "Checking the criteria" there says; change each one it lists,
    and save `unfair_criteria` and `criteria_by`. Do either yourself only if
-   you have no such tool. Then check them, and fix every error:
+   this is a full check and you have no such tool. Then check them, and fix every error:
 
    ```bash
+   # Check preference prompts in full mode.
    python3 <this skill's folder>/scripts/check_prompts.py ax/setup/prompts.json --brand ax/brand.json
+   # Check experience evals in both modes.
    python3 <this skill's folder>/scripts/check_evals.py ax/setup/evals.json
    ```
+
+   In quick mode, if a separate reviewer or grader is unavailable, pause and
+   tell the user what is needed to finish.
 
 4. Try the evals, as "Start from a project" and "Without the docs" in
    `references/writing-evals.md` say. Fix every setup that fails, have a
@@ -267,6 +298,11 @@ result does) and **Agents** (which coding agents run it).
    ```bash
    python3 <this skill's folder>/scripts/pick_evals.py ax/setup/evals.json
    ```
+
+   For quick checks, keep the original three candidates and pick only those
+   that failed without docs. Never add replacements. If none qualify, check
+   the pretests and generate the empty specs to allocate the report folder.
+   Continue with the site findings, tasks and report without launching a runner.
 
    Test the picks' criteria on a right answer, as "A known good answer" there
    says, until `pretest.py check ax` finds nothing. Do the same for any eval
@@ -311,7 +347,7 @@ result does) and **Agents** (which coding agents run it).
    The runners run only the specs it approved, so any later change to them
    needs a new yes.
 
-   In auto mode, don't ask: run `estimate_runs.py` with `--approve-auto`
+   In full-check auto mode, don't ask: run `estimate_runs.py` with `--approve-auto`
    instead of `--approve`. It approves only up to the run limit in
    `brand.json`; if it says the runs are over it, ask as above, with the
    table and the estimate. Never cut prompts, evals or picks to fit under
@@ -333,6 +369,7 @@ run folder.
 
 ## Step 5: Score
 
+For quick checks, grade the evals below and omit the preference tallies.
 Skip any run whose `meta.json` has an `error` or `skipped`; see "Running them" in
 `references/runner.md`. For prompts and Agent Preference evals, read each
 `answer.md` and record who

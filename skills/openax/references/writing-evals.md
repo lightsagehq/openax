@@ -164,7 +164,11 @@ skips one that installs outside its folder, such as `npm install -g`.
 
 ## How many, and which
 
-About 10 per surface: about 3 quickstarts and 7 workflows. Number keys
+For a quick check, list the operations of the chosen workflow and write three
+evals on that surface: one quickstart and two workflows. The usual coverage,
+origin, realism and criteria checks apply to these tasks.
+
+For a full check, write about 10 per surface: about 3 quickstarts and 7 workflows. Number keys
 across all surfaces (`QS-01` to `QS-18`, `WF-01` to `WF-42`), never per
 surface.
 
@@ -197,7 +201,7 @@ write fewer and say why. Don't pad with near-copies.
 
 ## Picking the 5 to run
 
-Write 10 per surface, run 5 by default. Score each eval, and let
+In full, pick five per surface by default. In quick, pick up to three in total. Score each eval, and let
 `scripts/pick_evals.py` pick: it ranks by `reach` times `risk` and applies
 the rules, so the same scores always give the same picks. Put the reason
 for both scores in `why`, since the user sees it.
@@ -345,6 +349,9 @@ the criteria are wrong, not the answer:
 
 Then have the subagent grade it again, and save that grade the same way. `pick_evals.py` leaves out every eval
 that passed.
+
+For a quick check, finish with the eligible candidates from the original three,
+even if none qualify. A full check uses the replacement round below.
 
 If a surface has fewer than 5 left, replace as many easy ones as it is short,
 once. Keep each one's key and operations, and write a harder task: a limit,
