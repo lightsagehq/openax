@@ -241,6 +241,10 @@ Mail").
 - Take each one from the current docs page, and put that page in `source`.
 - Grade the code, not a live call. The agent has no keys.
 - Accept every approach the docs give, such as the SDK or the raw API.
+- Accept any other way that does what the prompt asks, too. Fail one only
+  when the docs say it's wrong, deprecated or removed, or the prompt asks for
+  something it can't do. To test a new setting, write a prompt the old way
+  can't meet, not a criterion that names the setting.
 - Check what the user ends up with, not only the steps: the file written,
   the number reported, the old calls gone.
 - Only require what the prompt asks for, or how the product works per its
@@ -278,6 +282,9 @@ to this prompt fail it? List it if it:
 
 - asks for something the prompt doesn't ask for and the product doesn't need;
 - turns down a way of doing it that the docs, or a page they link to, allow;
+- turns down a way that works and that the docs don't call wrong, deprecated
+  or removed, such as requiring a new setting when the old way still does
+  the job. This goes for fail criteria too;
 - names one file, variable or command where another would do;
 - can't be judged from the files or the answer, such as a live result;
 - needs a command run that can't work without a login, and doesn't accept it
