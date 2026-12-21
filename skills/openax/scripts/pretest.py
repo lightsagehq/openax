@@ -62,6 +62,12 @@ INSTALLS_OUTSIDE = re.compile(
     r"(>|\b(cp|mv|ln|tee|touch|mkdir|rm)\b[^&;|\n]*\s)\s*[\"']?(~/|\$\{?HOME\b)|"
     r"(?<![/\w])(pip3?|python3?\s+-m\s+pip)\s+install\b(?![^&;|\n]*(\s-t\b|--target))"
 )
+# Some installers skip their questions when a coding agent runs them. A run's container sets none of these.
+AGENT_ENV = re.compile(
+    r"AI_AGENT$|CLAUDECODE$|CLAUDE_CODE$|CLAUDE_CODE_IS_COWORK$|CODEX_(CI|SANDBOX|THREAD_ID)$|"
+    r"CURSOR_(AGENT|CLI|TRACE_ID|EXTENSION_HOST_ROLE)$|GEMINI_CLI$|OPENCODE(_CLIENT)?$|"
+    r"(ANTIGRAVITY|AUGMENT)_AGENT$|COPILOT_|REPL_ID$"
+)
 VENV = re.compile(r"\bvenv\b|\bvirtualenv\b")
 ENDING = (
     "You have no web access and can't run or change anything here, so don't ask to. "
@@ -138,9 +144,10 @@ def try_setup(ev: dict[str, Any], timeout: int = SETUP_TIMEOUT) -> dict[str, Any
     if outside(commands(ev)):
         return dict(row, ok=None, error="installs outside its folder, so it wasn't tried here")
     work = tempfile.mkdtemp(prefix="openax-setup-")
+    env = {k: v for k, v in os.environ.items() if not AGENT_ENV.match(k)}
     try:
         for command in commands(ev):
-            proc = subprocess.run(command, shell=True, cwd=work, timeout=timeout, text=True,
+            proc = subprocess.run(command, shell=True, cwd=work, env=env, timeout=timeout, text=True,
                                   stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             if proc.returncode != 0:
                 return dict(row, ok=False, error=f"exited with code {proc.returncode}: {proc.stdout.strip()[-400:]}")
