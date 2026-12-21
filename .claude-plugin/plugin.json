@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "openax",
+  "description": "Check how coding agents read, pick and build with your developer product, on your own agent, and get the fixes",
+  "version": "0.2.0",
+  "author": {
+    "name": "Lightsage",
+    "url": "https://lightsage.com"
+  },
+  "homepage": "https://github.com/lightsagehq/openax",
+  "repository": "https://github.com/lightsagehq/openax",
+  "license": "MIT",
+  "keywords": [
+    "agent-experience",
+    "docs",
+    "llms-txt",
+    "agents-md",
+    "developer-tools"
+  ]
+}

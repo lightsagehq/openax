@@ -1,0 +1,28 @@
+{
+  "name": "openax",
+  "metadata": {
+    "description": "A free skill that checks how coding agents read, pick and build with your developer product"
+  },
+  "owner": {
+    "name": "Lightsage",
+    "url": "https://lightsage.com"
+  },
+  "plugins": [
+    {
+      "name": "openax",
+      "description": "Check how coding agents read, pick and build with your developer product, on your own agent, and get the fixes",
+      "version": "0.2.0",
+      "source": "./",
+      "category": "developer-tools",
+      "homepage": "https://github.com/lightsagehq/openax",
+      "tags": [
+        "agent-experience",
+        "docs",
+        "llms-txt",
+        "agents-md",
+        "developer-tools",
+        "evals"
+      ]
+    }
+  ]
+}
