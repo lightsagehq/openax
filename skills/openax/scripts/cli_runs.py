@@ -38,6 +38,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import approval  # noqa: E402
+from normalize_trace import COMMAND_STOPPED, PAGE_REFUSED  # noqa: E402
 from run_agent import ANSWER_ENDING, runner_for  # noqa: E402
 
 IDS_FILE = "cli-ids.json"
@@ -192,14 +193,18 @@ def apply_patch(patch: str, files: str) -> str:
 def trace(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """The CLI's transcript events, in the event format of normalize_trace.py."""
     out = []
+    outputs = {e.get("callId"): e.get("output") or "" for e in events if e.get("type") == "tool_result"}
     for e in events:
         kind, base = e.get("type"), {"seq": e.get("seq")}
         if kind in ("web_search", "search"):
             out.append({**base, "type": "search", "query": e.get("query", "")})
         elif kind in ("web_fetch", "fetch"):
-            out.append({**base, "type": "fetch", "url": e.get("url", ""), "error": not e.get("ok", True)})
+            # The CLI leaves `ok` out when a page failed, and calls Claude Code's 404s ok.
+            refused = PAGE_REFUSED.match(outputs.get(e.get("callId"), ""))
+            out.append({**base, "type": "fetch", "url": e.get("url", ""), "error": bool(refused) or not e.get("ok")})
         elif kind == "command":
-            out.append({**base, "type": "command", "cmd": e.get("cmd", ""), "error": (e.get("exitCode") or 0) != 0})
+            stopped = bool(e.get("timedOut")) or COMMAND_STOPPED in (e.get("output") or "")
+            out.append({**base, "type": "command", "cmd": e.get("cmd", ""), "error": stopped or (e.get("exitCode") or 0) != 0})
         elif kind == "mcp_call":
             out.append({**base, "type": "tool_call", "server": e.get("server", ""), "tool": e.get("tool", ""), "args": e.get("args"),
                         "error": bool(e.get("isError"))})

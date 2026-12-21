@@ -241,7 +241,7 @@ class Import(unittest.TestCase):
 
     def test_trace_maps_search_fetch_and_mcp(self):
         events = [{"seq": 1, "type": "web_search", "query": "email api", "results": [{"url": "https://lumen.dev"}]},
-                  {"seq": 2, "type": "web_fetch", "url": "https://lumen.dev/docs", "ok": False},
+                  {"seq": 2, "type": "web_fetch", "url": "https://lumen.dev/docs"},
                   {"seq": 2, "callId": "a", "type": "tool_call", "name": "mcp__lumen__send", "input": {}},
                   {"seq": 3, "callId": "a", "type": "mcp_call", "output": "sent", "server": "lumen", "tool": "send", "args": {}},
                   {"seq": 4, "type": "tool_call", "name": "Bash", "input": {"command": "ls"}},
@@ -252,6 +252,20 @@ class Import(unittest.TestCase):
         self.assertEqual([e["type"] for e in trace], ["search", "fetch", "tool_call", "file_write", "file_write"])
         self.assertEqual([e["path"] for e in trace[3:]], ["/workspace/send.js", "send.js"])
         self.assertTrue(cli_runs.trace(events)[1]["error"])
+
+    def test_trace_marks_pages_and_commands_that_failed(self):
+        # As the real CLI records them: a failed page has no `ok`, except Claude Code's, which is only in its result.
+        events = [{"seq": 1, "callId": "a", "type": "tool_result", "output": "The server returned HTTP 404 Not Found.\n\nThe response"},
+                  {"seq": 2, "callId": "a", "type": "web_fetch", "url": "https://lumen.dev/a", "ok": True},
+                  {"seq": 3, "callId": "b", "type": "tool_result", "output": "Error: HTTP 404: Not Found", "isError": True},
+                  {"seq": 4, "callId": "b", "type": "web_fetch", "url": "https://lumen.dev/b"},
+                  {"seq": 5, "callId": "c", "type": "tool_result", "output": "# Docs\nThe server returned HTTP 404 when a key is wrong."},
+                  {"seq": 6, "callId": "c", "type": "web_fetch", "url": "https://lumen.dev/c", "ok": True},
+                  {"seq": 7, "type": "command", "cmd": "sleep 20", "output": "Command timed out after 2 seconds", "timedOut": True},
+                  {"seq": 8, "type": "command", "cmd": "sleep 20", "exitCode": 0, "output": "(no output)\n\n<shell_metadata>\n"
+                   "shell tool terminated command after exceeding timeout 2000 ms."},
+                  {"seq": 9, "type": "command", "cmd": "ls", "exitCode": 0, "output": "a.txt"}]
+        self.assertEqual([e["error"] for e in cli_runs.trace(events)], [True, True, False, True, True, False])
 
 
 if __name__ == "__main__":

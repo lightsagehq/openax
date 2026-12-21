@@ -108,8 +108,11 @@ def toml_value(value: Any) -> str:
 
 def claude_command(spec: dict[str, Any], work: str = "") -> dict[str, Any]:
     answer = spec.get("mode") == "answer"
+    # Nobody is there to approve a tool, so the eval's own servers are allowed up front.
+    tools = [ANSWER_TOOLS if answer else BUILD_TOOLS,
+             *("mcp__" + re.sub(r"[^A-Za-z0-9_-]", "_", name) for name in mcp_servers(spec))]
     cmd = ["claude", "-p", prompt_text(spec), "--output-format", "stream-json", "--verbose",
-           "--no-session-persistence", "--allowedTools", ANSWER_TOOLS if answer else BUILD_TOOLS,
+           "--no-session-persistence", "--allowedTools", ",".join(tools),
            *NO_FETCH_AGENT, *ISOLATION, "--mcp-config", os.path.abspath(spec["mcp_config"]) if spec.get("mcp_config") else NO_MCP]
     if spec.get("model"):
         cmd += ["--model", spec["model"]]
@@ -132,6 +135,8 @@ def codex_command(spec: dict[str, Any], work: str = "") -> dict[str, Any]:
     env: dict[str, str] = {}
     for name, server in mcp_servers(spec).items():
         conf: dict[str, Any] = {k: server[k] for k in ("command", "args", "url") if server.get(k)}
+        # approval_policy="never" refuses an MCP tool that asks; this one runs without asking.
+        conf["default_tools_approval_mode"] = "approve"
         for key, value in (server.get("env") or {}).items():
             if SECRET_REF.search(str(value)):
                 env[key] = fill_in(value)
@@ -236,7 +241,7 @@ def run_one(spec: dict[str, Any], out: str) -> dict[str, Any]:
             proc = subprocess.run(call["cmd"], cwd=work, env=env, text=True, stdout=raw, stderr=subprocess.STDOUT,
                                   timeout=spec.get("timeout_s", 900), **stdin)
         meta["exit_code"] = proc.returncode
-        meta.update(normalize_trace.normalize(READERS[agent], os.path.join(run_dir, "raw.jsonl"), run_dir))
+        meta.update(normalize_trace.normalize(READERS[agent], os.path.join(run_dir, "raw.jsonl"), run_dir, mcp_servers(spec)))
         if proc.returncode != 0:
             # 143 or -15 is a kill. The answer is partial: never score it.
             meta["error"] = meta.get("error") or f"exited with code {proc.returncode}"

@@ -17,6 +17,7 @@ import run_agent  # noqa: E402
 # A real Claude Code run (search, then a shell command), trimmed and with ids zeroed.
 FIXTURE = os.path.join(HERE, "fixtures", "claude-stream.jsonl")
 LOCAL = os.path.join(HERE, "fixtures", "local")
+MCP = os.path.join(LOCAL, "mcp.json")
 
 
 class RunnerTest(unittest.TestCase):
@@ -39,7 +40,7 @@ class RunnerTest(unittest.TestCase):
     def test_answer_mode_only_searches_and_adds_the_ending(self):
         answer = run_agent.claude_command({"id": "AP-01", "mode": "answer", "prompt": "Which email API?"})["cmd"]
         build = run_agent.claude_command({"id": "QS-01", "mode": "build", "prompt": "Send an email.",
-                                          "mcp_config": "ax/runs/mcp.json"})["cmd"]
+                                          "mcp_config": MCP})["cmd"]
         self.assertEqual(answer[answer.index("--allowedTools") + 1], "WebSearch,WebFetch")
         self.assertTrue(answer[2].endswith("End with the URLs you used."))
         self.assertEqual(build[2], "Send an email.")
@@ -48,7 +49,7 @@ class RunnerTest(unittest.TestCase):
         for cmd in (answer, build):  # keeps Agent, and only its web-fetch subagent is off, so WebFetch is a tool
             self.assertEqual(cmd[cmd.index("--disallowedTools") + 1], "Agent(web-fetch)")
             self.assertNotIn("--tools", cmd)  # naming tools would drop Skill
-        self.assertEqual(build[build.index("--mcp-config") + 1], os.path.abspath("ax/runs/mcp.json"))
+        self.assertEqual(build[build.index("--mcp-config") + 1], MCP)
         self.assertNotIn("--model", build)
 
     def test_each_agent_gets_the_model_in_its_own_form(self):
@@ -72,6 +73,32 @@ class RunnerTest(unittest.TestCase):
                 with open(os.path.join(out, "answer.md"), encoding="utf-8") as fh:
                     self.assertIn("resend" if "answer" in name else "hello", fh.read())
                 self.assertFalse(summary["error"])
+
+    def test_failed_pages_commands_and_mcp_tools_are_errors(self):
+        # Real runs: a missing page, a page that loads, two commands, then an MCP tool that works and one that fails.
+        for name in ("claude", "codex", "opencode"):
+            with self.subTest(name), tempfile.TemporaryDirectory() as out:
+                normalize_trace.normalize(name, os.path.join(LOCAL, name + "-failures.jsonl"), out, ["lumen"])
+                with open(os.path.join(out, "trace.jsonl"), encoding="utf-8") as fh:
+                    events = [json.loads(line) for line in fh]
+                pages = {e["url"].rsplit("/", 1)[1]: e["error"] for e in events if e["type"] == "fetch"}
+                self.assertEqual(pages, {"nope-xyz": True, "introduction": False})
+                tools = {(e["server"], e["tool"]): e["error"] for e in events if e["type"] == "tool_call"}
+                self.assertEqual(tools, {("lumen", "count_sent"): False, ("lumen", "list_bounces"): True})
+                commands = {e["cmd"]: e["error"] for e in events if e["type"] == "command"}
+                self.assertTrue(next(err for cmd, err in commands.items() if "ls /nope-xyz" in cmd))
+                if name != "codex":  # Codex has no timeout to set. Claude Code leaves the command running; OpenCode stops it.
+                    self.assertEqual(commands["sleep 20"], name == "opencode")
+
+    def test_an_mcp_evals_own_server_needs_no_approval(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "mcp.json")
+            with open(path, "w") as fh:
+                json.dump({"mcpServers": {"lumen": {"command": "lumen-mcp"}, "lumen docs": {"url": "https://lumen.dev/mcp"}}}, fh)
+            spec = {"id": "QS-01", "mode": "build", "prompt": "x", "mcp_config": path}
+            claude, codex = run_agent.claude_command(spec)["cmd"], run_agent.codex_command(spec)["cmd"]
+        self.assertEqual(claude[claude.index("--allowedTools") + 1].split(",")[-2:], ["mcp__lumen", "mcp__lumen_docs"])
+        self.assertIn('mcp_servers.lumen.default_tools_approval_mode="approve"', codex)
 
     def test_codex_without_its_sandbox_is_a_run_error(self):
         with tempfile.TemporaryDirectory() as out:

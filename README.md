@@ -101,7 +101,8 @@ ones. Each eval runs once per agent, so one pass or fail is a sample.
 ## Requirements
 
 - A coding agent that can run shell commands and fetch web pages.
-- Python 3.9 or newer. The scripts use only the standard library.
+- Python 3.9 or newer. The scripts use only the standard library,
+  except that reading a YAML API spec needs PyYAML.
 - To run evals automatically: the [Lightsage CLI](https://github.com/lightsagehq/lightsage-cli)
   and Docker, which run each agent in its own container. Claude Code runs there
   on your Claude subscription or an Anthropic API key, and Codex, OpenCode and Pi
