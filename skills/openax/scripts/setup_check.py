@@ -217,6 +217,9 @@ def ask(problem: Dict[str, Any]) -> Dict[str, Any]:
             message = (f"{name} didn't answer within {TEST_RUN_SECONDS} seconds." if status == "timeout"
                        else f"{name} didn't answer the test prompt on this machine.")
             problem["options"] = [{"label": "Try again", "description": f"Run the test again. {DONE}"}, sign_in]
+        if agent in ("opencode", "pi") and status != "launch_failed":
+            problem["options"].append({"label": "Try another model",
+                                       "description": f"Choose a model available to {name} on this machine and test it."})
         problem["message"] = problem["question"] = message
         problem["options"].append(skip_option(name))
     elif check == "test_run":

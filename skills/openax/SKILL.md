@@ -163,7 +163,13 @@ Anthropic or OpenRouter key, so the login decides which models they can run.
 The check lists every picked agent that can't run in `problems`, with
 doctor's message, OpenCode and Pi included. If the user picks "Use
 another model", count that agent as ready and offer those models when you
-ask about models. If the user picks "Run on this machine (not isolated)",
+ask about models. For a local OpenCode or Pi problem, "Try another model"
+asks for the replacement model ID. Run `setup_check.py --agents
+<harness>:<model> --local --test-run` for that agent. Only add it to the
+ready agents if that probe passes. Keep its runner set to local, save the
+tested model in `ax/brand.json`, and keep the other agents' results.
+
+If the user picks "Run on this machine (not isolated)",
 run the check again with `--local --test-run`: every agent installed on this
 machine that answers the test prompt is then ready on the local runner. If they
 pick their own Claude login on this machine for Claude Code, pass `--local

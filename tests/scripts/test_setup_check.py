@@ -311,7 +311,36 @@ class WithoutTheCLI(unittest.TestCase):
         claude, codex, opencode = (problem(r, a) for a in ("claude-code", "codex", "opencode"))
         self.assertEqual((claude["status"], labels(claude)), ("out_of_usage", ["Try again", "Skip Claude Code"]))
         self.assertEqual((codex["status"], labels(codex)), ("signed_out", ["Sign in to Codex", "Skip Codex"]))
-        self.assertEqual((opencode["status"], labels(opencode)), ("failed", ["Try again", "Sign in to OpenCode", "Skip OpenCode"]))
+        self.assertEqual((opencode["status"], labels(opencode)), ("failed", ["Try again", "Sign in to OpenCode", "Try another model", "Skip OpenCode"]))
+
+    def test_try_another_local_model_only_marks_the_tested_model_ready(self):
+        for agent, success in [
+            ("opencode", {"type": "text", "part": {"text": "OK"}}),
+            ("pi", {"type": "message_end", "message": {"role": "assistant", "content": [{"type": "text", "text": "OK"}]}}),
+        ]:
+            with self.subTest(agent=agent), tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"PATH": d}):
+                path = os.path.join(d, agent)
+                with open(path, "w") as f:
+                    f.write(f"""#!/bin/sh
+if [ "$1" = list ]; then echo pi-web-access; exit 0; fi
+while [ "$#" -gt 1 ]; do
+    if [ "$1" = --model ] && [ "$2" = openai/gpt-5 ]; then
+        echo '{json.dumps(success)}'
+        exit 0
+    fi
+    shift
+done
+echo 'No API key found for the selected model' >&2
+exit 1
+""")
+                os.chmod(path, 0o700)
+                for choice in [agent, f"{agent}:unavailable"]:
+                    report = setup_check.check([choice], local=[], test_run=True)
+                    self.assertEqual(report["ready"], [])
+                    self.assertIn("Try another model", labels(problem(report, agent)))
+                report = setup_check.check([f"{agent}:openai/gpt-5"], local=[], test_run=True)
+                self.assertEqual(report["runners"], {agent: "local"})
+                self.assertEqual(report["problems"], [])
 
     def test_without_a_test_prompt_local_agents_are_listed_as_untested(self):
         r = setup_check.check(["codex"], which("codex"), self.never_run, local=[])
