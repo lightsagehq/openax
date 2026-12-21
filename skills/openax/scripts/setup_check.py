@@ -23,6 +23,10 @@ on the local runner (`run_agent.py`) with its own CLI and login, from a new temp
 folder each, not isolated. Pass the agents the user chose with --local
 (`--local claude-code`), or --local alone for all of them.
 
+--test-run sends each agent one short prompt, in Docker and on this machine.
+On this machine nothing else checks a login: without --test-run an installed
+agent counts as ready, and `untested` lists it.
+
 It prints one JSON object:
 
     {"runner": "cli" | "local" | "none",
@@ -40,12 +44,18 @@ can show them in its question picker. It never reads or prints a key.
 from __future__ import annotations
 
 import argparse
+import concurrent.futures as cf
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from typing import Any, Callable, Dict, List, Optional
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import run_agent  # noqa: E402
 
 KEYS_FILE = "~/.config/lightsage/agent-keys.env"
 CLAUDE_KEY_URL = "https://platform.claude.com/settings/keys"
@@ -61,7 +71,15 @@ OPENROUTER_KEY_URL = "https://openrouter.ai/settings/keys"
 DOCTOR_SECONDS = 120
 TEST_RUN_SECONDS = 150
 
+# What a failed local test prompt says when the plan or key has run out, and when the login is the problem.
+OUT_OF_USAGE = re.compile(r"\b(usage|session|weekly|rate|spend(ing)?) limit|quota|out of credits|credit balance|insufficient (credits|balance)|hit your limit|too many requests|\b429\b", re.I)
+SIGNED_OUT = re.compile(r"\blog(ged)? ?in\b|/login|\bsign(ed)? ?in\b|unauthori[sz]ed|authenticat|api key|token (has )?expired|\b401\b", re.I)
+SIGN_IN = {"claude-code": "Run `claude` in a terminal, then /login", "codex": "Run `codex login` in a terminal",
+           "opencode": "Run `opencode auth login` in a terminal", "pi": "Run `pi` in a terminal, then /login"}
+
 Runner = Callable[[List[str]], "subprocess.CompletedProcess[str]"]
+# Sends one agent a test prompt on this machine, and says why it failed, or None.
+Tester = Callable[[str, str], Optional[str]]
 
 
 def load_keys(path: str = KEYS_FILE) -> Dict[str, str]:
@@ -182,6 +200,19 @@ def ask(problem: Dict[str, Any]) -> Dict[str, Any]:
             {"label": "Install pi-web-access", "description": f"Run `pi install npm:pi-web-access`. {DONE}"},
             skip_option("Pi"),
         ]
+    elif check == "local_test_run":
+        name, said = NAMES.get(agent, agent), problem.get("message", "").rstrip(".")
+        sign_in = {"label": f"Sign in to {name}", "description": f"{SIGN_IN[agent]}, and finish in the browser. {DONE}"}
+        if problem["status"] == "out_of_usage":
+            problem["question"] = f"{name} has no usage left on the plan or key it uses on this machine: {said}."
+            problem["options"] = [{"label": "Try again", "description": f"Wait for the limit to reset, or add credits. {DONE}"}]
+        elif problem["status"] == "signed_out":
+            problem["question"] = f"{name} isn't signed in on this machine: {said}."
+            problem["options"] = [sign_in]
+        else:
+            problem["question"] = f"{name} didn't answer a test prompt on this machine: {said}."
+            problem["options"] = [{"label": "Try again", "description": f"Run the test again. {DONE}"}, sign_in]
+        problem["options"].append(skip_option(name))
     elif check == "test_run":
         # The login check passed, so signing in again rarely helps; doctor's message says what went wrong.
         name = NAMES.get(agent, agent)
@@ -301,12 +332,13 @@ def with_models(result: Dict[str, Any], requested: List[str], run: Runner) -> Di
 
 
 def check(agents: List[str], which: Callable[[str], Optional[str]] = shutil.which, run: Runner = _run,
-          test_run: bool = False, local: Optional[List[str]] = None) -> Dict[str, Any]:
+          test_run: bool = False, local: Optional[List[str]] = None, tester: Optional[Tester] = None) -> Dict[str, Any]:
     """The CLI runs every agent in Docker by default, Claude Code too; `local` lists agents the user chose to run on this machine."""
     harnesses = list(dict.fromkeys(a.partition(":")[0] for a in agents))
     on_machine = [h for h in harnesses if local is not None and (not local or h in local)]
     in_docker = [h for h in harnesses if h not in on_machine]
-    result = local_check(on_machine, which, run) if on_machine else {"ready": [], "runners": {}, "problems": []}
+    models = {h: model for h, _, model in (a.partition(":") for a in agents) if model}
+    result = local_check(on_machine, which, run, models, (tester or local_test) if test_run else None) if on_machine else {"ready": [], "runners": {}, "problems": []}
     if not in_docker:
         return result
     if not which("lightsage") and which(os.path.expanduser(f"{SCRIPT_DIR}/lightsage")):
@@ -348,6 +380,8 @@ def check(agents: List[str], which: Callable[[str], Optional[str]] = shutil.whic
            "problems": cli["problems"] + result["problems"]}
     if cli.get("models"):
         out["models"] = cli["models"]
+    if result.get("untested"):
+        out["untested"] = result["untested"]
     return out
 
 
@@ -359,9 +393,56 @@ def pi_can_search(run: Runner) -> bool:
         return False
 
 
-def local_check(harnesses: List[str], which: Callable[[str], Optional[str]] = shutil.which,
-                run: Runner = _run) -> Dict[str, Any]:
-    """Every installed agent runs on run_agent.py with its own login; logins show up on the first run."""
+def read(path: str) -> str:
+    if not os.path.exists(path):
+        return ""
+    with open(path, encoding="utf-8", errors="replace") as f:
+        return f.read()
+
+
+def said(raw: str) -> str:
+    """What an agent's output gives as the reason it failed: the line about its login or plan, else the last one."""
+    lines: List[str] = []
+    for line in raw.splitlines():
+        try:
+            item = json.loads(line)
+        except ValueError:
+            item = line
+        if isinstance(item, str):
+            found = item
+        elif not isinstance(item, dict):
+            continue
+        elif item.get("type") == "result":
+            found = item.get("result")
+        else:
+            error = item.get("error")
+            if isinstance(error, dict):
+                error = error.get("message") or (error.get("data") or {}).get("message")
+            message = item.get("message")
+            found = error or (message.get("errorMessage") if isinstance(message, dict) else message)
+        # A bare code such as authentication_failed comes with a sentence that says more.
+        if isinstance(found, str) and " " in found.strip():
+            lines.append(" ".join(found.split())[:300])
+    return next((x for x in lines if OUT_OF_USAGE.search(x) or SIGNED_OUT.search(x)), lines[-1] if lines else "")
+
+
+def local_test(agent: str, model: str = "") -> Optional[str]:
+    """Runs as an eval would, so it uses the same command, login and environment."""
+    spec = {"id": "test-run", "agent": agent, "mode": "build", "prompt": "Reply with only the word OK.",
+            "timeout_s": TEST_RUN_SECONDS, **({"model": model} if model else {})}
+    with tempfile.TemporaryDirectory(prefix="openax-test-") as out:
+        meta = run_agent.run_one(spec, out)
+        raw, answer = (read(os.path.join(out, agent, "test-run", name)) for name in ("raw.jsonl", "answer.md"))
+    if not meta.get("error"):
+        return None if answer.strip() else "it gave no answer"
+    if meta["error"] == "timed out":
+        return f"it didn't answer in {TEST_RUN_SECONDS} seconds"
+    return said(raw) or f"it stopped with code {meta.get('exit_code')}"
+
+
+def local_check(harnesses: List[str], which: Callable[[str], Optional[str]] = shutil.which, run: Runner = _run,
+                models: Optional[Dict[str, str]] = None, tester: Optional[Tester] = None) -> Dict[str, Any]:
+    """Every installed agent runs on run_agent.py with its own login, which only a test prompt can check."""
     ready = [h for h in harnesses if which(BINARIES.get(h, h))]
     problems = [ask({"agent": h, "check": "installed", "status": "missing", "message": f"{BINARIES.get(h, h)} isn't on PATH"})
                 for h in harnesses if h not in ready]
@@ -369,8 +450,17 @@ def local_check(harnesses: List[str], which: Callable[[str], Optional[str]] = sh
         ready.remove("pi")
         problems.append(ask({"agent": "pi", "check": "extension", "status": "missing",
                              "message": "pi list doesn't show pi-web-access"}))
+    untested = [] if tester else list(ready)
+    if tester and ready:
+        with cf.ThreadPoolExecutor(len(ready)) as pool:
+            failed = dict(zip(ready, pool.map(lambda h: tester(h, (models or {}).get(h, "")), ready)))
+        ready = [h for h in ready if failed[h] is None]
+        for h, why in failed.items():
+            if why is not None:
+                status = "out_of_usage" if OUT_OF_USAGE.search(why) else "signed_out" if SIGNED_OUT.search(why) else "failed"
+                problems.append(ask({"agent": h, "check": "local_test_run", "status": status, "message": why}))
     return {"runner": "local" if ready else "none", "ready": ready, "runners": {h: "local" for h in ready},
-            "isolation": "temp-folder", "problems": problems}
+            "isolation": "temp-folder", "problems": problems, **({"untested": untested} if untested else {})}
 
 
 ORDER = ["claude-code", "codex", "opencode", "pi"]

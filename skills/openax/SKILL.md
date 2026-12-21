@@ -164,11 +164,12 @@ The check lists every picked agent that can't run in `problems`, with
 doctor's message, OpenCode and Pi included. If the user picks "Use
 another model", count that agent as ready and offer those models when you
 ask about models. If the user picks "Run on this machine (not isolated)",
-run the check again with `--local`: every agent installed on this machine is
-then ready on the local runner, and only missing agents are problems. If they
+run the check again with `--local --test-run`: every agent installed on this
+machine that answers the test prompt is then ready on the local runner. If they
 pick their own Claude login on this machine for Claude Code, pass `--local
-claude-code`, so only Claude Code runs on this machine and the rest stay in
-Docker. Set `agents` in `ax/brand.json` to the ones that are ready, and say
+claude-code --test-run`, so only Claude Code runs on this machine and the rest
+stay in Docker. Never leave out `--test-run` with `--local`: nothing else
+checks those logins, so an agent listed in `untested` may not be signed in. Set `agents` in `ax/brand.json` to the ones that are ready, and say
 in the report which were skipped and why.
 
 Then ask which model each ready agent should run, in one question per

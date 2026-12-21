@@ -8,8 +8,11 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import stat
 import subprocess
+import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SCRIPT = os.path.join(ROOT, "skills", "openax", "scripts", "setup_check.py")
@@ -293,6 +296,58 @@ class WithoutTheCLI(unittest.TestCase):
         r = setup_check.check(["pi"], which("pi"), pi_list("User packages:\n  npm:pi-web-access\n"), local=[])
         self.assertEqual((r["ready"], r["problems"]), (["pi"], []))
 
+    def test_a_local_agent_that_fails_its_test_prompt_isnt_ready(self):
+        asked = []
+
+        def tester(agent, model):
+            asked.append((agent, model))
+            return {"claude-code": "You've hit your session limit \u00b7 resets 6am", "codex": "Not logged in. Run `codex login`",
+                    "opencode": "Unexpected server error"}.get(agent)
+        r = setup_check.check(["claude-code:claude-opus-5-5", "codex", "opencode", "pi"], which("claude", "codex", "opencode", "pi"),
+                              lambda cmd: subprocess.CompletedProcess(cmd, 0, stdout="npm:pi-web-access", stderr=""),
+                              test_run=True, local=[], tester=tester)
+        self.assertEqual(sorted(asked), [("claude-code", "claude-opus-5-5"), ("codex", ""), ("opencode", ""), ("pi", "")])
+        self.assertEqual((r["ready"], r["runners"]), (["pi"], {"pi": "local"}))
+        self.assertNotIn("untested", r)
+        claude, codex, opencode = (problem(r, a) for a in ("claude-code", "codex", "opencode"))
+        self.assertEqual((claude["status"], labels(claude)), ("out_of_usage", ["Try again", "Skip Claude Code"]))
+        self.assertIn("resets 6am", claude["question"])
+        self.assertEqual((codex["status"], labels(codex)), ("signed_out", ["Sign in to Codex", "Skip Codex"]))
+        self.assertEqual((opencode["status"], labels(opencode)), ("failed", ["Try again", "Sign in to OpenCode", "Skip OpenCode"]))
+
+    def test_without_a_test_prompt_local_agents_are_listed_as_untested(self):
+        r = setup_check.check(["codex"], which("codex"), self.never_run, local=[])
+        self.assertEqual((r["ready"], r["untested"]), (["codex"], ["codex"]))
+
+    def test_the_test_prompt_runs_the_agents_own_cli(self):
+        for script, expected in (
+                ('echo \'{"type":"item.completed","item":{"type":"agent_message","text":"OK"}}\'', None),
+                ("echo 'Error: Not logged in. Run `codex login`.'; exit 1", "Error: Not logged in. Run `codex login`."),
+                ("exit 0", "it gave no answer"), ("exit 7", "it stopped with code 7")):
+            with self.subTest(script), tempfile.TemporaryDirectory() as d:
+                path = os.path.join(d, "codex")
+                with open(path, "w") as f:
+                    f.write(f"#!/bin/sh\ncat > /dev/null\n{script}\n")
+                os.chmod(path, os.stat(path).st_mode | stat.S_IEXEC)
+                with mock.patch.dict(os.environ, {"PATH": d + os.pathsep + os.environ["PATH"]}):
+                    self.assertEqual(setup_check.local_test("codex"), expected)
+
+    def test_reads_why_each_agent_failed(self):
+        # Real output from signed-out agents, trimmed; the usage limit is Codex's event with its own text.
+        cases = {
+            "Not logged in \u00b7 Please run /login": [{"type": "assistant", "error": "authentication_failed", "message": {"content": []}},
+                                                   {"type": "result", "is_error": True, "result": "Not logged in \u00b7 Please run /login"},
+                                                   {"type": "system", "subtype": "session_state_changed", "state": "idle"}],
+            "Unexpected server error. Check server logs for details.": [
+                {"type": "error", "error": {"name": "UnknownError", "data": {"message": "Unexpected server error. Check server logs for details."}}}],
+            "You've hit your usage limit.": [{"type": "error", "message": "You've hit your usage limit."},
+                                             {"type": "turn.failed", "error": {"message": "You've hit your usage limit."}}],
+        }
+        for expected, events in cases.items():
+            self.assertEqual(setup_check.said("\n".join(json.dumps(e) for e in events)), expected)
+        pi = '{"type":"session","version":3}\nNo API key found for the selected model.\n\nSee:\n  /usr/local/lib/pi/docs/models.md\n'
+        self.assertEqual(setup_check.said(pi), "No API key found for the selected model.")
+
     def test_nothing_installed(self):
         r = setup_check.check(["claude-code"], which(), self.never_run)
         self.assertEqual(r["runner"], "none")
@@ -302,7 +357,6 @@ class WithoutTheCLI(unittest.TestCase):
 
 class LoadKeys(unittest.TestCase):
     def test_reads_export_lines_and_skips_the_rest(self):
-        import tempfile
         with tempfile.NamedTemporaryFile("w", suffix=".env", delete=False) as f:
             f.write("# Anthropic key\nexport ANTHROPIC_API_KEY='a-key'\nOPENAI_API_KEY=o-key\nexport EMPTY=\nnot a line\n")
         try:
