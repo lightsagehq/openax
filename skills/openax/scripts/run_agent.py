@@ -181,6 +181,8 @@ def opencode_command(spec: dict[str, Any], work: str = "") -> dict[str, Any]:
 
 def pi_command(spec: dict[str, Any], work: str = "") -> dict[str, Any]:
     cmd = ["pi", "--mode", "json", "--no-session"]
+    if (spec.get("start") or {}).get("setup_commands"):
+        cmd.append("--approve")  # without it Pi ignores the skills setup installed in the folder
     if spec.get("mode") == "answer":
         cmd += ["--tools", PI_WEB_TOOLS]
     if spec.get("model"):
@@ -226,7 +228,7 @@ def run_one(spec: dict[str, Any], out: str) -> dict[str, Any]:
         meta["requested_model"] = spec["model"]
     try:
         for command in (spec.get("start") or {}).get("setup_commands") or []:
-            subprocess.run(command, shell=True, cwd=work, check=True, timeout=600)
+            subprocess.run(command, shell=True, cwd=work, check=True, timeout=600, stdin=subprocess.DEVNULL)
         call = COMMANDS[agent](spec, work)
         # Some agents (OpenCode) work in $PWD, not the folder they start in.
         env = dict(claude_login_env() if agent == "claude-code" else os.environ, PWD=work, **call.get("env", {}))

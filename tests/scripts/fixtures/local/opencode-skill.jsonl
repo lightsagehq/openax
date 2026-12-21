@@ -1,0 +1,1 @@
+{"type": "tool_use", "timestamp": 1797876934790, "part": {"type": "tool", "tool": "skill", "callID": "17f6c166-2592-4b8e-8f37-69fae4a25979", "state": {"status": "completed", "input": {"name": "resend"}, "output": "<skill_content name=\"resend\">\n# Skill: resend\n\n# Resend\n\n## "}}}

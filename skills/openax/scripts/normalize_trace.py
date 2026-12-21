@@ -10,11 +10,13 @@ prints a JSON summary. Events:
     {"t": 2.0, "type": "fetch",      "url": "...", "error": false}
     {"t": 3.1, "type": "command",    "cmd": "...", "error": false}
     {"t": 3.9, "type": "tool_call",  "tool": "...", "server": "...", "args": {...}, "error": false}
+    {"t": 4.2, "type": "skill",      "name": "...", "error": false}
     {"t": 4.4, "type": "file_write", "path": "..."}
     {"t": 5.0, "type": "message",    "text": "..."}
 
 `t` is seconds since the first event, or null when the agent gives no time.
-One reader per agent: claude, codex, opencode and pi.
+One reader per agent: claude, codex, opencode and pi. Codex has no tool for
+skills: it reads SKILL.md with a command.
 """
 
 from __future__ import annotations
@@ -32,6 +34,7 @@ SKIP_TOOLS = {"ToolSearch", "TodoWrite", "Read", "Glob", "Grep", "LS"}
 PAGE_REFUSED = re.compile(r"The server returned HTTP [45]\d\d\b")
 # OpenCode gives a command it stopped the exit code 0.
 COMMAND_STOPPED = "shell tool terminated command after exceeding timeout"
+SKILL_FILE = re.compile(r"([^/\\]+)[/\\]SKILL\.md$")
 
 
 def text_of(content: Any) -> str:
@@ -49,7 +52,22 @@ def _time(stamp: Optional[str]) -> Optional[float]:
         return None
 
 
+def skill_event(tool: str, args: Any) -> Optional[dict[str, Any]]:
+    """Claude Code and OpenCode load a skill with a tool; Pi reads its SKILL.md."""
+    args = args if isinstance(args, dict) else {}
+    name = None
+    if tool.lower() == "skill":
+        name = args.get("skill") or args.get("name") or ""
+    elif tool.lower() == "read":
+        found = SKILL_FILE.search(args.get("file_path") or args.get("filePath") or args.get("path") or "")
+        name = found and found.group(1)
+    return None if name is None else {"type": "skill", "name": name, "error": False}
+
+
 def _event(tool: str, args: dict[str, Any]) -> Optional[dict[str, Any]]:
+    skill = skill_event(tool, args)
+    if skill:
+        return skill
     if tool in SKIP_TOOLS:
         return None
     if tool == "WebSearch":
@@ -99,7 +117,7 @@ def read_claude(lines: list[str]) -> tuple[list[dict[str, Any]], dict[str, Any]]
                 event = _event(block.get("name", ""), block.get("input") or {})
                 if event:
                     event = {"t": t, **event}
-                    if event["type"] in ("fetch", "command", "tool_call"):
+                    if event["type"] in ("fetch", "command", "tool_call", "skill"):
                         event["error"] = False
                     events.append(event)
                     by_id[block.get("id", "")] = event
@@ -129,6 +147,9 @@ def _parse(lines: list[str]) -> list[dict[str, Any]]:
 def _tool(name: str, args: dict[str, Any], servers: Iterable[str] = ()) -> Optional[dict[str, Any]]:
     """Codex, OpenCode and Pi name their tools in lower case."""
     lower = name.lower()
+    skill = skill_event(name, args)
+    if skill:
+        return skill
     if lower in ("bash", "shell"):
         return {"type": "command", "cmd": args.get("command", ""), "error": False}
     if lower in ("websearch", "web_search"):
@@ -178,7 +199,7 @@ def read_codex(lines: list[str]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
                 # Codex completes a page it couldn't open with this title in place of the page's own.
                 titles = {r.get("title") for r in item.get("results") or []}
                 events.append({"t": None, "type": "fetch", "url": action["url"], "error": failed or titles == {"Internal Error"}})
-            else:
+            elif action.get("type") != "find_in_page":  # finding text in an open page isn't a search
                 events.append({"t": None, "type": "search", "query": item.get("query") or action.get("query", "")})
         elif itype == "file_change":
             for change in item.get("changes") or []:
