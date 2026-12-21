@@ -331,6 +331,27 @@ class WithoutTheCLI(unittest.TestCase):
                 with mock.patch.dict(os.environ, {"PATH": d + os.pathsep + os.environ["PATH"]}):
                     self.assertEqual(setup_check.local_test("codex"), expected)
 
+    def test_codex_reconnect_needs_a_completed_turn_and_successful_exit(self):
+        retry = {"type": "error", "message": "Reconnecting... 1/5"}
+        answer = {"type": "item.completed", "item": {"type": "agent_message", "text": "OK"}}
+        done = {"type": "turn.completed"}
+        for ending, code, expected in [
+            ([done], 0, None),
+            ([], 0, "failed"),
+            ([{"type": "turn.failed"}], 0, "failed"),
+            ([done], 1, "failed"),
+        ]:
+            with self.subTest(ending=ending, code=code), tempfile.TemporaryDirectory() as d:
+                path = os.path.join(d, "codex")
+                with open(path, "w") as f:
+                    f.write("#!/bin/sh\n")
+                    for event in [retry, answer, *ending]:
+                        f.write(f"echo '{json.dumps(event)}'\n")
+                    f.write(f"exit {code}\n")
+                os.chmod(path, 0o700)
+                with mock.patch.dict(os.environ, {"PATH": d}):
+                    self.assertEqual(setup_check.local_test("codex"), expected)
+
     def test_failed_probes_keep_other_results_and_provider_output_private(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"PATH": d}):
             for name, script in {
