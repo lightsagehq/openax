@@ -222,6 +222,23 @@ class Import(unittest.TestCase):
         with open(os.path.join(self.out, "pi", "QS-05", "meta.json")) as f:
             self.assertIn("files didn't copy", json.load(f)["error"])
 
+    def test_a_run_whose_names_are_paths_is_refused(self):
+        session = os.path.join(self.out, "session")
+        shutil.copytree(SESSION, session)
+        keep = os.path.join(self.out, "keep")
+        os.makedirs(keep)
+        result = os.path.join(session, "results", "experience.qs-05.pi_claude-sonnet-5-5.0", "result.json")
+        with open(result) as f:
+            data = json.load(f)
+        for agent, item in (("..:x", "keep"), ("pi:x", "../../keep"), ("pi:x", "..")):
+            data["run"].update(agent=agent, itemId=item)
+            with open(result, "w") as f:
+                json.dump(data, f)
+            with contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(cli_runs.main(["import", session, "--out", self.out]), 1)
+            self.assertIn("isn't a plain name", err.getvalue())
+            self.assertTrue(os.path.isdir(keep))
+
     def test_files_are_the_setup_with_the_agents_changes(self):
         session = os.path.join(self.out, "session")
         shutil.copytree(SESSION, session)

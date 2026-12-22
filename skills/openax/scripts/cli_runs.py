@@ -227,6 +227,11 @@ def trace(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return out
 
 
+def plain_name(name: str) -> bool:
+    """A single folder name: it can't reach outside the folder it's joined to."""
+    return name not in ("", ".", "..") and not any(c in name for c in "/\\\0")
+
+
 def import_run(run_dir: str, out: str, ids: Dict[str, str]) -> Optional[str]:
     with open(os.path.join(run_dir, "result.json")) as f:
         result = json.load(f)
@@ -235,6 +240,8 @@ def import_run(run_dir: str, out: str, ids: Dict[str, str]) -> Optional[str]:
     spec_id = ids.get(run["itemId"], run["itemId"].upper())
     if run.get("sample"):
         spec_id += f"-s{run['sample'] + 1}"
+    if not (plain_name(harness) and plain_name(spec_id)):
+        raise ValueError(f"{run_dir}: its agent or item isn't a plain name ({run['agent']!r}, {run['itemId']!r})")
     dest = os.path.join(out, harness, spec_id)
     # A rerun replaces the earlier attempt, so its patch applies to an empty files/.
     shutil.rmtree(dest, ignore_errors=True)
@@ -355,8 +362,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     ids_path = os.path.join(a.out, IDS_FILE)
     ids = json.load(open(ids_path)) if os.path.exists(ids_path) else {}
     results = os.path.join(a.session, "results")
-    done = [import_run(os.path.join(results, d), a.out, ids) for d in sorted(os.listdir(results))
-            if os.path.exists(os.path.join(results, d, "result.json"))]
+    try:
+        done = [import_run(os.path.join(results, d), a.out, ids) for d in sorted(os.listdir(results))
+                if os.path.exists(os.path.join(results, d, "result.json"))]
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 1
     print(json.dumps({"imported": len(done), "folders": done}, indent=2))
     return 0
 
