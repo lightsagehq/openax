@@ -23,9 +23,9 @@ installs it, such as `npx --yes skills add <owner>/<repo> --yes`. The last
 nobody is there to answer.
 
 Pi skips a folder's skills unless it's told to trust the folder.
-`run_agent.py` does that; the Lightsage CLI doesn't yet. Run Pi with
-`"runners": {"pi": "local"}` in `brand.json`, or leave it out of skills evals:
-in Docker it never sees the skill.
+`run_agent.py` and the Lightsage CLI (from 0.14.1) do that. On an older CLI,
+Pi in Docker never sees the skill: ask the user to update the CLI, or run Pi
+with `"runners": {"pi": "local"}` in `brand.json`.
 
 ## Evaluation criteria
 
