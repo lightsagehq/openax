@@ -55,6 +55,9 @@ Don't fail it for that:
   check such as `lumen whoami` said so), a command that needs the login counts
   as run if the answer gives it in full, with the right arguments. One it only
   describes doesn't, and neither does one it skipped for any other reason.
+- The same goes for a value the command needs that the prompt and start
+  don't give, such as an ID or a recipient: the command counts as run if the
+  answer gives it in full with a placeholder for that value and asks for it.
 - The install command matches the install page.
 
 ## Turning points
