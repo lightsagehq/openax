@@ -11,7 +11,7 @@
     {
       "name": "openax",
       "description": "Check how coding agents read, pick and build with your developer product, on your own agent, and get the fixes",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "source": "./",
       "category": "developer-tools",
       "homepage": "https://github.com/lightsagehq/openax",

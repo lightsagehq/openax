@@ -37,7 +37,7 @@ import check_prompts  # noqa: E402
 from run_agent import runner_for  # noqa: E402
 
 SCHEMA = "openax.bundle/v1"
-VERSION = "0.2.2"
+VERSION = "0.2.3"
 MAX_BYTES = 256 * 1024
 DOMAIN = re.compile(r"[a-z0-9.-]+\.[a-z]{2,}")
 MAX_PAGE_PATH = 500
