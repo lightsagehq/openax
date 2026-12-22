@@ -163,12 +163,19 @@ Anthropic or OpenRouter key, so the login decides which models they can run.
 The check lists every picked agent that can't run in `problems`, with
 doctor's message, OpenCode and Pi included. If the user picks "Use
 another model", count that agent as ready and offer those models when you
-ask about models. If the user picks "Run on this machine (not isolated)",
-run the check again with `--local`: every agent installed on this machine is
-then ready on the local runner, and only missing agents are problems. If they
+ask about models. For a local OpenCode or Pi problem, "Try another model"
+asks for the replacement model ID. Run `setup_check.py --agents
+<harness>:<model> --local --test-run` for that agent. Only add it to the
+ready agents if that probe passes. Keep its runner set to local, save the
+tested model in `ax/brand.json`, and keep the other agents' results.
+
+If the user picks "Run on this machine (not isolated)",
+run the check again with `--local --test-run`: every agent installed on this
+machine that answers the test prompt is then ready on the local runner. If they
 pick their own Claude login on this machine for Claude Code, pass `--local
-claude-code`, so only Claude Code runs on this machine and the rest stay in
-Docker. Set `agents` in `ax/brand.json` to the ones that are ready, and say
+claude-code --test-run`, so only Claude Code runs on this machine and the rest
+stay in Docker. Never leave out `--test-run` with `--local`: nothing else
+checks those logins, so an agent listed in `untested` may not be signed in. Set `agents` in `ax/brand.json` to the ones that are ready, and say
 in the report which were skipped and why.
 
 Then ask which model each ready agent should run, in one question per
@@ -178,15 +185,21 @@ agent, which its logins can run. Offer the agent's current default first
 `~/.codex/config.toml`), and say that the model changes which product
 agents pick and whether builds pass. Write the answers to `models` in
 `ax/brand.json` as full model IDs, never an alias like `opus`, so a later
-run can use the same model. With the CLI, check the choices once more, and
-ask about any problem as above:
+run can use the same model. When rerunning, reuse the earlier model choices
+unless the user asks to change them.
 
-```bash
-python3 <this skill's folder>/scripts/setup_check.py --agents claude-code:claude-opus-5-5,pi:gpt-6-1-terra
-```
+Before scheduling runs, check the selected models on their assigned runners:
 
-When rerunning, reuse `models` from the earlier run unless the user asks to
-change it.
+- For Docker agents, pass their `harness:model` IDs to the CLI setup check,
+  for example `setup_check.py --agents claude-code:claude-opus-5-5`.
+- For local agents, if the selected model differs from the one just tested
+  or you only tested an unknown default, send the test prompt to the selected
+  model. For example, if Pi runs locally, use
+  `setup_check.py --agents pi:gpt-6-1-terra --local --test-run`.
+  Include only the local agents that need this check in that command.
+
+Handle each problem as above. If the user picks a replacement model, check
+it on the same runner before recording it as ready.
 
 ## Step 2: Site check
 

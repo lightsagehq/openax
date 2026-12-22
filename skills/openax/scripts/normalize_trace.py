@@ -175,9 +175,17 @@ def _tool(name: str, args: dict[str, Any], servers: Iterable[str] = ()) -> Optio
 def read_codex(lines: list[str]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     events: list[dict[str, Any]] = []
     summary: dict[str, Any] = {"answer": "", "model": None, "error": False}
+    pending_error = False
     for item_event in _parse(lines):
         kind = item_event.get("type")
-        if kind in ("turn.failed", "error"):
+        if kind == "error":
+            # Codex can reconnect and finish the turn after an error event.
+            pending_error = True
+            continue
+        if kind == "turn.completed":
+            pending_error = False
+            continue
+        if kind == "turn.failed":
             summary["error"] = True
             continue
         if kind != "item.completed":
@@ -209,6 +217,7 @@ def read_codex(lines: list[str]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
             events.append({"t": None, "type": "tool_call", "server": item.get("server", ""),
                            "tool": item.get("tool", ""), "args": item.get("arguments") or {},
                            "error": bool(failed or item.get("error") or result.get("isError"))})
+    summary["error"] = summary["error"] or pending_error
     summary["events"] = len(events)
     return events, summary
 

@@ -8,8 +8,12 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import shlex
+import stat
 import subprocess
+import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SCRIPT = os.path.join(ROOT, "skills", "openax", "scripts", "setup_check.py")
@@ -293,6 +297,163 @@ class WithoutTheCLI(unittest.TestCase):
         r = setup_check.check(["pi"], which("pi"), pi_list("User packages:\n  npm:pi-web-access\n"), local=[])
         self.assertEqual((r["ready"], r["problems"]), (["pi"], []))
 
+    def test_a_local_agent_that_fails_its_test_prompt_isnt_ready(self):
+        asked = []
+
+        def tester(agent, model):
+            asked.append((agent, model))
+            return {"claude-code": "out_of_usage", "codex": "signed_out", "opencode": "failed"}.get(agent)
+        r = setup_check.check(["claude-code:claude-opus-5-5", "codex", "opencode", "pi"], which("claude", "codex", "opencode", "pi"),
+                              lambda cmd: subprocess.CompletedProcess(cmd, 0, stdout="npm:pi-web-access", stderr=""),
+                              test_run=True, local=[], tester=tester)
+        self.assertEqual(sorted(asked), [("claude-code", "claude-opus-5-5"), ("codex", ""), ("opencode", ""), ("pi", "")])
+        self.assertEqual((r["ready"], r["runners"]), (["pi"], {"pi": "local"}))
+        self.assertNotIn("untested", r)
+        claude, codex, opencode = (problem(r, a) for a in ("claude-code", "codex", "opencode"))
+        self.assertEqual((claude["status"], labels(claude)), ("out_of_usage", ["Try again", "Skip Claude Code"]))
+        self.assertEqual((codex["status"], labels(codex)), ("signed_out", ["Sign in to Codex", "Skip Codex"]))
+        self.assertEqual((opencode["status"], labels(opencode)), ("failed", ["Try again", "Sign in to OpenCode", "Try another model", "Skip OpenCode"]))
+
+    def test_try_another_local_model_only_marks_the_tested_model_ready(self):
+        for agent, success in [
+            ("opencode", {"type": "text", "part": {"text": "OK"}}),
+            ("pi", {"type": "message_end", "message": {"role": "assistant", "content": [{"type": "text", "text": "OK"}]}}),
+        ]:
+            with self.subTest(agent=agent), tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"PATH": d}):
+                path = os.path.join(d, agent)
+                with open(path, "w") as f:
+                    f.write(f"""#!/bin/sh
+if [ "$1" = list ]; then echo pi-web-access; exit 0; fi
+while [ "$#" -gt 1 ]; do
+    if [ "$1" = --model ] && [ "$2" = openai/gpt-5 ]; then
+        echo '{json.dumps(success)}'
+        exit 0
+    fi
+    shift
+done
+echo 'No API key found for the selected model' >&2
+exit 1
+""")
+                os.chmod(path, 0o700)
+                for choice in [agent, f"{agent}:unavailable"]:
+                    report = setup_check.check([choice], local=[], test_run=True)
+                    self.assertEqual(report["ready"], [])
+                    self.assertIn("Try another model", labels(problem(report, agent)))
+                report = setup_check.check([f"{agent}:openai/gpt-5"], local=[], test_run=True)
+                self.assertEqual(report["runners"], {agent: "local"})
+                self.assertEqual(report["problems"], [])
+
+    def test_without_a_test_prompt_local_agents_are_listed_as_untested(self):
+        r = setup_check.check(["codex"], which("codex"), self.never_run, local=[])
+        self.assertEqual((r["ready"], r["untested"]), (["codex"], ["codex"]))
+
+    def test_the_test_prompt_runs_the_agents_own_cli(self):
+        for script, expected in (
+                ('echo \'{"type":"item.completed","item":{"type":"agent_message","text":"OK"}}\'', None),
+                ("echo 'Error: Not logged in. Run `codex login`.'; exit 1", "signed_out"),
+                ("exit 0", "failed"), ("exit 7", "failed"),
+                ("echo 'Usage limit reached'; exit 1", "out_of_usage")):
+            with self.subTest(script), tempfile.TemporaryDirectory() as d:
+                path = os.path.join(d, "codex")
+                with open(path, "w") as f:
+                    f.write(f"#!/bin/sh\ncat > /dev/null\n{script}\n")
+                os.chmod(path, os.stat(path).st_mode | stat.S_IEXEC)
+                with mock.patch.dict(os.environ, {"PATH": d + os.pathsep + os.environ["PATH"]}):
+                    self.assertEqual(setup_check.local_test("codex"), expected)
+
+    def test_claude_five_hour_limit_is_a_usage_problem(self):
+        message = "You've hit your 5-hour limit · resets 6am (Asia/Singapore) · out of usage credits"
+        for events in [
+            [{"type": "assistant", "error": "rate_limit", "message": {"content": []}}],
+            [{"type": "result", "is_error": True, "result": message}],
+        ]:
+            with self.subTest(events=events), tempfile.TemporaryDirectory() as d:
+                path = os.path.join(d, "claude")
+                with open(path, "w") as f:
+                    f.write("#!/bin/sh\n")
+                    for event in events:
+                        f.write(f"printf '%s\\n' {shlex.quote(json.dumps(event))}\n")
+                    f.write("exit 1\n")
+                os.chmod(path, 0o700)
+                with mock.patch.dict(os.environ, {"PATH": d}):
+                    result = setup_check.check(["claude-code"], local=[], test_run=True)
+                failure = problem(result, "claude-code")
+                self.assertEqual(failure["status"], "out_of_usage")
+                self.assertEqual(labels(failure), ["Try again", "Skip Claude Code"])
+
+    def test_codex_reconnect_needs_a_completed_turn_and_successful_exit(self):
+        retry = {"type": "error", "message": "Reconnecting... 1/5"}
+        answer = {"type": "item.completed", "item": {"type": "agent_message", "text": "OK"}}
+        done = {"type": "turn.completed"}
+        for ending, code, expected in [
+            ([done], 0, None),
+            ([], 0, "failed"),
+            ([{"type": "turn.failed"}], 0, "failed"),
+            ([done], 1, "failed"),
+        ]:
+            with self.subTest(ending=ending, code=code), tempfile.TemporaryDirectory() as d:
+                path = os.path.join(d, "codex")
+                with open(path, "w") as f:
+                    f.write("#!/bin/sh\n")
+                    for event in [retry, answer, *ending]:
+                        f.write(f"echo '{json.dumps(event)}'\n")
+                    f.write(f"exit {code}\n")
+                os.chmod(path, 0o700)
+                with mock.patch.dict(os.environ, {"PATH": d}):
+                    self.assertEqual(setup_check.local_test("codex"), expected)
+
+    def test_failed_probes_keep_other_results_and_provider_output_private(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"PATH": d}):
+            for name, script in {
+                "claude": """#!/bin/sh
+echo '{"type":"result","is_error":false,"result":"OK"}'
+""",
+                "codex": "#!/missing-openax-test-interpreter",
+                "opencode": "#!/bin/sh\necho 'Incorrect API key provided: dummy-private-value' >&2\nexit 1",
+            }.items():
+                path = os.path.join(d, name)
+                with open(path, "w") as f:
+                    f.write(script + "\n")
+                os.chmod(path, 0o700)
+            result = setup_check.check(["codex", "claude-code", "opencode"], local=[], test_run=True)
+        self.assertEqual(result["ready"], ["claude-code"])
+        self.assertEqual(problem(result, "codex")["status"], "launch_failed")
+        self.assertEqual(problem(result, "opencode")["status"], "signed_out")
+        self.assertNotIn("dummy-private-value", json.dumps(result))
+
+    def test_unreadable_provider_events_preserve_other_probe_results(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"PATH": d}):
+            for binary, event in {
+                "opencode": '{"type":"text","part":{"text":"OK"}}',
+                "codex": '{"type":"turn.failed","error":{"data":"upstream unavailable"}}',
+                "claude": '[]',
+            }.items():
+                path = os.path.join(d, binary)
+                with open(path, "w") as f:
+                    f.write(f"#!/bin/sh\necho '{event}'\n")
+                os.chmod(path, 0o700)
+            result = setup_check.check(["claude-code", "codex", "opencode"], local=[], test_run=True)
+        self.assertEqual(result["ready"], ["opencode"])
+        self.assertEqual(problem(result, "codex")["status"], "failed")
+        self.assertEqual(problem(result, "claude-code")["status"], "failed")
+        self.assertNotIn("upstream unavailable", json.dumps(result))
+
+    def test_reads_why_each_agent_failed(self):
+        # Real output from signed-out agents, trimmed; the usage limit is Codex's event with its own text.
+        cases = {
+            "Not logged in \u00b7 Please run /login": [{"type": "assistant", "error": "authentication_failed", "message": {"content": []}},
+                                                   {"type": "result", "is_error": True, "result": "Not logged in \u00b7 Please run /login"},
+                                                   {"type": "system", "subtype": "session_state_changed", "state": "idle"}],
+            "Unexpected server error. Check server logs for details.": [
+                {"type": "error", "error": {"name": "UnknownError", "data": {"message": "Unexpected server error. Check server logs for details."}}}],
+            "You've hit your usage limit.": [{"type": "error", "message": "You've hit your usage limit."},
+                                             {"type": "turn.failed", "error": {"message": "You've hit your usage limit."}}],
+        }
+        for expected, events in cases.items():
+            self.assertEqual(setup_check.said("\n".join(json.dumps(e) for e in events)), expected)
+        pi = '{"type":"session","version":3}\nNo API key found for the selected model.\n\nSee:\n  /usr/local/lib/pi/docs/models.md\n'
+        self.assertEqual(setup_check.said(pi), "No API key found for the selected model.")
+
     def test_nothing_installed(self):
         r = setup_check.check(["claude-code"], which(), self.never_run)
         self.assertEqual(r["runner"], "none")
@@ -302,7 +463,6 @@ class WithoutTheCLI(unittest.TestCase):
 
 class LoadKeys(unittest.TestCase):
     def test_reads_export_lines_and_skips_the_rest(self):
-        import tempfile
         with tempfile.NamedTemporaryFile("w", suffix=".env", delete=False) as f:
             f.write("# Anthropic key\nexport ANTHROPIC_API_KEY='a-key'\nOPENAI_API_KEY=o-key\nexport EMPTY=\nnot a line\n")
         try:
