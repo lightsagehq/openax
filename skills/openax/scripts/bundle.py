@@ -81,10 +81,11 @@ def _load(path: str) -> dict[str, Any]:
 def setup_problems(ax: str) -> list[str]:
     """The errors check_evals.py (offline) and check_prompts.py find in ax/setup."""
     evals = _load(os.path.join(ax, "setup", "evals.json"))
-    prompts = _load(os.path.join(ax, "setup", "prompts.json"))
+    brand = _load(os.path.join(ax, "brand.json"))
+    prompts = {} if brand.get("check_mode") == "quick" else _load(os.path.join(ax, "setup", "prompts.json"))
     found = check_evals.check(evals, offline=True) if evals else []
     if prompts:
-        found += check_prompts.check(prompts, _load(os.path.join(ax, "brand.json")))
+        found += check_prompts.check(prompts, brand)
     return [f"setup: {key}: {msg}" for level, key, msg in found if level == "error"]
 
 
@@ -108,7 +109,7 @@ def docs_pages(evals: dict[str, Any]) -> dict[str, str]:
 
 def build(ax: str) -> dict[str, Any]:
     brand = _load(os.path.join(ax, "brand.json"))
-    setup = _load(os.path.join(ax, "setup", "prompts.json"))
+    setup = {} if brand.get("check_mode") == "quick" else _load(os.path.join(ax, "setup", "prompts.json"))
     evals = _load(os.path.join(ax, "setup", "evals.json"))
     tasks = _load(os.path.join(ax, "tasks.json"))
 

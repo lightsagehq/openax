@@ -168,6 +168,18 @@ class PretestTest(unittest.TestCase):
         self.assertEqual(self.grade(**rows)[0], 0)
         return self.evals()
 
+    def test_quick_check_stops_after_testing_its_three_candidates(self):
+        self.write("brand.json", {"check_mode": "quick", "quick_surface": "docs",
+                                  "surfaces": ["docs"], "agents": ["claude-code"]})
+        items = [ev(f"QS-{n:02}", surface="docs") for n in range(1, 4)]
+        self.assertEqual(self.run_it("answer", *items, ev("QS-04", surface="docs"))[0], 1)
+        self.assertFalse(os.path.exists(self.calls))
+        self.assertEqual(self.run_it("answer", *items)[0], 0)
+        self.graded(items, passed=range(1, 4))
+        self.assertEqual(self.run_it("check")[0], 0)
+        self.write("setup/evals.json", {"evals": items, "without_docs_skipped": "No agent."})
+        self.assertEqual(self.run_it("check")[0], 1)
+
     def test_a_surface_agents_already_know_needs_harder_evals_once(self):
         for drop_grade in (False, True):  # a rewrite may take the old grade with it
             with self.subTest(drop_grade=drop_grade):

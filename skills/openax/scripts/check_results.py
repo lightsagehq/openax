@@ -96,6 +96,8 @@ def check(runs: str) -> tuple[list[Finding], list[str]]:
             continue
         run_dir = os.path.join(runs, run[1], run[0])
         ev = evals.get(run[0]) or {}
+        if approved.get("check_mode") == "quick" and row.get("graded_by") != "subagent":
+            found.append(("error", label, "Quick check results need an independent grader"))
         found += grade_problems(label, row, ev, run_dir)
         found += recheck_problems(label, row, run_dir)
         whole = row.get("recheck")

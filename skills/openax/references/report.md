@@ -4,7 +4,16 @@ Write the run's report, `ax/runs/<date>/report.md`, in plain words, with short t
 On a rerun, compare it with the earlier run folder's results. Lead with what
 matters most; leave out a section with nothing in it.
 
-Sections 2 to 4 cover two areas. **Preference**:
+For a **Quick check**, lead with the top observed problems and link each to
+its evidence and draft fix if available. Name the surface, agent and model,
+the three candidate tasks, which ran, each outcome, and why any were left out.
+Include the docs-site findings and grading limits. A sample of up to three
+tasks on one surface cannot establish overall product performance. Omit any
+overall score, pass rate or preference ranking, even if all three passed.
+When zero qualified, distinguish the pretest outcomes from the site findings.
+Offer to expand the saved evals into a full check.
+
+For the full report, sections 2 to 4 cover two areas. **Preference**:
 would a coding agent pick the product over a competitor? **Experience**: can
 it read the docs and build with the product? Keep each section's label in
 its heading.

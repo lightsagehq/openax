@@ -37,6 +37,7 @@ import approval  # noqa: E402
 import check_evals  # noqa: E402
 import check_prompts  # noqa: E402
 import pretest  # noqa: E402
+import quick_check  # noqa: E402
 
 TOKENS_PER_RUN = {"answer": 150_000, "build": 250_000}
 
@@ -91,11 +92,16 @@ def main(argv: Optional[List[str]] = None) -> int:
             evals = json.load(f)
     only = approval.only(a.specs)
     problems = approval.unpicked(specs, evals, only, rerun=a.rerun) if evals is not None else []
+    quick = brand.get("check_mode") == "quick"
+    if quick:
+        problems += quick_check.spec_errors(brand, evals or {}, specs)
     approving = a.approve is not None or a.approve_auto
     reply = (a.approve or "").strip()
     if a.approve is not None and not reply:
         problems.append("--approve needs the user's reply")
-    if a.approve_auto and (a.rerun or only is not None):
+    if quick and a.approve_auto:
+        problems.append("Quick checks need the user's reply with --approve.")
+    elif a.approve_auto and (a.rerun or only is not None):
         problems.append("A rerun needs the user's reply with --approve")
     elif a.approve_auto:
         auto_problems, reply = auto_reply(brand, result["runs"], a.specs)
@@ -104,7 +110,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         problems += setup_errors(evals, a.prompts, brand, check_evals.load_questions(a.evals))
         # A rerun keeps the first run's evals, so there is nothing new to try.
         rerun = (a.rerun or only is not None) and (bool(earlier_runs(a.specs)) or os.path.exists(approval.path_for(a.specs)))
-        if evals is not None and not rerun:
+        if evals is not None and (quick or not rerun):
             problems += pretest.problems(os.path.dirname(os.path.dirname(os.path.abspath(a.evals))), evals)[0]
     if problems:
         print("\nNot approved:" if approving else "\nProblems:", file=sys.stderr)
@@ -112,7 +118,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"  {problem}", file=sys.stderr)
         return 1
     if approving:
-        print(f"Approved: wrote {approval.save(a.specs, specs, reply, result['summary'], evals, auto=a.approve_auto)}")
+        saved = approval.save(a.specs, specs, reply, result["summary"], evals,
+                              auto=a.approve_auto, check_mode=brand.get("check_mode", "full"))
+        print(f"Approved: wrote {saved}")
     return 0
 
 
@@ -148,7 +156,7 @@ def setup_errors(evals: Optional[Dict[str, Any]], prompts_path: str, brand: Dict
     found = []
     if evals is not None:
         found += check_evals.check(evals, offline=True) + check_evals.plan(evals, questions)
-    if os.path.exists(prompts_path):
+    if brand.get("check_mode") != "quick" and os.path.exists(prompts_path):
         with open(prompts_path) as f:
             found += check_prompts.check(json.load(f), brand)
     return [f"{key}: {msg}" for level, key, msg in found if level == "error"]

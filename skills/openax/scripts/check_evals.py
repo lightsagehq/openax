@@ -246,12 +246,15 @@ def check(data: dict[str, Any], offline: bool = False) -> list[Finding]:
     return found
 
 
-def mix(evals: list[dict[str, Any]]) -> list[Finding]:
+def mix(evals: list[dict[str, Any]], quick: bool = False) -> list[Finding]:
     counts: dict[str, list[int]] = {}
     for ev in evals:
         surface, key = ev.get("surface"), ev.get("key") or ""
         if surface in SURFACES - {"custom"} and KEY_RE.match(key):
             counts.setdefault(surface, [0, 0])[key.startswith("WF")] += 1
+    if quick:
+        return [("warning", surface, f"{qs} quickstarts and {wf} workflows; a quick check writes 1 quickstart and 2 workflows")
+                for surface, (qs, wf) in counts.items() if (qs, wf) != (1, 2)]
     return [
         ("warning", surface, f"{qs} quickstarts and {wf} workflows; aim for about {QUICKSTARTS} and {WORKFLOWS}, or say why the surface has fewer jobs")
         for surface, (qs, wf) in counts.items()
@@ -268,6 +271,15 @@ def has_project(ev: dict[str, Any]) -> bool:
     start = ev.get("start") or {}
     steps = [s.strip() for c in start.get("setup_commands") or [] for s in re.split(r"&&|;|\n", str(c))]
     return any(s and not INSTALL_ONLY.match(s) for s in steps)
+
+
+def is_quick(evals_path: str) -> bool:
+    """Whether ax/brand.json, two folders above evals.json, chose a quick check."""
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(evals_path))), "brand.json")
+    if not os.path.exists(path):
+        return False
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh).get("check_mode") == "quick"
 
 
 def load_questions(evals_path: str) -> dict[str, Any]:
@@ -447,7 +459,7 @@ def who(field: str, done: str, data: dict[str, Any]) -> list[Finding]:
     return [("warning", "-", f"{done} by the agent that wrote the prompts")]
 
 
-def plan(data: dict[str, Any], questions: Optional[dict[str, Any]] = None) -> list[Finding]:
+def plan(data: dict[str, Any], questions: Optional[dict[str, Any]] = None, quick: bool = False) -> list[Finding]:
     """The rules for a surface's set of evals: coverage, drift, shape, angles, scores and picks.
 
     questions: what find_questions.py saved, from load_questions."""
@@ -511,7 +523,7 @@ def plan(data: dict[str, Any], questions: Optional[dict[str, Any]] = None) -> li
                           f"keep it to {MAX_SINGLE_OP}, and chain operations in the rest"))
         found.extend(origin_rules(surface, evals, str((data.get("few_questions_why") or {}).get(surface) or "").strip(), questions or {}))
         found.extend(surface_rules(surface, evals, operations.get(surface) or [], names))
-        found.extend(pick_rules(surface, evals))
+        found.extend(pick_rules(surface, evals, quick))
     found.extend(shared_pages(by_surface))
 
     every = [ev for evs in by_surface.values() for ev in evs]
@@ -533,20 +545,22 @@ def job(ev: dict[str, Any]) -> Optional[tuple]:
     return (covers, ev.get("angle") if is_workflow(ev) else None) if covers else None
 
 
-def pick_rules(surface: str, evals: list[dict[str, Any]]) -> list[Finding]:
-    """Warn when a surface's picks break the rules; the user may choose to."""
+def pick_rules(surface: str, evals: list[dict[str, Any]], quick: bool = False) -> list[Finding]:
+    """Warn when a surface's picks break the rules; the user may choose to.
+
+    A quick check runs whichever of its three evals failed without the docs, so the mix rules don't apply."""
     if not any("run" in ev for ev in evals):
         return []
     picked = [ev for ev in evals if ev.get("run") is True]
     if not picked:
         return [("warning", surface, "no eval picked to run")]
     found = []
-    if any(ev.get("drift") for ev in evals) and not any(ev.get("drift") for ev in picked):
+    if not quick and any(ev.get("drift") for ev in evals) and not any(ev.get("drift") for ev in picked):
         found.append(("warning", surface, "the picks have no drift eval"))
     quickstarts = sum(not is_workflow(ev) for ev in picked)
-    if quickstarts < 1 and any(not is_workflow(ev) for ev in evals):
+    if not quick and quickstarts < 1 and any(not is_workflow(ev) for ev in evals):
         found.append(("warning", surface, "the picks have no quickstart"))
-    if len(picked) - quickstarts < 2 and sum(is_workflow(ev) for ev in evals) >= 2:
+    if not quick and len(picked) - quickstarts < 2 and sum(is_workflow(ev) for ev in evals) >= 2:
         found.append(("warning", surface, "the picks have fewer than 2 workflows"))
     seen: dict[tuple, str] = {}
     for ev in picked:
@@ -612,7 +626,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     with open(args.evals, encoding="utf-8") as fh:
         data = json.load(fh)
 
-    found = check(data, args.offline) + mix(data.get("evals") or []) + plan(data, load_questions(args.evals))
+    quick = is_quick(args.evals)
+    found = check(data, args.offline) + mix(data.get("evals") or [], quick) + plan(data, load_questions(args.evals), quick)
     if args.previous:
         with open(args.previous, encoding="utf-8") as fh:
             found += compare(data, json.load(fh))

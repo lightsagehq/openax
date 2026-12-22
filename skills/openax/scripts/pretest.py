@@ -45,6 +45,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_evals  # noqa: E402
 import normalize_trace  # noqa: E402
 import pick_evals  # noqa: E402
+import quick_check  # noqa: E402
 import run_agent  # noqa: E402
 
 FILE, ANSWERS, KNOWN_GOOD = "pretest.json", "without-docs", "known-good"
@@ -246,6 +247,9 @@ def problems(ax: str, data: dict[str, Any]) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     notes: list[str] = []
     skipped = str(data.get("without_docs_skipped") or "").strip()
+    quick = load(os.path.join(ax, "brand.json"), {}).get("check_mode") == "quick"
+    if quick and skipped:
+        errors.append("Quick checks require the without-docs pretest.")
     if skipped:
         notes.append(f"evals weren't tried without the docs: {skipped}")
     for ev in data.get("evals") or []:
@@ -270,7 +274,7 @@ def problems(ax: str, data: dict[str, Any]) -> tuple[list[str], list[str]]:
                 errors.append(f"{key}: its known good answer isn't graded a pass (known_good.result): fix the answer or the criterion it fails")
             if not skipped and pick_evals.known(ev):
                 notes.append(f"{key}: picked, though an agent passed it without the docs")
-    if not skipped and not any("without the docs" in e or "without_docs" in e for e in errors):
+    if not quick and not skipped and not any("without the docs" in e or "without_docs" in e for e in errors):
         for surface, short, tried_again in too_easy(data, saved):
             if tried_again:
                 notes.append(f"{surface}: {short}, after replacing the easiest")
@@ -440,6 +444,12 @@ def main(argv: Optional[list[str]] = None) -> int:
             p.add_argument("--model", help="Default: the agent's model in brand.json")
     args = parser.parse_args(argv)
     data = load(os.path.join(args.ax, "setup", "evals.json"), {})
+    brand = load(os.path.join(args.ax, "brand.json"), {})
+    if brand.get("check_mode") == "quick":
+        errors = quick_check.scope_errors(brand, data)
+        if errors:
+            print("\n".join(errors), file=sys.stderr)
+            return 1
     if args.cmd == "grade":
         return cmd_grade(args.ax, args.grades, "known_good" if args.known_good else "without_docs")
     if args.cmd == "check":

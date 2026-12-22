@@ -57,7 +57,8 @@ def unpicked(specs: list[dict[str, Any]], evals: dict[str, Any], only: Optional[
 
 
 def save(specs_path: str, specs: list[dict[str, Any]], reply: str, summary: str,
-         evals: Optional[dict[str, Any]] = None, auto: bool = False) -> str:
+         evals: Optional[dict[str, Any]] = None, auto: bool = False,
+         check_mode: str = "full") -> str:
     path = path_for(specs_path)
     picked = [ev for ev in (evals or {}).get("evals") or [] if ev.get("run") is True]
     snapshot = {
@@ -65,7 +66,8 @@ def save(specs_path: str, specs: list[dict[str, Any]], reply: str, summary: str,
         for field in ("criteria", "fail_criteria")
     }
     with open(path, "w", encoding="utf-8") as fh:
-        json.dump({"specs": fingerprint(specs), "runs": summary, "reply": reply, "auto": auto, **snapshot,
+        json.dump({"specs": fingerprint(specs), "runs": summary, "reply": reply, "auto": auto,
+                   "check_mode": check_mode, **snapshot,
                    "approved_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, fh, indent=2)
     return path
 

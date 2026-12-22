@@ -17,7 +17,7 @@ with your API, SDK, CLI or MCP server. OpenAX checks two sides of it:
 |---|---|---|
 | [openax](skills/openax/SKILL.md) | "Run OpenAX on docs.acme.dev" | A report on what agents could read, who they picked and what they got wrong when building with you, the point where each failed run went wrong, and ranked fixes with drafts. |
 
-It runs one loop, and you can stop after any step or start at one ("check my
+A full check runs one loop, and you can stop after any step or start at one ("check my
 docs", "investigate this run"):
 
 1. **Set up.** Finds your surfaces (docs, API, SDK, CLI, MCP server, skills)
@@ -79,7 +79,23 @@ In a folder where it can create `ax/`, ask your agent, with your own docs URL:
 Run OpenAX on docs.acme.dev
 ```
 
-It stops for you at these points:
+OpenAX first asks **“Quick check or full check?”** You can also ask directly,
+for example, “Run a quick OpenAX check on docs.acme.dev.”
+
+| | Quick check | Full check |
+|---|---|---|
+| Coverage | Docs site and the product surface you prioritize | Docs site and every supported surface the product ships |
+| Agents | One | One to four |
+| Evals | Write three, run up to three | Write about ten and pick about five per surface |
+| Competitor preference | Skipped | Included |
+| Result | Top problems, evidence and draft fixes | Full report and ranked fixes |
+
+Quick checks use the same pretests and independent grading. You approve the
+selected runs, with Docker as the default. The report gives individual outcomes
+without an overall score. Ask for a full check later in the same folder to
+reuse the three evals and their IDs.
+
+For a full check, it stops at these points:
 
 1. **Agents.** Pick any of Claude Code, Codex, OpenCode and Pi. It sends each
    one a short prompt to check that it works.
