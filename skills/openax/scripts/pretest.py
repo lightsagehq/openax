@@ -444,6 +444,12 @@ def main(argv: Optional[list[str]] = None) -> int:
             p.add_argument("--model", help="Default: the agent's model in brand.json")
     args = parser.parse_args(argv)
     data = load(os.path.join(args.ax, "setup", "evals.json"), {})
+    # Keys name files in ax/setup/, so one can't be a path.
+    paths = [str(ev.get("key")) for ev in data.get("evals") or []
+             if ev.get("key") and not check_evals.ID_RE.match(str(ev.get("key")))]
+    if paths:
+        print("Eval keys must be plain names like QS-01: " + ", ".join(paths), file=sys.stderr)
+        return 1
     brand = load(os.path.join(args.ax, "brand.json"), {})
     if brand.get("check_mode") == "quick":
         errors = quick_check.scope_errors(brand, data)
