@@ -249,6 +249,11 @@ Mail").
   the number reported, the old calls gone.
 - Only require what the prompt asks for, or how the product works per its
   docs. If the prompt doesn't ask for a plain-text copy, don't check for one.
+- Put every value only the developer knows, such as an account or client
+  ID, a phone number or the message to send, in the prompt or a start file.
+  When the prompt leaves one out, an answer that gives the full command or
+  call with a placeholder for it and asks for the value is correct: say so
+  in the criterion.
 - `fail_criteria` are things the docs call wrong, such as a deprecated
   package.
 
@@ -289,6 +294,11 @@ to this prompt fail it? List it if it:
 - can't be judged from the files or the answer, such as a live result;
 - needs a command run that can't work without a login, and doesn't accept it
   given in the answer instead;
+- needs a command run, or a value used, that the prompt and start don't
+  give, such as a client ID, a recipient or the message to send, and doesn't
+  accept the command given with a placeholder for it and a question asking
+  for it. A command that can't run without such a value counts, even when
+  the criterion doesn't name the value;
 - fails a docs answer for a dead link on someone else's site.
 
 Also list the prompt itself if nobody could do it from its start: it asks to
