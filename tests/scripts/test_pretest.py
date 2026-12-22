@@ -79,6 +79,12 @@ class PretestTest(unittest.TestCase):
         with open(os.path.join(self.ax, "setup", pretest.FILE)) as fh:
             return json.load(fh)
 
+    def test_a_key_that_is_a_path_is_refused(self):
+        code, out = self.run_it("setup", ev("QS-01"), ev("../../outside", "x", "touch made.txt"))
+        self.assertEqual(code, 1)
+        self.assertIn("Eval keys must be plain names like QS-01: ../../outside", out)
+        self.assertFalse(os.path.exists(os.path.join(self.ax, "setup", "pretest.json")))
+
     def test_setups_are_tried_and_failures_named(self):
         code, out = self.run_it(
             "setup", ev("QS-01"), ev("WF-01", "x", "mkdir src", "echo 'old()' > src/send.js"),
