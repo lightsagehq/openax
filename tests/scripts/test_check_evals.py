@@ -114,6 +114,32 @@ class CheckEvalsTest(unittest.TestCase):
         self.assertEqual([eid for _level, eid, _msg in found], ["cli"])
         self.assertIn("1 quickstarts and 1 workflows", found[0][2])
 
+    def test_mix_in_a_quick_check(self):
+        quick = [{"key": "QS-01", "surface": "sdk"}, {"key": "WF-01", "surface": "sdk"}, {"key": "WF-02", "surface": "sdk"}]
+        self.assertEqual(check_evals.mix(quick, quick=True), [])
+        self.assertEqual(len(check_evals.mix(quick)), 1)
+        found = check_evals.mix(quick[:2], quick=True)
+        self.assertEqual(found, [("warning", "sdk", "1 quickstarts and 1 workflows; a quick check writes 1 quickstart and 2 workflows")])
+
+    def test_quick_picks_skip_the_mix_rules(self):
+        evals = [{"key": "QS-01", "surface": "sdk", "run": False, "drift": True, "covers": ["send"]},
+                 {"key": "WF-01", "surface": "sdk", "run": False, "covers": ["verify"]},
+                 {"key": "WF-02", "surface": "sdk", "run": True, "covers": ["contacts"]}]
+        self.assertEqual(check_evals.pick_rules("sdk", evals, quick=True), [])
+        self.assertEqual({msg for _l, _s, msg in check_evals.pick_rules("sdk", evals)},
+                         {"the picks have no drift eval", "the picks have no quickstart", "the picks have fewer than 2 workflows"})
+
+    def test_quick_mode_comes_from_brand_json(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as ax:
+            os.makedirs(os.path.join(ax, "setup"))
+            path = os.path.join(ax, "setup", "evals.json")
+            self.assertFalse(check_evals.is_quick(path))
+            with open(os.path.join(ax, "brand.json"), "w", encoding="utf-8") as fh:
+                json.dump({"check_mode": "quick"}, fh)
+            self.assertTrue(check_evals.is_quick(path))
+
 
 if __name__ == "__main__":
     unittest.main()
