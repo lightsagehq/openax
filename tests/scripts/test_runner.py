@@ -241,6 +241,50 @@ class RunnerTest(unittest.TestCase):
             with open(os.path.join(out, "claude-code", "QS-01", "answer.md")) as fh:
                 self.assertEqual(fh.read().strip(), "key=")
 
+    def test_a_run_gets_no_keys_meant_for_other_work(self):
+        # A fake agent and setup command write their environment's names; only the run's own keys get in.
+        with tempfile.TemporaryDirectory() as bin_dir, tempfile.TemporaryDirectory() as out, \
+                tempfile.TemporaryDirectory() as home:
+            fake = os.path.join(bin_dir, "codex")
+            with open(fake, "w") as fh:
+                fh.write("#!/bin/sh\ncat >/dev/null\nenv | cut -d= -f1 | sort > agent-env.txt\n")
+            os.chmod(fake, 0o755)
+            keys = os.path.join(home, ".config", "lightsage", "agent-keys.env")
+            os.makedirs(os.path.dirname(keys))
+            with open(keys, "w") as fh:
+                fh.write("# keys for the agents\nexport GROQ_API_KEY=k\n")
+            mcp = os.path.join(home, "mcp.json")
+            with open(mcp, "w") as fh:
+                json.dump({"mcpServers": {"lumen": {"url": "https://mcp.lumen.dev/mcp",
+                                                    "headers": {"Authorization": "Bearer ${LUMEN_API_KEY}"}}}}, fh)
+            env = {"PATH": bin_dir + os.pathsep + os.environ["PATH"], "HOME": home,
+                   "STRIPE_SECRET_KEY": "sk_live_x", "DATABASE_URL": "postgres://u:p@h/db", "AWS_SECRET_ACCESS_KEY": "a",
+                   "OPENAI_API_KEY": "o", "GROQ_API_KEY": "g", "LUMEN_API_KEY": "l", "CLAUDECODE": "1", "LC_ALL": "en_US.UTF-8"}
+            spec = {"id": "WF-01", "agent": "codex", "mode": "build", "prompt": "x", "mcp_config": mcp,
+                    "start": {"setup_commands": ["env | cut -d= -f1 | sort > setup-env.txt"]}}
+            with mock.patch.dict(os.environ, env, clear=True):
+                run_agent.run_one(spec, out)
+            files = os.path.join(out, "codex", "WF-01", "files")
+            with open(os.path.join(files, "agent-env.txt")) as fh:
+                agent = set(fh.read().split())
+            with open(os.path.join(files, "setup-env.txt")) as fh:
+                setup = set(fh.read().split())
+        for names in (agent, setup):
+            self.assertTrue({"PATH", "HOME", "LC_ALL", "LUMEN_API_KEY"} <= names)
+            self.assertFalse({"STRIPE_SECRET_KEY", "DATABASE_URL", "AWS_SECRET_ACCESS_KEY", "CLAUDECODE"} & names)
+        self.assertTrue({"OPENAI_API_KEY", "GROQ_API_KEY"} <= agent)  # Codex's login, and the agent keys file
+        self.assertFalse({"OPENAI_API_KEY", "GROQ_API_KEY"} & setup)
+
+    def test_each_agent_keeps_only_its_own_login(self):
+        env = {"HOME": "/nowhere", "ANTHROPIC_API_KEY": "a", "OPENAI_API_KEY": "o", "EXA_API_KEY": "e",
+               "CLAUDE_CONFIG_DIR": "/c", "TAVILY_API_KEY": "t"}
+        with mock.patch.dict(os.environ, env, clear=True):
+            got = {agent: set(run_agent.run_env({}, agent)) - {"HOME"} for agent in run_agent.LOGIN_ENV}
+        self.assertEqual(got["claude-code"], {"CLAUDE_CONFIG_DIR"})  # never the API key over the user's login
+        self.assertEqual(got["codex"], {"OPENAI_API_KEY"})
+        self.assertEqual(got["opencode"], {"ANTHROPIC_API_KEY", "OPENAI_API_KEY", "EXA_API_KEY"})
+        self.assertEqual(got["pi"], {"ANTHROPIC_API_KEY", "OPENAI_API_KEY", "EXA_API_KEY", "TAVILY_API_KEY"})
+
     def test_runs_leave_out_the_users_own_setup(self):
         cmd = run_agent.claude_command({"id": "AP-01", "mode": "answer", "prompt": "Which email API?"})["cmd"]
         self.assertEqual(cmd[cmd.index("--setting-sources") + 1], "project,local")

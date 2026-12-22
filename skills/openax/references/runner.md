@@ -173,8 +173,12 @@ On the CLI, each run is in its own container: `meta.json` records
 `"isolation": "docker"`.
 
 On the local runner, the temp folder keeps the user's project out of the
-run, and that is all: a build run can install packages, run commands, use
-the network and read any file the user can. `meta.json` records
+run. Each run's environment holds only basic settings (`PATH`, `HOME`,
+locale, proxies and toolchain folders), the agent's own login and model keys
+(those in `~/.config/lightsage/agent-keys.env` too) and the secrets its MCP
+servers name, so a product key the user set for other work can't reach it,
+as in the CLI's containers. That is all: a build run can install packages,
+run commands, use the network and read any file the user can. `meta.json` records
 `"isolation": "temp-folder"`. Each agent also loads its own global setup
 (OpenCode's and Pi's global config; Codex's `~/.codex/AGENTS.md`).
 

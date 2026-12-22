@@ -66,10 +66,10 @@ class PretestTest(unittest.TestCase):
         return self.run_it("grade", args=[os.path.join(self.ax, "grades.json"), *args])
 
     def test_setup_runs_without_the_agents_own_variables(self):
-        # Installers skip their questions when they see these; the run's container has none.
-        with mock.patch.dict(os.environ, {"CLAUDECODE": "1", "CODEX_CI": "1", "CODEX_HOME": "/kept"}):
-            row = pretest.try_setup(ev("QS-01", "x", 'echo "[$CLAUDECODE$CODEX_CI$CODEX_HOME]" > seen.txt'))
-        self.assertEqual(row["files"]["seen.txt"].strip(), "[/kept]")
+        # Installers skip their questions when they see these; the run's container has none, and no stray keys.
+        with mock.patch.dict(os.environ, {"CLAUDECODE": "1", "CODEX_CI": "1", "STRIPE_SECRET_KEY": "sk", "LANG": "C"}):
+            row = pretest.try_setup(ev("QS-01", "x", 'echo "[$CLAUDECODE$CODEX_CI$STRIPE_SECRET_KEY$LANG]" > seen.txt'))
+        self.assertEqual(row["files"]["seen.txt"].strip(), "[C]")
 
     def evals(self):
         with open(os.path.join(self.ax, "setup", "evals.json")) as fh:

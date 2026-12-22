@@ -16,8 +16,10 @@ It runs only specs the user approved (approved.json next to specs.json,
 written by estimate_runs.py --approve); --dry-run needs no approval.
 
 Runs Claude Code, Codex, OpenCode and Pi with the user's own installed CLI and
-login, on this machine. The temp folder is the only isolation: a build run
-can do anything the user can. The Lightsage CLI runs agents in Docker instead
+login, on this machine. A run's environment holds only basic settings, the
+agent's own login and the eval's MCP secrets, not other keys the user has set.
+The temp folder is the only other isolation: a build run can do anything the
+user can, such as read their files. The Lightsage CLI runs agents in Docker instead
 (references/runner.md).
 """
 
@@ -68,6 +70,57 @@ def runner_for(brand: dict[str, Any], agent: str) -> str:
 def claude_login_env() -> dict[str, str]:
     """The environment without ANTHROPIC_API_KEY, which Claude Code would use, and bill, over the user's login."""
     return {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
+
+
+# What a run takes from the user's environment. Anything else stays out, as in the Lightsage CLI's
+# containers: a product's API key set for other work, and the markers of a coding agent running
+# this session (CLAUDECODE, AI_AGENT), which make some installers skip their questions.
+BASE_ENV = re.compile(
+    r"(PATH|HOME|USER|LOGNAME|SHELL|TMPDIR|TMP|TEMP|TERM|COLORTERM|LANG|LANGUAGE|TZ|DISPLAY|__CF_USER_TEXT_ENCODING"
+    r"|LC_\w+|XDG_\w+|(HTTPS?|NO|ALL)_PROXY|(https?|no|all)_proxy"
+    r"|SSL_CERT_(FILE|DIR)|REQUESTS_CA_BUNDLE|CURL_CA_BUNDLE|NODE_EXTRA_CA_CERTS"
+    r"|HOMEBREW_(PREFIX|CELLAR|REPOSITORY)|NVM_(DIR|BIN)|VOLTA_HOME|PNPM_HOME|BUN_INSTALL|DENO_INSTALL"
+    r"|PYENV_ROOT|RBENV_ROOT|GOPATH|GOROOT|GOBIN|CARGO_HOME|RUSTUP_HOME|JAVA_HOME|ANDROID_HOME|DOTNET_ROOT"
+    r"|GEM_HOME|GEM_PATH|ASDF_DIR|ASDF_DATA_DIR)"
+)
+MODEL_KEYS = ("OPENAI_API_KEY", "OPENAI_BASE_URL", "ANTHROPIC_API_KEY", "OPENROUTER_API_KEY")
+# Pi's web search (pi-web-access) reads its provider's key from the environment.
+PI_SEARCH_KEYS = ("EXA_API_KEY", "TAVILY_API_KEY", "BRAVE_API_KEY", "PERPLEXITY_API_KEY", "GEMINI_API_KEY",
+                  "JINA_API_KEY", "KAGI_API_KEY", "LINKUP_API_KEY", "PARALLEL_API_KEY", "XAI_API_KEY")
+# Each agent's own login, model and search settings. Claude Code runs on the user's Claude login.
+LOGIN_ENV = {
+    "claude-code": ("CLAUDE_CONFIG_DIR",),
+    "codex": ("CODEX_HOME", "CODEX_API_KEY", "OPENAI_API_KEY", "OPENAI_BASE_URL"),
+    "opencode": ("OPENCODE_CONFIG_DIR", "EXA_API_KEY", *MODEL_KEYS),
+    "pi": ("PI_CODING_AGENT_DIR", "PI_PACKAGE_DIR", *MODEL_KEYS, *PI_SEARCH_KEYS),
+}
+AGENT_KEYS_FILE = "~/.config/lightsage/agent-keys.env"
+
+
+def agent_key_names(path: str = AGENT_KEYS_FILE) -> set[str]:
+    """The names in the agent keys file (setup_check.py's), which the user keeps for their agents."""
+    try:
+        with open(os.path.expanduser(path), encoding="utf-8") as fh:
+            lines = [line.strip() for line in fh]
+    except OSError:
+        return set()
+    names = (line[len("export "):] if line.startswith("export ") else line for line in lines if not line.startswith("#"))
+    return {n.partition("=")[0].strip() for n in names if "=" in n and n.partition("=")[0].strip().isidentifier()}
+
+
+def secret_names(spec: dict[str, Any]) -> set[str]:
+    """The ${VAR}s the eval's MCP servers use: secrets meant for this run."""
+    return {m for server in mcp_servers(spec).values() for m in SECRET_REF.findall(json.dumps(server))}
+
+
+def run_env(spec: dict[str, Any], agent: Optional[str] = None) -> dict[str, str]:
+    """The environment for a run's setup commands (no agent) or its agent: no keys it wasn't meant to get."""
+    keep = set(secret_names(spec))
+    if agent:
+        keep |= set(LOGIN_ENV.get(agent, ())) | agent_key_names()
+    if agent == "claude-code":
+        keep.discard("ANTHROPIC_API_KEY")  # Claude Code would bill it over the user's login
+    return {k: v for k, v in os.environ.items() if BASE_ENV.fullmatch(k) or k in keep}
 
 
 def native_model(agent: str, model: str) -> str:
@@ -228,10 +281,11 @@ def run_one(spec: dict[str, Any], out: str) -> dict[str, Any]:
         meta["requested_model"] = spec["model"]
     try:
         for command in (spec.get("start") or {}).get("setup_commands") or []:
-            subprocess.run(command, shell=True, cwd=work, check=True, timeout=600, stdin=subprocess.DEVNULL)
+            subprocess.run(command, shell=True, cwd=work, check=True, timeout=600, stdin=subprocess.DEVNULL,
+                           env=dict(run_env(spec), PWD=work))
         call = COMMANDS[agent](spec, work)
         # Some agents (OpenCode) work in $PWD, not the folder they start in.
-        env = dict(claude_login_env() if agent == "claude-code" else os.environ, PWD=work, **call.get("env", {}))
+        env = dict(run_env(spec, agent), PWD=work, **call.get("env", {}))
         if call.get("config"):
             name, data = call["config"]
             env["OPENCODE_CONFIG"] = os.path.join(side, name)
