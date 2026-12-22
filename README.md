@@ -2,7 +2,7 @@
 
 A free skill that checks how coding agents read, pick and build with your
 developer product. It runs on your own coding agent, needs no account, and
-writes only local files.
+writes only local files unless you choose to send a run to Lightsage.
 
 AX is agent experience: what happens when Claude Code, Codex, Cursor or
 Copilot reads your docs, chooses between you and a competitor, or builds
