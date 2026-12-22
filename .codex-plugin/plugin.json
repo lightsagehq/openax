@@ -21,7 +21,7 @@
   "interface": {
     "displayName": "OpenAX",
     "shortDescription": "Agent experience checks for developer products",
-    "longDescription": "OpenAX checks how coding agents experience a developer product, in one loop. It fetches your docs the way Claude Code, Codex, Cursor and Copilot do; writes prompts and evals for each surface you ship (docs, API, SDK, CLI, MCP server, skills); runs them on your own coding agent from clean folders; reads each failed run's trace to find where it went wrong; and ranks the fixes, with drafts. It needs no account and writes only local files.",
+    "longDescription": "OpenAX checks how coding agents experience a developer product, in one loop. It fetches your docs the way Claude Code, Codex, Cursor and Copilot do; writes prompts and evals for each surface you ship (docs, API, SDK, CLI, MCP server, skills); runs them on your own coding agent from clean folders; reads each failed run's trace to find where it went wrong; and ranks the fixes, with drafts. It needs no account and writes only local files unless you choose to send a run to Lightsage.",
     "developerName": "Lightsage",
     "category": "Developer Tools",
     "capabilities": [
