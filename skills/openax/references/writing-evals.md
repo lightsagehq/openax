@@ -364,7 +364,9 @@ For a quick check, finish with the eligible candidates from the original three,
 even if none qualify. A full check uses the replacement round below.
 
 If a surface has fewer than 5 left, replace as many easy ones as it is short,
-once. Keep each one's key and operations, and write a harder task: a limit,
+once. Save every grade with `pretest.py grade` first: the round counts only
+evals whose saved grade is a pass and whose prompt then changed, so an eval
+rewritten before its grade was saved doesn't count as replaced. Keep each one's key and operations, and write a harder task: a limit,
 price or default that changed, a feature newer than the model, an answer
 spread over several pages, or a mistake developers report. Give the new ones a
 realism score and a criteria check, then run `pretest.py answer` and grade

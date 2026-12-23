@@ -273,7 +273,9 @@ def problems(ax: str, data: dict[str, Any]) -> tuple[list[str], list[str]]:
             if tried_again:
                 notes.append(f"{surface}: {short}, after replacing the easiest")
             else:
-                errors.append(f"{surface}: {short}: replace easy ones with harder tasks and try those (writing-evals.md, \"Without the docs\")")
+                errors.append(f"{surface}: {short}: replace easy ones with harder tasks and try those; "
+                              f"only an eval whose pass was saved with pretest.py grade before you rewrote it counts "
+                              f"(writing-evals.md, \"Without the docs\")")
     return errors, notes
 
 
