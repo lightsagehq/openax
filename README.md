@@ -114,6 +114,45 @@ After you ship a fix, ask it to rerun. It reruns only what the fix should
 change, asks you to approve those runs, and compares them with the earlier
 ones. Each eval runs once per agent, so one pass or fail is a sample.
 
+### What's in `ax/`
+
+Each step writes its files to `ax/`, so you can stop after any step, edit a
+file and come back. Start with the report. The rest is what it points to,
+plus files the scripts keep for themselves.
+
+```text
+ax/
+├── brand.json              the product, its surfaces, competitors and agents
+├── site-check.md           whether agents can fetch and read the docs pages
+├── site-check.json         the raw fetch results the summary is built from
+├── setup/
+│   ├── questions.json      what developers ask about the product, and where
+│   ├── prompts.json        preference prompts: would an agent pick you?
+│   ├── evals.json          build evals, with their pass and fail criteria
+│   ├── known-good/         a right answer for each eval, to test the criteria
+│   ├── without-docs/       each eval answered with the web off
+│   └── pretest.json        which evals passed without docs, so don't run
+├── runs/<date>/            one folder per run; a second run that day is <date>-2
+│   ├── report.md           read this first
+│   ├── results.json        each run's grade, criterion by criterion, with evidence
+│   ├── investigations/     where each failed run or lost prompt went wrong
+│   ├── cited-urls.json     the URLs the answers cited, and whether they load
+│   ├── <agent>/<id>/       one folder per agent run
+│   │   ├── answer.md       the agent's final reply
+│   │   ├── trace.jsonl     each step: searches, pages fetched, commands, files written
+│   │   ├── files/          the code it wrote
+│   │   ├── raw.jsonl       the agent's own log
+│   │   └── meta.json       model, runner, time and exit code
+│   └── specs.json, approved.json, lightsage.yaml   what you approved, and the runner's input
+├── tasks.json              every fix, ranked
+├── fixes/                  drafts of the top fixes
+└── lightsage-bundle.json   the whole check in one file, for Lightsage to import
+```
+
+The setup, tasks, fixes and bundle belong to the product and carry over to a
+rerun. Everything a run makes stays in its own `runs/<date>/` folder, so runs
+never mix.
+
 ## Requirements
 
 - A coding agent that can run shell commands and fetch web pages.
