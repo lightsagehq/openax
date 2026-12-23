@@ -10,9 +10,8 @@ of pages (`<page>.md`) and paths agents often guess. llms.txt and AGENTS.md are
 looked for on the product's main domain too (`--domain`), since many products
 publish them there rather than on the docs site.
 
-Requests to one host are spaced out (`--delay`), and a 429 is retried after the
-wait the server asks for. Anything still rate limited is reported as not
-checked, never as blocked or missing.
+A request answered with 429 (rate limited) is reported as not checked, never
+as blocked or missing.
 
 Usage:
 
@@ -30,7 +29,6 @@ import json
 import re
 import sys
 import threading
-import time
 import zlib
 from html.parser import HTMLParser
 from typing import Any, Iterable, Optional
@@ -39,9 +37,6 @@ from urllib import error, parse, request, robotparser
 TIMEOUT = 20
 MAX_BYTES = 3_000_000
 WORKERS = 6
-DELAY = 0.25  # seconds between requests to one host; --delay changes it
-RETRIES = 2  # extra tries for a 429
-MAX_RETRY_WAIT = 30
 JS_ONLY_WORDS = 80  # fewer visible words than this in HTML counts as empty
 
 # Header profiles. Sources: User-Agent and Accept headers observed from each
@@ -201,48 +196,20 @@ def _decode(raw: bytes, encoding: str, content_type: str) -> str:
         return raw.decode("utf-8", errors="replace")
 
 
-_turns_lock = threading.Lock()
-_next_turn: dict[str, float] = {}
 _rate_limited_lock = threading.Lock()
 RATE_LIMITED: list[str] = []
 
 
-def _wait_turn(url: str) -> None:
-    """Space requests to one host DELAY seconds apart, across threads."""
-    if DELAY <= 0:
-        return
-    host = parse.urlparse(url).netloc.lower()
-    with _turns_lock:
-        now = time.monotonic()
-        at = max(now, _next_turn.get(host, 0.0))
-        _next_turn[host] = at + DELAY
-    if at > now:
-        time.sleep(at - now)
-
-
-def _retry_wait(resp_headers: Any, attempt: int) -> float:
-    value = (resp_headers.get("Retry-After", "") if resp_headers else "") or ""
-    try:
-        return min(max(float(value.strip()), 0.0), MAX_RETRY_WAIT)
-    except ValueError:
-        return min(5.0 * attempt, MAX_RETRY_WAIT)
-
-
 def fetch(url: str, profile: dict[str, Any]) -> _Response:
-    """GET the URL as the profile would. A 429 is retried; one that stays 429 is recorded."""
-    for attempt in range(1, RETRIES + 2):
-        resp, headers = _fetch_once(url, profile)
-        if resp.status != 429:
-            return resp
-        if attempt <= RETRIES:
-            time.sleep(_retry_wait(headers, attempt))
-    with _rate_limited_lock:
-        RATE_LIMITED.append(url)
+    """GET the URL as the profile would. A 429 is recorded as rate limited."""
+    resp = _fetch_once(url, profile)
+    if resp.status == 429:
+        with _rate_limited_lock:
+            RATE_LIMITED.append(url)
     return resp
 
 
-def _fetch_once(url: str, profile: dict[str, Any]) -> tuple[_Response, Any]:
-    _wait_turn(url)
+def _fetch_once(url: str, profile: dict[str, Any]) -> _Response:
     headers = {"User-Agent": profile["ua"], "Accept": profile["accept"]}
     req = request.Request(url, headers=headers, method="GET")
     try:
@@ -250,7 +217,7 @@ def _fetch_once(url: str, profile: dict[str, Any]) -> tuple[_Response, Any]:
             raw = resp.read(MAX_BYTES)
             ctype = resp.headers.get("Content-Type", "")
             body = _decode(raw, resp.headers.get("Content-Encoding", ""), ctype)
-            return _Response(url, resp.status, resp.geturl(), ctype, body), resp.headers
+            return _Response(url, resp.status, resp.geturl(), ctype, body)
     except error.HTTPError as exc:
         ctype = exc.headers.get("Content-Type", "") if exc.headers else ""
         try:
@@ -258,9 +225,9 @@ def _fetch_once(url: str, profile: dict[str, Any]) -> tuple[_Response, Any]:
         except Exception:
             raw = b""
         enc = exc.headers.get("Content-Encoding", "") if exc.headers else ""
-        return _Response(url, exc.code, exc.geturl() or url, ctype, _decode(raw, enc, ctype)), exc.headers
+        return _Response(url, exc.code, exc.geturl() or url, ctype, _decode(raw, enc, ctype))
     except Exception as exc:  # DNS, TLS, timeout, refused
-        return _Response(url, None, url, "", "", f"{type(exc).__name__}: {exc}"), None
+        return _Response(url, None, url, "", "", f"{type(exc).__name__}: {exc}")
 
 
 # --------------------------------------------------------------------------
@@ -851,9 +818,9 @@ def print_report(data: dict[str, Any]) -> None:
         print(f"robots.txt disallows the docs for: {', '.join(s['robots_blocks'])}")
     if s["rate_limited"]:
         print(
-            f"\nRate limited (HTTP 429) on {s['rate_limited']} requests, after waiting and retrying."
-            "\n  Those weren't checked: they are not blocked or missing. Run again later,"
-            "\n  or with a longer --delay, before reporting them."
+            f"\nRate limited (HTTP 429) on {s['rate_limited']} requests."
+            "\n  Those weren't checked: they are not blocked or missing. Run again later"
+            "\n  before reporting them."
         )
     if s["guessed_404"]:
         print("\nPaths agents often try that return 404:")
@@ -864,16 +831,13 @@ def print_report(data: dict[str, Any]) -> None:
 
 
 def main(argv: Optional[list[str]] = None) -> int:
-    global DELAY
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("docs_url", help="Docs home, e.g. https://example.com/docs")
     parser.add_argument("--pages", type=int, default=15, help="How many docs pages to check (default 15)")
     parser.add_argument("--domain", help="The product's main domain, e.g. example.com, to look for llms.txt and AGENTS.md there too")
-    parser.add_argument("--delay", type=float, default=DELAY, help=f"Seconds between requests to one host (default {DELAY})")
     parser.add_argument("--out", help="Write the full results as JSON to this file")
     args = parser.parse_args(argv)
 
-    DELAY = max(0.0, args.delay)
     data = check(args.docs_url, max(1, min(args.pages, 60)), args.domain)
     if args.out:
         import os

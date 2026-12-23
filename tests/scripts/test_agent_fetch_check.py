@@ -17,16 +17,12 @@ LONG_TEXT = " ".join(["Install the SDK and call the API with your key."] * 30)
 
 
 class Site(BaseHTTPRequestHandler):
-    slowed_down = False
-
     def log_message(self, *args):  # keep test output quiet
         pass
 
     def send(self, status, body, ctype="text/html; charset=utf-8"):
         data = body.encode()
         self.send_response(status)
-        if status == 429:
-            self.send_header("Retry-After", "0")
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
@@ -62,15 +58,12 @@ class Site(BaseHTTPRequestHandler):
         if path == "/docs/quickstart":
             return self.send(200, '<html><body><div id="root"></div><script src="/app.js"></script></body></html>')
         if path == "/docs/limits":
-            if "ChatGPT-User" in ua:  # too many requests from this check, every time
+            if "ChatGPT-User" in ua:  # too many requests from this check
                 return self.send(429, "<html><body>Too many requests</body></html>")
             return self.send(200, f"<html><body><main>{LONG_TEXT}</main></body></html>")
         if path == "/docs/changelog":
             return self.send(429, "<html><body>Too many requests</body></html>")
         if path == "/docs/quickstart.md":
-            if not Site.slowed_down:  # the first request is told to wait, then retried
-                Site.slowed_down = True
-                return self.send(429, "<html><body>Too many requests</body></html>")
             return self.send(200, "# Quickstart\n\n" + LONG_TEXT, "text/markdown")
         if path == "/docs/auth":
             if "text/markdown" in accept:
@@ -87,7 +80,7 @@ class AgentFetchCheckTest(unittest.TestCase):
         base = f"http://127.0.0.1:{cls.server.server_address[1]}"
         cls.out = os.path.join(tempfile.mkdtemp(), "docs-check.json")
         proc = subprocess.run(
-            [sys.executable, "-I", SCRIPT, f"{base}/docs/", "--pages", "5", "--delay", "0.01",
+            [sys.executable, "-I", SCRIPT, f"{base}/docs/", "--pages", "5",
              "--domain", f"http://localhost:{cls.server.server_address[1]}", "--out", cls.out],
             capture_output=True,
             text=True,
@@ -128,7 +121,7 @@ class AgentFetchCheckTest(unittest.TestCase):
         auth = self.page("/docs/auth")
         self.assertTrue(auth["by_profile"]["claude-code"]["markdown"])
         self.assertFalse(auth["by_profile"]["curl"]["markdown"])
-        self.assertTrue(self.page("/docs/quickstart")["markdown_copy"]["ok"])  # after one 429 and a retry
+        self.assertTrue(self.page("/docs/quickstart")["markdown_copy"]["ok"])
         self.assertFalse(auth["markdown_copy"]["ok"])
 
     def test_llms_txt_and_broken_links(self):
@@ -156,7 +149,7 @@ class AgentFetchCheckTest(unittest.TestCase):
 
     def test_moved_docs_are_followed(self):
         proc = subprocess.run(
-            [sys.executable, "-I", SCRIPT, f"{self.base}/old-docs", "--pages", "2", "--delay", "0.01"],
+            [sys.executable, "-I", SCRIPT, f"{self.base}/old-docs", "--pages", "2"],
             capture_output=True,
             text=True,
             timeout=120,
@@ -174,7 +167,7 @@ class AgentFetchCheckTest(unittest.TestCase):
 
     def test_no_main_domain_means_docs_roots_only(self):
         proc = subprocess.run(
-            [sys.executable, "-I", SCRIPT, f"{self.base}/docs/", "--pages", "1", "--delay", "0.01"],
+            [sys.executable, "-I", SCRIPT, f"{self.base}/docs/", "--pages", "1"],
             capture_output=True, text=True, timeout=120,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)

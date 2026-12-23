@@ -236,8 +236,7 @@ python3 <this skill's folder>/scripts/agent_fetch_check.py <docs URL> --domain <
 It fetches up to 15 docs pages once per agent profile (see
 `references/profiles.md`), plus Markdown copies, llms.txt, AGENTS.md,
 robots.txt and the paths agents guess. It looks for llms.txt and AGENTS.md on
-the product's main domain as well as the docs site. It spaces its requests
-out, so it takes a minute or two. Confirm what it found before you report it:
+the product's main domain as well as the docs site. Confirm what it found before you report it:
 a bot check or login redirect in `block_reason` is real; a page with a title
 and almost no text is JavaScript-only; a guessed path that 404s is worth a
 redirect only if the suggested page is right. Anything it lists as rate
