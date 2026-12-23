@@ -176,7 +176,7 @@ which fixes moved the numbers. Fetches come from your IP, so a bot check
 that trusts your network can pass here and still block an agent in the
 cloud.
 
-[Lightsage](https://lightsage.com) runs the same evals with many agents in
+[Lightsage](https://lightsage.com/?utm_source=openax&utm_medium=skill&utm_campaign=openax&utm_content=readme) runs the same evals with many agents in
 clean cloud sandboxes and tracks them over time. When the run ends, your
 agent asks whether to set it up. Say yes, and it sends the run to Lightsage
 and gives you a link that works for 30 minutes. Sign up and approve, and
@@ -184,7 +184,7 @@ your workspace opens with the product, competitors, prompts, evals and fixes fro
 Your agent can then keep working with Lightsage in the same chat.
 
 The run is saved in `ax/lightsage-bundle.json`, so you can also upload it
-yourself at https://app.lightsage.com/welcome/openax.
+yourself at https://app.lightsage.com/welcome/openax?utm_source=openax&utm_medium=skill&utm_campaign=openax&utm_content=readme.
 
 ## Contributing
 
