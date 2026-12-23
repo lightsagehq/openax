@@ -230,15 +230,20 @@ it on the same runner before recording it as ready.
 ## Step 2: Site check
 
 ```bash
-python3 <this skill's folder>/scripts/agent_fetch_check.py <docs URL> --pages 15 --out ax/site-check.json
+python3 <this skill's folder>/scripts/agent_fetch_check.py <docs URL> --domain <domain from ax/brand.json> --pages 15 --out ax/site-check.json
 ```
 
 It fetches up to 15 docs pages once per agent profile (see
-`references/profiles.md`), plus Markdown copies, llms.txt, robots.txt and the
-paths agents guess. Confirm what it found before you report it: a bot check
-or login redirect in `block_reason` is real; a page with a title and almost
-no text is JavaScript-only; a guessed path that 404s is worth a redirect only
-if the suggested page is right. Write `ax/site-check.md`: a table of each
+`references/profiles.md`), plus Markdown copies, llms.txt, AGENTS.md,
+robots.txt and the paths agents guess. It looks for llms.txt and AGENTS.md on
+the product's main domain as well as the docs site. It spaces its requests
+out, so it takes a minute or two. Confirm what it found before you report it:
+a bot check or login redirect in `block_reason` is real; a page with a title
+and almost no text is JavaScript-only; a guessed path that 404s is worth a
+redirect only if the suggested page is right. Anything it lists as rate
+limited wasn't checked: run it again later rather than report those pages as
+blocked or missing. If it found an AGENTS.md, say where in `site-check.md`;
+a fix adds to that file and never proposes a new one. Write `ax/site-check.md`: a table of each
 check by agent, then the problems, worst first. Fixes for each kind of
 problem are in `references/fixes.md`.
 

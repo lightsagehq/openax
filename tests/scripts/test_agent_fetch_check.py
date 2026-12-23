@@ -17,12 +17,16 @@ LONG_TEXT = " ".join(["Install the SDK and call the API with your key."] * 30)
 
 
 class Site(BaseHTTPRequestHandler):
+    slowed_down = False
+
     def log_message(self, *args):  # keep test output quiet
         pass
 
     def send(self, status, body, ctype="text/html; charset=utf-8"):
         data = body.encode()
         self.send_response(status)
+        if status == 429:
+            self.send_header("Retry-After", "0")
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
@@ -33,6 +37,11 @@ class Site(BaseHTTPRequestHandler):
         accept = self.headers.get("Accept", "")
         host = f"http://{self.headers['Host']}"
         path = self.path.split("?")[0]
+        if self.headers["Host"].startswith("localhost"):
+            # The product's main site: only it has an AGENTS.md.
+            if path == "/AGENTS.md":
+                return self.send(200, "# Example for coding agents\n\nInstall it with npm.\n", "text/markdown")
+            return self.send(404, "<html><body>Not found</body></html>")
         if path == "/old-docs":
             self.send_response(301)
             self.send_header("Location", f"{host}/docs/")
@@ -42,7 +51,7 @@ class Site(BaseHTTPRequestHandler):
         if path == "/robots.txt":
             return self.send(200, f"User-agent: ChatGPT-User\nDisallow: /docs/\n\nSitemap: {host}/sitemap.xml\n", "text/plain")
         if path == "/sitemap.xml":
-            locs = "".join(f"<url><loc>{host}{p}</loc></url>" for p in ("/docs/", "/docs/quickstart", "/docs/auth", "/pricing"))
+            locs = "".join(f"<url><loc>{host}{p}</loc></url>" for p in ("/docs/", "/docs/quickstart", "/docs/auth", "/docs/limits", "/pricing"))
             return self.send(200, f'<?xml version="1.0"?><urlset>{locs}</urlset>', "application/xml")
         if path == "/llms.txt":
             return self.send(200, f"# Example\n\n- [Quickstart]({host}/docs/quickstart.md)\n- [Auth]({host}/docs/auth.md)\n", "text/plain")
@@ -52,7 +61,16 @@ class Site(BaseHTTPRequestHandler):
             return self.send(200, f"<html><body><main>{LONG_TEXT}</main></body></html>")
         if path == "/docs/quickstart":
             return self.send(200, '<html><body><div id="root"></div><script src="/app.js"></script></body></html>')
+        if path == "/docs/limits":
+            if "ChatGPT-User" in ua:  # too many requests from this check, every time
+                return self.send(429, "<html><body>Too many requests</body></html>")
+            return self.send(200, f"<html><body><main>{LONG_TEXT}</main></body></html>")
+        if path == "/docs/changelog":
+            return self.send(429, "<html><body>Too many requests</body></html>")
         if path == "/docs/quickstart.md":
+            if not Site.slowed_down:  # the first request is told to wait, then retried
+                Site.slowed_down = True
+                return self.send(429, "<html><body>Too many requests</body></html>")
             return self.send(200, "# Quickstart\n\n" + LONG_TEXT, "text/markdown")
         if path == "/docs/auth":
             if "text/markdown" in accept:
@@ -69,7 +87,8 @@ class AgentFetchCheckTest(unittest.TestCase):
         base = f"http://127.0.0.1:{cls.server.server_address[1]}"
         cls.out = os.path.join(tempfile.mkdtemp(), "docs-check.json")
         proc = subprocess.run(
-            [sys.executable, "-I", SCRIPT, f"{base}/docs/", "--pages", "5", "--out", cls.out],
+            [sys.executable, "-I", SCRIPT, f"{base}/docs/", "--pages", "5", "--delay", "0.01",
+             "--domain", f"http://localhost:{cls.server.server_address[1]}", "--out", cls.out],
             capture_output=True,
             text=True,
             timeout=120,
@@ -90,7 +109,7 @@ class AgentFetchCheckTest(unittest.TestCase):
 
     def test_only_docs_pages_are_checked(self):
         urls = [p["url"] for p in self.data["pages"]]
-        self.assertEqual(len(urls), 3)
+        self.assertEqual(len(urls), 4)
         self.assertFalse(any(u.endswith("/pricing") for u in urls))
 
     def test_bot_check_blocks_claude_code_but_not_a_browser(self):
@@ -109,7 +128,7 @@ class AgentFetchCheckTest(unittest.TestCase):
         auth = self.page("/docs/auth")
         self.assertTrue(auth["by_profile"]["claude-code"]["markdown"])
         self.assertFalse(auth["by_profile"]["curl"]["markdown"])
-        self.assertTrue(self.page("/docs/quickstart")["markdown_copy"]["ok"])
+        self.assertTrue(self.page("/docs/quickstart")["markdown_copy"]["ok"])  # after one 429 and a retry
         self.assertFalse(auth["markdown_copy"]["ok"])
 
     def test_llms_txt_and_broken_links(self):
@@ -137,7 +156,7 @@ class AgentFetchCheckTest(unittest.TestCase):
 
     def test_moved_docs_are_followed(self):
         proc = subprocess.run(
-            [sys.executable, "-I", SCRIPT, f"{self.base}/old-docs", "--pages", "2"],
+            [sys.executable, "-I", SCRIPT, f"{self.base}/old-docs", "--pages", "2", "--delay", "0.01"],
             capture_output=True,
             text=True,
             timeout=120,
@@ -145,6 +164,36 @@ class AgentFetchCheckTest(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn(f"Docs: {self.base}/docs/", proc.stdout)
         self.assertIn("redirects here", proc.stdout)
+
+    def test_agents_md_on_the_main_domain(self):
+        found = self.data["summary"]["agents_md"]
+        self.assertEqual(found, [f"http://localhost:{self.server.server_address[1]}/AGENTS.md"])
+        docs_entry = next(e for e in self.data["agents_md"] if e["url"] == f"{self.base}/AGENTS.md")
+        self.assertFalse(docs_entry["ok"])
+        self.assertIn("AGENTS.md: yes", self.stdout)
+
+    def test_no_main_domain_means_docs_roots_only(self):
+        proc = subprocess.run(
+            [sys.executable, "-I", SCRIPT, f"{self.base}/docs/", "--pages", "1", "--delay", "0.01"],
+            capture_output=True, text=True, timeout=120,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("AGENTS.md: no", proc.stdout)
+
+    def test_rate_limited_is_not_blocked_or_missing(self):
+        limits = self.page("/docs/limits")["by_profile"]
+        self.assertTrue(limits["chatgpt-user"]["rate_limited"])
+        self.assertFalse(limits["chatgpt-user"]["blocked"])
+        self.assertFalse(limits["curl"]["rate_limited"])
+        row = self.data["summary"]["by_profile"]["chatgpt-user"]
+        self.assertEqual(row["rate_limited"], [f"{self.base}/docs/limits"])
+        self.assertNotIn(f"{self.base}/docs/limits", [e["url"] for e in row["errors"]])
+        self.assertNotIn(f"{self.base}/docs/limits", self.data["summary"]["blocked_for_agents_but_not_browsers"])
+        # A guessed path that stayed 429 wasn't checked, so it isn't reported as a 404.
+        self.assertIn(f"{self.base}/docs/changelog", self.data["summary"]["guessed_not_checked"])
+        self.assertNotIn(f"{self.base}/docs/changelog", self.data["summary"]["guessed_404"])
+        self.assertGreaterEqual(self.data["summary"]["rate_limited"], 2)
+        self.assertIn("Rate limited (HTTP 429)", self.stdout)
 
     def test_report_prints(self):
         self.assertIn("Blocked for agents but not for a browser", self.stdout)

@@ -5,13 +5,19 @@ Each agent profile sends the User-Agent and Accept headers that agent sends
 when it reads a page. For a sample of docs pages the script records, per
 profile: the status, whether a bot check or login blocked it, whether the page
 has any text without JavaScript, and whether a Markdown version came back. It
-also checks llms.txt, robots.txt rules for agents, Markdown copies of pages
-(`<page>.md`) and paths agents often guess.
+also checks llms.txt, AGENTS.md, robots.txt rules for agents, Markdown copies
+of pages (`<page>.md`) and paths agents often guess. llms.txt and AGENTS.md are
+looked for on the product's main domain too (`--domain`), since many products
+publish them there rather than on the docs site.
+
+Requests to one host are spaced out (`--delay`), and a 429 is retried after the
+wait the server asks for. Anything still rate limited is reported as not
+checked, never as blocked or missing.
 
 Usage:
 
-    python3 agent_fetch_check.py https://example.com/docs --pages 15 \
-        --out ax/site-check.json
+    python3 agent_fetch_check.py https://example.com/docs --domain example.com \
+        --pages 15 --out ax/site-check.json
 """
 
 from __future__ import annotations
@@ -23,6 +29,8 @@ import gzip
 import json
 import re
 import sys
+import threading
+import time
 import zlib
 from html.parser import HTMLParser
 from typing import Any, Iterable, Optional
@@ -31,6 +39,9 @@ from urllib import error, parse, request, robotparser
 TIMEOUT = 20
 MAX_BYTES = 3_000_000
 WORKERS = 6
+DELAY = 0.25  # seconds between requests to one host; --delay changes it
+RETRIES = 2  # extra tries for a 429
+MAX_RETRY_WAIT = 30
 JS_ONLY_WORDS = 80  # fewer visible words than this in HTML counts as empty
 
 # Header profiles. Sources: User-Agent and Accept headers observed from each
@@ -131,7 +142,7 @@ PRIORITY_WORDS = [
     "reference",
 ]
 
-BLOCK_STATUSES = {401, 403, 407, 429, 451, 503}
+BLOCK_STATUSES = {401, 403, 407, 451, 503}
 CHALLENGE_MARKERS = [
     ("cf-chl", "Cloudflare challenge"),
     ("challenge-platform", "Cloudflare challenge"),
@@ -190,7 +201,48 @@ def _decode(raw: bytes, encoding: str, content_type: str) -> str:
         return raw.decode("utf-8", errors="replace")
 
 
+_turns_lock = threading.Lock()
+_next_turn: dict[str, float] = {}
+_rate_limited_lock = threading.Lock()
+RATE_LIMITED: list[str] = []
+
+
+def _wait_turn(url: str) -> None:
+    """Space requests to one host DELAY seconds apart, across threads."""
+    if DELAY <= 0:
+        return
+    host = parse.urlparse(url).netloc.lower()
+    with _turns_lock:
+        now = time.monotonic()
+        at = max(now, _next_turn.get(host, 0.0))
+        _next_turn[host] = at + DELAY
+    if at > now:
+        time.sleep(at - now)
+
+
+def _retry_wait(resp_headers: Any, attempt: int) -> float:
+    value = (resp_headers.get("Retry-After", "") if resp_headers else "") or ""
+    try:
+        return min(max(float(value.strip()), 0.0), MAX_RETRY_WAIT)
+    except ValueError:
+        return min(5.0 * attempt, MAX_RETRY_WAIT)
+
+
 def fetch(url: str, profile: dict[str, Any]) -> _Response:
+    """GET the URL as the profile would. A 429 is retried; one that stays 429 is recorded."""
+    for attempt in range(1, RETRIES + 2):
+        resp, headers = _fetch_once(url, profile)
+        if resp.status != 429:
+            return resp
+        if attempt <= RETRIES:
+            time.sleep(_retry_wait(headers, attempt))
+    with _rate_limited_lock:
+        RATE_LIMITED.append(url)
+    return resp
+
+
+def _fetch_once(url: str, profile: dict[str, Any]) -> tuple[_Response, Any]:
+    _wait_turn(url)
     headers = {"User-Agent": profile["ua"], "Accept": profile["accept"]}
     req = request.Request(url, headers=headers, method="GET")
     try:
@@ -198,7 +250,7 @@ def fetch(url: str, profile: dict[str, Any]) -> _Response:
             raw = resp.read(MAX_BYTES)
             ctype = resp.headers.get("Content-Type", "")
             body = _decode(raw, resp.headers.get("Content-Encoding", ""), ctype)
-            return _Response(url, resp.status, resp.geturl(), ctype, body)
+            return _Response(url, resp.status, resp.geturl(), ctype, body), resp.headers
     except error.HTTPError as exc:
         ctype = exc.headers.get("Content-Type", "") if exc.headers else ""
         try:
@@ -206,9 +258,9 @@ def fetch(url: str, profile: dict[str, Any]) -> _Response:
         except Exception:
             raw = b""
         enc = exc.headers.get("Content-Encoding", "") if exc.headers else ""
-        return _Response(url, exc.code, exc.geturl() or url, ctype, _decode(raw, enc, ctype))
+        return _Response(url, exc.code, exc.geturl() or url, ctype, _decode(raw, enc, ctype)), exc.headers
     except Exception as exc:  # DNS, TLS, timeout, refused
-        return _Response(url, None, url, "", "", f"{type(exc).__name__}: {exc}")
+        return _Response(url, None, url, "", "", f"{type(exc).__name__}: {exc}"), None
 
 
 # --------------------------------------------------------------------------
@@ -274,7 +326,12 @@ def analyze(resp: _Response, profile: dict[str, Any]) -> dict[str, Any]:
         "js_only": False,
         "js_only_hurts": False,
         "markdown": False,
+        "rate_limited": False,
     }
+    if resp.status == 429:
+        # Too many requests, from this check: the page wasn't checked, not blocked.
+        out["rate_limited"] = True
+        return out
     if resp.status is None:
         out["blocked"] = True
         out["block_reason"] = "request failed"
@@ -460,7 +517,50 @@ def pick_pages(start: str, pool: Iterable[str], limit: int) -> list[str]:
 # Main checks
 
 
-def check(docs_url: str, pages_limit: int) -> dict[str, Any]:
+def main_roots(domain: Optional[str], docs_url: str) -> list[str]:
+    """The product's own site, where llms.txt and AGENTS.md often live instead of the docs site.
+
+    `domain` is the product's domain (example.com) or a URL. Without one, a
+    docs.<domain> or developer(s).<domain> host gives the domain.
+    """
+    if not domain:
+        host = parse.urlparse(docs_url).netloc
+        match = re.match(r"(?:docs|developers?)\.(.+)$", host, re.I)
+        if not match:
+            return []
+        domain = match.group(1)
+    if "://" in domain:
+        return [origin_of(domain)]
+    domain = domain.strip().strip("/").lower()
+    if domain.startswith("www."):
+        domain = domain[4:]
+    return [f"https://{domain}", f"https://www.{domain}"]
+
+
+def site_file(roots: Iterable[str], name: str, curl: dict[str, Any]) -> list[dict[str, Any]]:
+    """Fetch <root>/<name> for each root; ok when it answers 200 with text, not an HTML page."""
+    entries: list[dict[str, Any]] = []
+    seen_final: set[str] = set()
+    for root in dict.fromkeys(roots):
+        url = f"{root}/{name}"
+        resp = fetch(url, curl)
+        ok = resp.status == 200 and bool(resp.body.strip()) and not looks_like_html(resp.body, resp.content_type)
+        final = normalize(resp.final_url or url)
+        if ok and final in seen_final:
+            continue  # example.com/AGENTS.md redirecting to www.example.com/AGENTS.md
+        if ok:
+            seen_final.add(final)
+        entry: dict[str, Any] = {"url": url, "status": resp.status, "ok": ok}
+        if resp.final_url and normalize(resp.final_url) != normalize(url):
+            entry["final_url"] = resp.final_url
+        if resp.status == 429:
+            entry["rate_limited"] = True
+        entry["_body"] = resp.body if ok else ""
+        entries.append(entry)
+    return entries
+
+
+def check(docs_url: str, pages_limit: int, domain: Optional[str] = None) -> dict[str, Any]:
     docs_url = docs_url if "://" in docs_url else f"https://{docs_url}"
     requested_url = docs_url
     # Docs often move (docs.example.com -> example.com/docs). Check where they live now.
@@ -481,19 +581,24 @@ def check(docs_url: str, pages_limit: int) -> dict[str, Any]:
         base = base.rsplit("/", 1)[0]
         docs_pool = [u for u in all_site_urls if under_base(u, origin, base)]
 
+    docs_roots = [origin, f"{origin}{base}"]
+    product_roots = [r for r in main_roots(domain, docs_url) if r.lower() != origin.lower()]
     llms: dict[str, Any] = {}
     llms_links: list[str] = []
     for name in ("llms.txt", "llms-full.txt"):
-        for root in dict.fromkeys([origin, f"{origin}{base}"]):
-            url = f"{root}/{name}"
-            resp = fetch(url, curl)
-            ok = resp.status == 200 and not looks_like_html(resp.body, resp.content_type)
-            llms.setdefault(name, []).append({"url": url, "status": resp.status, "ok": ok})
-            if ok and name == "llms.txt" and not llms_links:
-                for link in MD_LINK_RE.findall(resp.body):
-                    absolute = parse.urljoin(url, link)
+        llms[name] = site_file(docs_roots + product_roots, name, curl)
+        for entry in llms[name]:
+            body = entry.pop("_body")
+            if entry["ok"] and name == "llms.txt" and not llms_links:
+                for link in MD_LINK_RE.findall(body):
+                    absolute = parse.urljoin(entry["url"], link)
                     if absolute.startswith("http"):
                         llms_links.append(absolute)
+    agents_md = site_file(docs_roots + product_roots, "AGENTS.md", curl)
+    for entry in agents_md:
+        body = entry.pop("_body")
+        if entry["ok"]:
+            entry["lines"] = len(body.splitlines())
 
     discovery = "sitemap"
     if not docs_pool and llms_links:
@@ -564,7 +669,13 @@ def check(docs_url: str, pages_limit: int) -> dict[str, Any]:
     real_docs_paths = sorted(
         {parse.urlparse(u).path or "/" for u in all_site_urls if under_base(u, origin, base)}
     )
-    llms_found = {name for name, entries in llms.items() if any(e["ok"] for e in entries)}
+    # A file at the docs site's root or docs root isn't a missed guess. One only on
+    # the product's main site still is, since agents guess it on the docs site.
+    docs_prefixes = tuple(r.lower() + "/" for r in docs_roots)
+    llms_found = {
+        name for name, entries in llms.items()
+        if any(e["ok"] and e["url"].lower().startswith(docs_prefixes) for e in entries)
+    }
     guess_urls: list[str] = []
     for name in GUESSED_PATHS:
         if name in llms_found:
@@ -579,6 +690,8 @@ def check(docs_url: str, pages_limit: int) -> dict[str, Any]:
     with cf.ThreadPoolExecutor(max_workers=WORKERS) as pool:
         for url, resp in zip(guess_urls, pool.map(lambda u: fetch(u, curl), guess_urls)):
             entry: dict[str, Any] = {"url": url, "status": resp.status}
+            if resp.status == 429:
+                entry["rate_limited"] = True
             if resp.final_url and resp.final_url != url:
                 entry["redirects_to"] = resp.final_url
             if resp.status == 404:
@@ -594,6 +707,8 @@ def check(docs_url: str, pages_limit: int) -> dict[str, Any]:
         ]
 
     summary = summarize(pages, results, md, llms, llms_broken, robots_rules, guesses)
+    summary["agents_md"] = [e["url"] for e in agents_md if e["ok"]]
+    summary["rate_limited"] = len(RATE_LIMITED)
     return {
         "docs_url": docs_url,
         "requested_url": requested_url if requested_url != docs_url else None,
@@ -605,6 +720,8 @@ def check(docs_url: str, pages_limit: int) -> dict[str, Any]:
             for page in pages
         ],
         "llms": llms,
+        "agents_md": agents_md,
+        "rate_limited": sorted(set(RATE_LIMITED)),
         "llms_txt_broken_links": llms_broken,
         "llms_txt_links_checked": len(sample),
         "robots": robots_rules,
@@ -633,12 +750,13 @@ def summarize(
                 for r in rows
                 if r["status"] == 200 and not r["blocked"] and not r["js_only_hurts"]
             ),
+            "rate_limited": [page for page, r in zip(pages, rows) if r.get("rate_limited")],
             "blocked": [page for page, r in zip(pages, rows) if r["blocked"]],
             "empty_without_js": [page for page, r in zip(pages, rows) if r["js_only_hurts"] and not r["blocked"]],
             "errors": [
                 {"url": page, "status": r["status"]}
                 for page, r in zip(pages, rows)
-                if r["status"] not in (None, 200) and not r["blocked"]
+                if r["status"] not in (None, 200, 429) and not r["blocked"]
             ],
             "markdown_on_request": sum(1 for r in rows if r["markdown"]),
         }
@@ -668,6 +786,7 @@ def summarize(
         "llms_txt_broken_links": len(llms_broken),
         "robots_blocks": [a for a in ("Claude-User", "ChatGPT-User", "*") if robots_rules.get(a) is False],
         "guessed_404": [g["url"] for g in guesses if g["status"] == 404],
+        "guessed_not_checked": [g["url"] for g in guesses if g.get("rate_limited")],
     }
 
 
@@ -714,7 +833,15 @@ def print_report(data: dict[str, Any]) -> None:
             "  script does are blocked."
         )
     print(f"\nMarkdown copies (<page>.md): {s['markdown_copies']} of {s['pages']} pages")
-    print(f"llms.txt: {'yes' if s['llms_txt'] else 'no'}; llms-full.txt: {'yes' if s['llms_full_txt'] else 'no'}")
+    def where(name: str) -> str:
+        found = [e["url"] for e in data["llms"].get(name, []) if e["ok"]]
+        return f"yes ({', '.join(found)})" if found else "no"
+
+    print(f"llms.txt: {where('llms.txt')}; llms-full.txt: {where('llms-full.txt')}")
+    if s["agents_md"]:
+        print(f"AGENTS.md: yes ({', '.join(s['agents_md'])}). Fixes add to it rather than publish a new one.")
+    else:
+        print(f"AGENTS.md: no (tried {', '.join(e['url'] for e in data['agents_md'])})")
     if data["llms_txt_links_checked"]:
         print(
             f"llms.txt links that don't resolve: {s['llms_txt_broken_links']} "
@@ -722,6 +849,12 @@ def print_report(data: dict[str, Any]) -> None:
         )
     if s["robots_blocks"]:
         print(f"robots.txt disallows the docs for: {', '.join(s['robots_blocks'])}")
+    if s["rate_limited"]:
+        print(
+            f"\nRate limited (HTTP 429) on {s['rate_limited']} requests, after waiting and retrying."
+            "\n  Those weren't checked: they are not blocked or missing. Run again later,"
+            "\n  or with a longer --delay, before reporting them."
+        )
     if s["guessed_404"]:
         print("\nPaths agents often try that return 404:")
         for g in data["guessed_paths"]:
@@ -731,13 +864,17 @@ def print_report(data: dict[str, Any]) -> None:
 
 
 def main(argv: Optional[list[str]] = None) -> int:
+    global DELAY
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("docs_url", help="Docs home, e.g. https://example.com/docs")
     parser.add_argument("--pages", type=int, default=15, help="How many docs pages to check (default 15)")
+    parser.add_argument("--domain", help="The product's main domain, e.g. example.com, to look for llms.txt and AGENTS.md there too")
+    parser.add_argument("--delay", type=float, default=DELAY, help=f"Seconds between requests to one host (default {DELAY})")
     parser.add_argument("--out", help="Write the full results as JSON to this file")
     args = parser.parse_args(argv)
 
-    data = check(args.docs_url, max(1, min(args.pages, 60)))
+    DELAY = max(0.0, args.delay)
+    data = check(args.docs_url, max(1, min(args.pages, 60)), args.domain)
     if args.out:
         import os
 

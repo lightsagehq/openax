@@ -5,6 +5,11 @@ empty or guessed.
 
 ## AGENTS.md
 
+If `ax/site-check.json` lists an AGENTS.md (`summary.agents_md`), the product
+already has one: read it, and draft only what to add or change in it, with the
+heading each change goes under, instead of a new file. Use the template below
+for a product that has none.
+
 ````markdown
 # <Product> for coding agents
 
@@ -184,7 +189,7 @@ is what a sitemap is for.
 
 | File | Where | Notes |
 |---|---|---|
-| `AGENTS.md` | `/<docs root>/AGENTS.md` | Link it from the docs home and SDK READMEs. |
+| `AGENTS.md` | `/<docs root>/AGENTS.md`, or where the product already serves one | Link it from the docs home, llms.txt and SDK READMEs. |
 | `<page>.md` | next to each HTML page | Also serve it when the request's Accept header asks for `text/markdown`. |
 | `llms.txt` | site root, or docs root on a docs domain | Link it from robots.txt or the docs footer if you like; agents also guess the path. |
 
