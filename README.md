@@ -140,7 +140,7 @@ ax/
 │   ├── <agent>/<id>/       one folder per agent run
 │   │   ├── answer.md       the agent's final reply
 │   │   ├── trace.jsonl     each step: searches, pages fetched, commands, files written
-│   │   ├── files/          the code it wrote
+│   │   ├── files/          the project at the end, with what the agent wrote
 │   │   ├── raw.jsonl       the agent's own log
 │   │   └── meta.json       model, runner, time and exit code
 │   └── specs.json, approved.json, lightsage.yaml   what you approved, and the runner's input
