@@ -34,9 +34,8 @@ arguments, and that it didn't call tools the docs say not to use for this.
 Write at least 2, and at least one on the result, not the call: what the
 answer or the project has to show. "Calls list_bounces" passes an agent that
 then reads the reply wrong. Add "Reports last week's bounces only, with the
-address and reason of each". If the run has no key, the result is what the
-agent says then: "Says the server needs signing in, and makes up no
-numbers".
+address and reason of each". Never pass a run for saying the server needs
+signing in: that run tested nothing on the server.
 
 ## Scoring
 
@@ -44,6 +43,8 @@ numbers".
   list, with the arguments the tool's schema requires.
 - It picked the tool the docs name for this job, not a near neighbour.
 - What it told the user matches what the tools returned.
+- A run with no `tool_call` event never used the server: it fails, whatever
+  it answered. `check_results.py` refuses a pass on this surface without one.
 
 ## Turning points
 
@@ -65,5 +66,8 @@ one must use HTTP and an `Authorization: Bearer ${NAME}` header, so a remote
 server that needs no login can't run there. A local one gets each variable
 under its own name, such as `{"LUMEN_API_KEY": "${LUMEN_API_KEY}"}`.
 
-Most servers need a key. Without one, run only evals that
-need no login, and say in the report which evals didn't run and why.
+Most servers need a key. Before picking an mcp eval, check the user has each
+secret its `mcps` names. If one is missing, don't run the eval: leave it
+unpicked, keep it in the bundle, and list it in the report as not run, with
+the secret it needs ("not run: needs `LUMEN_API_KEY`"). Never count it as a
+pass or a fail.

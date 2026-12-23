@@ -201,7 +201,25 @@ def grade_problems(label: str, row: dict[str, Any], ev: dict[str, Any], run_dir:
     expected = "pass" if passed and not met else "fail"
     if row.get("result") != expected:
         found.append(("error", label, f"result is {row.get('result')!r}, but the verdicts make it {expected}"))
+    if ev.get("surface") == "mcp" and row.get("result") == "pass" and not called_mcp(run_dir):
+        found.append(("error", label, "passed, but the trace has no MCP tool_call: the run never used the server, "
+                      "so it fails (or, with no key, didn't run: surfaces/mcp.md)"))
     return found
+
+
+def called_mcp(run_dir: str) -> bool:
+    path = os.path.join(run_dir, "trace.jsonl")
+    if not os.path.isfile(path):
+        return False
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            try:
+                event = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(event, dict) and event.get("type") == "tool_call" and event.get("server"):
+                return True
+    return False
 
 
 def verdicts_of(row: dict[str, Any]) -> list[tuple[dict[str, Any], bool]]:

@@ -151,6 +151,29 @@ class CheckResultsTest(unittest.TestCase):
         write(os.path.join(self.run, "results.json"), {"evals": [self.row, row], "answers": self.answers})
         self.assertEqual(check_results.check(self.run), ([], []))
 
+    def test_an_mcp_pass_needs_a_call_to_the_server(self):
+        self.specs.append({"id": "QS-02", "agent": "claude-code", "mode": "build", "prompt": "p"})
+        write(os.path.join(self.run, "specs.json"), self.specs)
+        run = os.path.join(self.run, "claude-code", "QS-02")
+        write(os.path.join(run, "meta.json"), {"exit_code": 0})
+        trace = os.path.join(run, "trace.jsonl")
+        with open(trace, "w") as fh:  # a local tool call, then the agent says it needs a key
+            fh.write('{"seq": 1, "type": "tool_call", "tool": "TodoWrite", "args": {}}\n'
+                     '{"seq": 2, "type": "message", "text": "The server needs signing in."}\n')
+        row = {"key": "QS-02", "agent": "claude-code", "graded_by": "subagent", "result": "pass",
+               "recheck": {"agrees": True, "evidence": "trace.jsonl:2"},
+               "criteria": [{"text": "Calls list_bounces", "pass": True, "evidence": "trace.jsonl:2"}]}
+
+        def errors():
+            write(os.path.join(self.run, "results.json"), {"evals": [self.row, row], "answers": self.answers})
+            return [msg for level, _run, msg in check_results.check(self.run)[0] if level == "error"]
+
+        self.assertEqual(len(errors()), 1)
+        self.assertIn("no MCP tool_call", errors()[0])
+        with open(trace, "a") as fh:
+            fh.write('{"seq": 3, "type": "tool_call", "server": "lumen", "tool": "list_bounces", "args": {}}\n')
+        self.assertEqual(errors(), [])
+
     def test_problems_are_errors(self):
         row = dict(self.row, graded_by=None, result="pass", criteria=[
             {"text": "Uses the lumen package", "pass": True, "evidence": "app.js:2"},
