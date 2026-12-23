@@ -10,6 +10,12 @@ can grade several), and give it only:
   `answer.md`;
 - "Scoring" in `surfaces/<surface>.md` and this file.
 
+Paste the eval into its prompt and give it the run folder's path, never the
+`ax/` folder's. It must not read `ax/setup/` (`known-good/`, `without-docs/`,
+`pretest.json`) or other runs: a reference answer pulls the grade towards
+itself, and the no-docs answers come from another session. Tell it to read
+nothing outside the run folder but the product's docs.
+
 It returns one row per run for `ax/runs/<date>/results.json` under `evals`, with
 `graded_by: "subagent"`. In a quick check, pause if an independent grader is unavailable.
 In a full check only, if you have no tool that starts a subagent,
