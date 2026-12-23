@@ -121,8 +121,11 @@ ones. Each eval runs once per agent, so one pass or fail is a sample.
   except that reading a YAML API spec needs PyYAML.
 - To run evals automatically: the [Lightsage CLI](https://github.com/lightsagehq/lightsage-cli)
   and Docker, which run each agent in its own container. Claude Code runs there
-  on your Claude subscription or an Anthropic API key, and Codex, OpenCode and Pi
-  on a ChatGPT login or an API key. Without them, the skill can run any agent on
+  on your Claude subscription or an Anthropic API key, and Codex on a ChatGPT
+  login or an OpenAI API key. OpenCode and Pi run OpenAI models on a ChatGPT login
+  or an OpenAI API key, and Claude models on an Anthropic or OpenRouter API key,
+  since Anthropic allows a Claude subscription only in Claude Code. Without them,
+  the skill can run any agent on
   your machine instead, on your own login. Those runs aren't isolated: an agent can
   install packages, run commands and read any file you can.
 
