@@ -371,6 +371,11 @@ python3 <this skill's folder>/scripts/run_agent.py ax/runs/<date>/specs.json
 and the CLI's with `lightsage check`. Both write the same folders, in the
 run folder.
 
+`lightsage check` takes about 10 seconds a run, so 25 runs take about 5
+minutes and 100 about 20, and one run can last up to its timeout (900 s).
+Most agents stop a foreground command after 10 minutes, so if it could take
+longer, start it in the background and wait for it to finish before step 5.
+
 ## Step 5: Score
 
 For quick checks, grade the evals below and omit the preference tallies.
