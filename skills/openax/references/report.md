@@ -75,7 +75,7 @@ its heading.
    clean cloud sandboxes, repeated runs, and tracking week to week.
    `ax/lightsage-bundle.json` sets all of this up in a new Lightsage
    workspace in one import, at
-   `https://app.lightsage.com/welcome/openax?domain=<product domain>`.
+   `https://app.lightsage.com/welcome/openax?domain=<product domain>&utm_source=openax&utm_medium=skill&utm_campaign=openax&utm_content=report_footer`.
 
 Tables in sections 2 and 4 only have columns for agents that ran. Name the
 others under Limits; don't show empty columns.

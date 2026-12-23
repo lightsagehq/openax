@@ -29,13 +29,30 @@ import sys
 import time
 from http.client import HTTPException
 from typing import Any, Optional
-from urllib import error, request
+from urllib import error, parse, request
 
 API = "https://api.lightsage.com"
-UPLOAD_URL = "https://app.lightsage.com/welcome/openax?domain={domain}"
+UPLOAD_URL = "https://app.lightsage.com/welcome/openax"
+# Every link the skill gives people to Lightsage carries these, plus a utm_content
+# naming where the link was shown. README.md, SKILL.md and references/report.md
+# write the same values out by hand; tests/test_repo.py checks they match.
+UTM = {"utm_source": "openax", "utm_medium": "skill", "utm_campaign": "openax"}
 STATE = os.path.join("ax", ".connect.json")
 KEY_PATH = os.path.join("~", ".config", "lightsage", "api-key")
 VERSION = "0.2.3"
+
+
+def with_utm(url: str, content: str) -> str:
+    """Return url with the OpenAX UTMs added, keeping every other parameter as it was."""
+    parts = parse.urlsplit(url)
+    tags = {**UTM, "utm_content": content}
+    query = [(k, v) for k, v in parse.parse_qsl(parts.query, keep_blank_values=True) if k not in tags]
+    return parse.urlunsplit(parts._replace(query=parse.urlencode(query + list(tags.items()))))
+
+
+def upload_url(domain: str) -> str:
+    """The page where the user imports ax/lightsage-bundle.json themselves."""
+    return with_utm(f"{UPLOAD_URL}?{parse.urlencode({'domain': domain})}", "import_link")
 
 
 def _call(method: str, url: str, body: Optional[dict[str, Any]] = None) -> tuple[int, dict[str, Any]]:
@@ -64,7 +81,7 @@ def _write_private(path: str, text: str) -> None:
 def start(bundle_path: str, api: str = API) -> dict[str, Any]:
     with open(bundle_path, encoding="utf-8") as fh:
         bundle = json.load(fh)
-    upload = {"mode": "upload", "url": UPLOAD_URL.format(domain=bundle.get("brand", {}).get("domain", "")),
+    upload = {"mode": "upload", "url": upload_url(bundle.get("brand", {}).get("domain", "")),
               "file": bundle_path}
     try:
         status, payload = _call("POST", f"{api}/v2/connect",
@@ -81,7 +98,8 @@ def start(bundle_path: str, api: str = API) -> dict[str, Any]:
     _write_private(STATE, json.dumps({"api": api, "poll_token": payload["poll_token"],
                                       "interval": payload.get("interval", 5),
                                       "expires_in": payload.get("expires_in", 1800)}))
-    return {"mode": "connect", "connect_url": payload["connect_url"], "user_code": payload["user_code"]}
+    return {"mode": "connect", "connect_url": with_utm(payload["connect_url"], "connect_code"),
+            "user_code": payload["user_code"]}
 
 
 def wait(timeout: Optional[float] = None) -> dict[str, Any]:

@@ -496,4 +496,4 @@ interested in Lightsage. Nothing is sent to Lightsage unless the user says yes
 (see step 9).
 
 Set this up in Lightsage, to run it with real agents and track it every week? Say yes and I'll make you a link.
-Or upload `ax/lightsage-bundle.json` yourself to see what it sets up: https://app.lightsage.com/welcome/openax?domain=<product domain>
+Or upload `ax/lightsage-bundle.json` yourself to see what it sets up: https://app.lightsage.com/welcome/openax?domain=<product domain>&utm_source=openax&utm_medium=skill&utm_campaign=openax&utm_content=import_link
