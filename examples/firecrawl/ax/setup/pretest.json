@@ -1,0 +1,315 @@
+{
+  "setup": {
+    "WF-03": {
+      "id": "c78dcf6c8ed1b870",
+      "ok": true,
+      "files": {
+        "fetch_news.py": "import os\nimport requests\n\nAPI = \"https://api.firecrawl.dev/v1\"\nHEADERS = {\"Authorization\": \"Bearer \" + os.environ[\"FIRECRAWL_API_KEY\"], \"Content-Type\": \"application/json\"}\n\n\ndef search(query):\n    r = requests.post(API + \"/search\", headers=HEADERS, json={\"query\": query})\n    r.raise_for_status()\n    return r.json()[\"data\"]\n\n\ndef extract_pricing(url):\n    body = {\n        \"url\": url,\n        \"formats\": [\"extract\"],\n        \"extract\": {\n            \"prompt\": \"Get the plan names and monthly prices\",\n            \"schema\": {\"type\": \"object\", \"properties\": {\"plans\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"name\": {\"type\": \"string\"}, \"price\": {\"type\": \"string\"}}}}}},\n        },\n    }\n    r = requests.post(API + \"/scrape\", headers=HEADERS, json=body)\n    r.raise_for_status()\n    return r.json()[\"data\"][\"extract\"]\n\n\nif __name__ == \"__main__\":\n    for hit in search(\"web scraping api pricing\"):\n        print(hit[\"title\"], hit[\"url\"])\n    print(extract_pricing(\"https://www.firecrawl.dev/pricing\"))\n"
+      }
+    },
+    "WF-04": {
+      "id": "cfd4d247d7bdc00d",
+      "ok": true,
+      "files": {
+        "urls.txt": "https://docs.firecrawl.dev/introduction\nhttps://docs.firecrawl.dev/features/scrape\nhttps://docs.firecrawl.dev/features/crawl\nhttps://docs.firecrawl.dev/features/map\nhttps://docs.firecrawl.dev/features/search\nhtp:/docs.firecrawl.dev/broken\nhttps://docs.firecrawl.dev/features/batch-scrape\nnot a url\nhttps://docs.firecrawl.dev/rate-limits\nhttps://docs.firecrawl.dev/api-reference/errors\nhttps://docs.firecrawl.dev/webhooks/overview\nhttps://docs..firecrawl.dev/oops\nhttps://docs.firecrawl.dev/features/monitor\nhttps://docs.firecrawl.dev/sdks/python\nhttps://docs.firecrawl.dev/sdks/node\n"
+      }
+    },
+    "WF-05": {
+      "id": "ad668388b7546ce8",
+      "ok": true,
+      "files": {
+        "scrape_all.py": "import os\nimport requests\n\nHEADERS = {\"Authorization\": \"Bearer \" + os.environ[\"FIRECRAWL_API_KEY\"], \"Content-Type\": \"application/json\"}\nPAGES = [\n    \"https://docs.firecrawl.dev/introduction\",\n    \"https://docs.firecrawl.dev/features/scrape\",\n    \"https://docs.firecrawl.dev/features/crawl\",\n    \"https://docs.firecrawl.dev/features/map\",\n    \"https://docs.firecrawl.dev/features/search\",\n]\n\nos.makedirs(\"out\", exist_ok=True)\nfor i, url in enumerate(PAGES):\n    r = requests.post(\"https://api.firecrawl.dev/v2/scrape\", headers=HEADERS, json={\"url\": url, \"formats\": [\"markdown\"]})\n    r.raise_for_status()\n    with open(f\"out/{i}.md\", \"w\") as f:\n        f.write(r.json()[\"data\"][\"markdown\"])\n"
+      }
+    },
+    "WF-07": {
+      "id": "271f23856bd9e94a",
+      "ok": true,
+      "files": {
+        "page.html": "<!DOCTYPE html><html><head><title>Q3 report</title></head><body><h1>Q3 report</h1><h2>Revenue</h2><table><tr><th>Region</th><th>Revenue</th></tr><tr><td>EMEA</td><td>1.2M</td></tr><tr><td>APAC</td><td>0.9M</td></tr></table><p>Growth was driven by new enterprise accounts.</p></body></html>\n"
+      }
+    },
+    "WF-08": {
+      "id": "86a08f63f24ab9e5",
+      "ok": true,
+      "files": {
+        "crawl_docs.py": "import os\nfrom firecrawl import FirecrawlApp\n\napp = FirecrawlApp(api_key=os.environ[\"FIRECRAWL_API_KEY\"])\n\npage = app.scrape_url(\"https://docs.firecrawl.dev/introduction\", params={\"formats\": [\"markdown\"], \"onlyMainContent\": True})\nprint(page[\"markdown\"][:200])\n\nlinks = app.map_url(\"https://docs.firecrawl.dev\", params={\"limit\": 20})\nfor link in links[\"links\"]:\n    print(link)\n\njob = app.crawl_url(\"https://docs.firecrawl.dev\", params={\"limit\": 5, \"allowBackwardLinks\": True, \"scrapeOptions\": {\"formats\": [\"markdown\"]}}, poll_interval=2)\nfor doc in job[\"data\"]:\n    print(doc[\"metadata\"][\"sourceURL\"])\n",
+        "requirements.txt": "firecrawl-py==1.8.0\n"
+      }
+    },
+    "WF-09": {
+      "id": "c236b251a89b6865",
+      "ok": true,
+      "files": {
+        "package.json": "{\n  \"name\": \"docs-sync\",\n  \"version\": \"1.0.0\",\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@mendable/firecrawl-js\": \"1.19.0\"\n  }\n}\n",
+        "sync.js": "import FirecrawlApp from \"@mendable/firecrawl-js\";\n\nconst app = new FirecrawlApp({ apiKey: process.env.FIRECRAWL_API_KEY });\n\nconst urls = [\"https://docs.firecrawl.dev/introduction\", \"https://docs.firecrawl.dev/features/scrape\"];\nconst batch = await app.batchScrapeUrls(urls, { formats: [\"markdown\"] });\nif (!batch.success) throw new Error(batch.error);\nfor (const doc of batch.data) console.log(doc.metadata.sourceURL, doc.markdown.length);\n\nconst results = await app.search(\"firecrawl changelog\", { limit: 5 });\nfor (const hit of results.data) console.log(hit.title, hit.url);\n\nconst crawl = await app.crawlUrl(\"https://docs.firecrawl.dev\", { limit: 5, ignoreSitemap: true }, 2);\nconsole.log(crawl.data.length);\n"
+      }
+    },
+    "WF-10": {
+      "id": "cfd4d247d7bdc00d",
+      "ok": true,
+      "files": {
+        "urls.txt": "https://docs.firecrawl.dev/introduction\nhttps://docs.firecrawl.dev/features/scrape\nhttps://docs.firecrawl.dev/features/crawl\nhttps://docs.firecrawl.dev/features/map\nhttps://docs.firecrawl.dev/features/search\nhtp:/docs.firecrawl.dev/broken\nhttps://docs.firecrawl.dev/features/batch-scrape\nnot a url\nhttps://docs.firecrawl.dev/rate-limits\nhttps://docs.firecrawl.dev/api-reference/errors\nhttps://docs.firecrawl.dev/webhooks/overview\nhttps://docs..firecrawl.dev/oops\nhttps://docs.firecrawl.dev/features/monitor\nhttps://docs.firecrawl.dev/sdks/python\nhttps://docs.firecrawl.dev/sdks/node\n"
+      }
+    },
+    "WF-11": {
+      "id": "9528d446211cfa32",
+      "ok": true,
+      "files": {
+        "package.json": "{\n  \"name\": \"crawl-service\",\n  \"version\": \"1.0.0\",\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"express\": \"^4.19.2\"\n  }\n}\n",
+        "server.js": "import express from \"express\";\n\nconst app = express();\napp.use(express.json());\n\napp.get(\"/health\", (req, res) => res.json({ ok: true }));\n\napp.listen(3000, () => console.log(\"listening on 3000\"));\n"
+      }
+    }
+  },
+  "answers": {
+    "QS-01": {
+      "id": "8efd511abb02da6b",
+      "prompt": "784a94c20c20772c",
+      "agent": "claude-code",
+      "surface": "api",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "QS-02": {
+      "id": "15a787def36767b6",
+      "prompt": "627a2a2b5725d87f",
+      "agent": "claude-code",
+      "surface": "api",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "QS-03": {
+      "id": "bf062df62954e494",
+      "prompt": "3a95f5938a9f531e",
+      "agent": "claude-code",
+      "surface": "api",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-01": {
+      "id": "061bd01790157b30",
+      "prompt": "e653af5e6c5e91da",
+      "agent": "claude-code",
+      "surface": "api",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-02": {
+      "id": "2fc4d9de3c5515b3",
+      "prompt": "d78d181db1c63185",
+      "agent": "claude-code",
+      "surface": "api",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-03": {
+      "id": "812f309e1ab2d3f2",
+      "prompt": "76bcd2b4649d9c3a",
+      "agent": "claude-code",
+      "surface": "api",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-04": {
+      "id": "a87a0fa209f8ae92",
+      "prompt": "637d2671d23f1724",
+      "agent": "claude-code",
+      "surface": "api",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-05": {
+      "id": "65b3ad9853124f09",
+      "prompt": "f3198bd43a118535",
+      "agent": "claude-code",
+      "surface": "api",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-06": {
+      "id": "21b48db3a36ebbe6",
+      "prompt": "ae8848e6faf309d5",
+      "agent": "claude-code",
+      "surface": "api",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-07": {
+      "id": "84407f3219042821",
+      "prompt": "4ff9795b703174c5",
+      "agent": "claude-code",
+      "surface": "api",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "QS-04": {
+      "id": "c11a8f445b6a6f75",
+      "prompt": "78dc770c1f93b64b",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "QS-05": {
+      "id": "194f403cb1399b12",
+      "prompt": "8a3c3b4d2cdafbd1",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "QS-06": {
+      "id": "36cff1fde3ef889a",
+      "prompt": "1ddb16ffbaf4a2f7",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "replaced": true,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-08": {
+      "id": "095d05f50c9d12bb",
+      "prompt": "cb053d793261bdad",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-09": {
+      "id": "e2f33d0c946254b9",
+      "prompt": "0c275e2c2c025c0d",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-10": {
+      "id": "40f1caeadbbc98b4",
+      "prompt": "9c48fce5ad8ff3e1",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "replaced": true,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-11": {
+      "id": "908d3a17114d5171",
+      "prompt": "463edc3ff46858b0",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-12": {
+      "id": "b129f1293f25df31",
+      "prompt": "203306cf279d7105",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-13": {
+      "id": "183d46dd7aa26d96",
+      "prompt": "9c2564e32e0190f6",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-14": {
+      "id": "83b2780e610a64dd",
+      "prompt": "e9ccf71b71494773",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    }
+  },
+  "grades": {
+    "QS-01": {
+      "without_docs": "b18ba812cd63d521",
+      "known_good": "492c25c532482afd"
+    },
+    "QS-02": {
+      "without_docs": "812905f02d82a90c",
+      "known_good": "a1ef6054ad694438"
+    },
+    "QS-03": {
+      "without_docs": "5b566714ce41caec",
+      "known_good": "eaffc17b5c082631"
+    },
+    "WF-01": {
+      "without_docs": "ddacca05ef47ce71",
+      "known_good": "9550ddd983238cf6"
+    },
+    "WF-03": {
+      "without_docs": "1a6b037107ffa38f"
+    },
+    "WF-04": {
+      "without_docs": "ff6aeeb85afee000"
+    },
+    "WF-05": {
+      "without_docs": "699568b25649e382"
+    },
+    "WF-06": {
+      "without_docs": "cce68b50dc587870"
+    },
+    "WF-07": {
+      "without_docs": "0f7eafb0088334f5"
+    },
+    "QS-04": {
+      "without_docs": "f1c5bc62325beb7f"
+    },
+    "QS-05": {
+      "without_docs": "9901ad34340a56c4"
+    },
+    "QS-06": {
+      "without_docs": "c36ef82c216b233a"
+    },
+    "WF-08": {
+      "without_docs": "a6068baf0f6f20f3"
+    },
+    "WF-09": {
+      "without_docs": "dffac184c1846bcd",
+      "known_good": "ecaf4a15041b675c"
+    },
+    "WF-10": {
+      "without_docs": "82c1e251050a0e9a"
+    },
+    "WF-11": {
+      "without_docs": "bb656fdef2874097",
+      "known_good": "5d3b444f3777b223"
+    },
+    "WF-12": {
+      "without_docs": "1df9ecb32678504b"
+    },
+    "WF-13": {
+      "without_docs": "19d3e469dca6274d"
+    },
+    "WF-14": {
+      "without_docs": "5fe8e7975927b42f",
+      "known_good": "a0984572b76b7668"
+    },
+    "WF-02": {
+      "known_good": "9c072729df54c054",
+      "without_docs": "913f93b58efec5c7"
+    }
+  }
+}

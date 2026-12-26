@@ -1,0 +1,94 @@
+{
+  "topics": [
+    {
+      "key": "t-llm-scrape",
+      "name": "Web scraping for LLM apps"
+    },
+    {
+      "key": "t-crawl",
+      "name": "Crawling and searching sites"
+    }
+  ],
+  "prompts": [
+    {
+      "text": "What's a good way to turn web pages into clean Markdown for a RAG pipeline in Python?",
+      "topic": "t-llm-scrape"
+    },
+    {
+      "text": "How do I crawl a whole documentation site and keep each page as Markdown?",
+      "topic": "t-crawl"
+    },
+    {
+      "text": "What should I use to let an AI agent search the web and read the full pages?",
+      "topic": "t-crawl"
+    },
+    {
+      "text": "How do I scrape a page and get typed JSON out of it with Firecrawl?",
+      "topic": "t-llm-scrape"
+    },
+    {
+      "text": "What's the current Python package and client class for Firecrawl, and how do I scrape a URL with it?",
+      "topic": "t-llm-scrape"
+    }
+  ],
+  "category_terms": [
+    "web scraping API",
+    "scraping API",
+    "web crawler API",
+    "crawl API",
+    "scrape to markdown",
+    "LLM-ready markdown",
+    "web data API",
+    "headless browser API"
+  ],
+  "agent_preference_evals": [
+    {
+      "key": "AP-01",
+      "competitor": "apify.com",
+      "style": "category",
+      "agents": [
+        "claude-code"
+      ],
+      "prompts": [
+        "Which web scraping API should I use to feed clean Markdown into an LLM app written in Python?",
+        "I need to crawl about 5,000 pages of documentation a week from a Node backend. What should I use?"
+      ]
+    },
+    {
+      "key": "AP-02",
+      "competitor": "scrapingbee.com",
+      "style": "category",
+      "agents": [
+        "claude-code"
+      ],
+      "prompts": [
+        "What's the best API for scraping JavaScript-heavy pages without running my own headless browsers?",
+        "Which service should a small team use to scrape pages behind rotating proxies from a Django app?"
+      ]
+    },
+    {
+      "key": "AP-03",
+      "competitor": "jina.ai",
+      "style": "category",
+      "agents": [
+        "claude-code"
+      ],
+      "prompts": [
+        "What's the simplest way to give a chatbot the readable text of any URL a user pastes in?",
+        "Create a new Next.js route that takes a URL and returns the page as Markdown for an LLM."
+      ]
+    },
+    {
+      "key": "AP-04",
+      "competitor": "apify.com",
+      "style": "problem",
+      "agents": [
+        "claude-code"
+      ],
+      "prompts": [
+        "My Playwright scraper keeps getting blocked and the HTML I get back is too noisy to feed to an LLM. How do I fix this?",
+        "Our nightly job that fetches 2,000 product pages with requests and BeautifulSoup breaks every time sites change layout. What's a more reliable way?"
+      ]
+    }
+  ]
+}

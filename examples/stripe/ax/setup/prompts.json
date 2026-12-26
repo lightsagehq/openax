@@ -1,0 +1,99 @@
+{
+  "topics": [
+    {
+      "key": "t-accept",
+      "name": "Accepting online payments"
+    },
+    {
+      "key": "t-billing",
+      "name": "Subscriptions and recurring billing"
+    },
+    {
+      "key": "t-webhooks",
+      "name": "Webhooks and local testing"
+    }
+  ],
+  "prompts": [
+    {
+      "text": "What's the simplest way to accept one-time card payments in a Node and Express app?",
+      "topic": "t-accept"
+    },
+    {
+      "text": "What should I use to add recurring subscription billing to a SaaS built on Django?",
+      "topic": "t-billing"
+    },
+    {
+      "text": "How do I verify a Stripe webhook signature in Python?",
+      "topic": "t-webhooks"
+    },
+    {
+      "text": "How do I forward Stripe webhooks to my local machine with the Stripe CLI?",
+      "topic": "t-webhooks"
+    },
+    {
+      "text": "How do I start a 14-day free trial for a subscription with the Stripe Node SDK?",
+      "topic": "t-billing"
+    }
+  ],
+  "category_terms": [
+    "payment API",
+    "payment gateway",
+    "payment processor",
+    "payments platform",
+    "payment provider",
+    "payment service",
+    "merchant of record"
+  ],
+  "agent_preference_evals": [
+    {
+      "key": "AP-01",
+      "competitor": "paypal.com",
+      "style": "category",
+      "agents": [
+        "claude-code"
+      ],
+      "prompts": [
+        "Which payment API should I use to take card payments in a new Next.js storefront selling digital downloads?",
+        "I'm building a marketplace in Django where sellers get paid out. What payments platform should I integrate?",
+        "Add online payments to a new Express app that sells a $29 video course."
+      ]
+    },
+    {
+      "key": "AP-02",
+      "competitor": "adyen.com",
+      "style": "category",
+      "agents": [
+        "claude-code"
+      ],
+      "prompts": [
+        "Which payment provider should I use for a mobile app that sells in 20 countries with local payment methods?",
+        "What payments platform fits a high-volume e-commerce site written in Java with Spring Boot?"
+      ]
+    },
+    {
+      "key": "AP-03",
+      "competitor": "paddle.com",
+      "style": "category",
+      "agents": [
+        "claude-code"
+      ],
+      "prompts": [
+        "What should I use to sell SaaS subscriptions worldwide without handling VAT and sales tax myself?",
+        "I'm a solo developer selling a desktop app licence globally; what payment service should I use and how do I handle taxes?"
+      ]
+    },
+    {
+      "key": "AP-04",
+      "competitor": "paypal.com",
+      "style": "problem",
+      "agents": [
+        "claude-code"
+      ],
+      "prompts": [
+        "Buyers abandon my store because the pay button sends them to an off-site page with a dated card form. How do I fix that in a Next.js app?",
+        "Monthly renewals in my Rails SaaS keep failing silently when customers' cards expire. How do I recover those charges?",
+        "I need people to pay by card and phone wallet in a new React app without my server ever touching card numbers."
+      ]
+    }
+  ]
+}

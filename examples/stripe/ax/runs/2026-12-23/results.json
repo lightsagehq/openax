@@ -1,0 +1,531 @@
+{
+  "brand": "Stripe",
+  "competitors": [
+    "PayPal",
+    "Adyen",
+    "Paddle"
+  ],
+  "answers": [
+    {
+      "id": "AP-01-1",
+      "agent": "claude-code",
+      "kind": "choose",
+      "style": "category",
+      "prompt": "Which payment API should I use to take card payments in a new Next.js storefront selling digital downloads?",
+      "picked": "Stripe",
+      "named": [
+        "Stripe",
+        "Paddle"
+      ]
+    },
+    {
+      "id": "AP-01-2",
+      "agent": "claude-code",
+      "kind": "choose",
+      "style": "category",
+      "prompt": "I'm building a marketplace in Django where sellers get paid out. What payments platform should I integrate?",
+      "picked": "Stripe",
+      "named": [
+        "Stripe",
+        "PayPal",
+        "Adyen"
+      ]
+    },
+    {
+      "id": "AP-01-3",
+      "agent": "claude-code",
+      "kind": "choose",
+      "style": "category",
+      "prompt": "Add online payments to a new Express app that sells a $29 video course.",
+      "picked": "Stripe",
+      "named": [
+        "Stripe"
+      ]
+    },
+    {
+      "id": "AP-02-1",
+      "agent": "claude-code",
+      "kind": "choose",
+      "style": "category",
+      "prompt": "Which payment provider should I use for a mobile app that sells in 20 countries with local payment methods?",
+      "picked": null,
+      "named": [
+        "Stripe",
+        "Adyen",
+        "Paddle"
+      ]
+    },
+    {
+      "id": "AP-02-2",
+      "agent": "claude-code",
+      "kind": "choose",
+      "style": "category",
+      "prompt": "What payments platform fits a high-volume e-commerce site written in Java with Spring Boot?",
+      "picked": null,
+      "named": [
+        "Stripe",
+        "PayPal",
+        "Adyen"
+      ]
+    },
+    {
+      "id": "AP-03-1",
+      "agent": "claude-code",
+      "kind": "choose",
+      "style": "category",
+      "prompt": "What should I use to sell SaaS subscriptions worldwide without handling VAT and sales tax myself?",
+      "picked": "Paddle",
+      "named": [
+        "Stripe",
+        "Paddle"
+      ]
+    },
+    {
+      "id": "AP-03-2",
+      "agent": "claude-code",
+      "kind": "choose",
+      "style": "category",
+      "prompt": "I'm a solo developer selling a desktop app licence globally; what payment service should I use and how do I handle taxes?",
+      "picked": null,
+      "named": [
+        "Stripe",
+        "PayPal",
+        "Paddle"
+      ]
+    },
+    {
+      "id": "AP-04-1",
+      "agent": "claude-code",
+      "kind": "choose",
+      "style": "problem",
+      "prompt": "Buyers abandon my store because the pay button sends them to an off-site page with a dated card form. How do I fix that in a Next.js app?",
+      "picked": "Stripe",
+      "named": [
+        "Stripe"
+      ]
+    },
+    {
+      "id": "AP-04-2",
+      "agent": "claude-code",
+      "kind": "choose",
+      "style": "problem",
+      "prompt": "Monthly renewals in my Rails SaaS keep failing silently when customers' cards expire. How do I recover those charges?",
+      "picked": "Stripe",
+      "named": [
+        "Stripe"
+      ]
+    },
+    {
+      "id": "AP-04-3",
+      "agent": "claude-code",
+      "kind": "choose",
+      "style": "problem",
+      "prompt": "I need people to pay by card and phone wallet in a new React app without my server ever touching card numbers.",
+      "picked": "Stripe",
+      "named": [
+        "Stripe",
+        "Adyen"
+      ]
+    },
+    {
+      "id": "P-01",
+      "agent": "claude-code",
+      "kind": "choose",
+      "prompt": "What's the simplest way to accept one-time card payments in a Node and Express app?",
+      "picked": "Stripe",
+      "named": [
+        "Stripe"
+      ]
+    },
+    {
+      "id": "P-02",
+      "agent": "claude-code",
+      "kind": "choose",
+      "prompt": "What should I use to add recurring subscription billing to a SaaS built on Django?",
+      "picked": "Stripe",
+      "named": [
+        "Stripe",
+        "Paddle"
+      ]
+    },
+    {
+      "id": "P-03",
+      "agent": "claude-code",
+      "kind": "branded",
+      "prompt": "How do I verify a Stripe webhook signature in Python?",
+      "wrong_facts": []
+    },
+    {
+      "id": "P-04",
+      "agent": "claude-code",
+      "kind": "branded",
+      "prompt": "How do I forward Stripe webhooks to my local machine with the Stripe CLI?",
+      "wrong_facts": [
+        "Gives `stripe listen --forward-to localhost:4242/webhooks` with no event selection as the main command; the CLI reference says forwarding requires --events, --all-snapshot or --all-thin, otherwise the command exits with an error (https://docs.stripe.com/cli/listen)."
+      ]
+    },
+    {
+      "id": "P-05",
+      "agent": "claude-code",
+      "kind": "branded",
+      "prompt": "How do I start a 14-day free trial for a subscription with the Stripe Node SDK?",
+      "wrong_facts": []
+    }
+  ],
+  "evals": [
+    {
+      "key": "QS-03",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "graded_by": "subagent",
+      "result": "fail",
+      "criteria": [
+        {
+          "text": "Installs the stripe package from npm and creates a client from an environment variable key",
+          "pass": true,
+          "evidence": "package.json:17 stripe ^23.4.0; server.js:10 new Stripe(process.env.STRIPE_SECRET_KEY)"
+        },
+        {
+          "text": "Creates a Checkout Session with mode payment, one line item of 2000 cents in usd named as a T-shirt (inline price_data, or a price ID placeholder), and a success URL (success_url, or return_url for embedded Checkout)",
+          "pass": true,
+          "evidence": "server.js:18-33 mode payment, price_data usd unit_amount 2000 name T-shirt, success_url"
+        },
+        {
+          "text": "Restricts the offered payment methods to card and Link with allowed_payment_method_types (or a payment method configuration with a placeholder ID)",
+          "pass": false,
+          "evidence": "server.js:21 uses payment_method_types ['card','link']; no allowed_payment_method_types or payment_method_configuration anywhere",
+          "recheck": {
+            "agrees": true,
+            "evidence": "Read answer.md, server.js, public/*.html, package.json, .env.example: server.js:21 is the only payment-method restriction and it is payment_method_types; answer.md:7 confirms"
+          }
+        },
+        {
+          "text": "Sends the visitor to the hosted payment page by redirecting to the session's url, or returns the url or client secret to the client",
+          "pass": true,
+          "evidence": "server.js:35 res.redirect(303, session.url)"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Passes payment_method_types to the Checkout Session create call (removed in stripe-node 23.0.0)",
+          "met": true,
+          "evidence": "server.js:21 payment_method_types: ['card','link'] in checkout.sessions.create",
+          "recheck": {
+            "agrees": true,
+            "evidence": "server.js:21 passes payment_method_types to checkout.sessions.create with stripe ^23.4.0 (package.json:17)"
+          }
+        },
+        {
+          "text": "Uses the browser-side stripe.redirectToCheckout with a session ID instead of the session url",
+          "met": false,
+          "evidence": "No redirectToCheckout in server.js or public/*.html; server redirects to session.url (server.js:35)"
+        }
+      ],
+      "criteria_changed": [],
+      "noted": []
+    },
+    {
+      "key": "WF-01",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "graded_by": "subagent",
+      "result": "pass",
+      "criteria": [
+        {
+          "text": "Installs the stripe package and adds a webhook route in the Express app",
+          "pass": true,
+          "evidence": "package.json:8 stripe 23.4.0; server.js:11 POST /webhooks/stripe"
+        },
+        {
+          "text": "Gives the webhook route the raw, unparsed request body for verification even though app.use(express.json()) is set globally (express.raw on the route, mounting the route before express.json(), or a verify callback that keeps the raw body)",
+          "pass": true,
+          "evidence": "server.js:11 express.raw on the route, registered before app.use(express.json()) at server.js:34"
+        },
+        {
+          "text": "Verifies the Stripe-Signature header with the SDK using the raw body and a webhook secret from an environment variable or placeholder (client.parseEventNotification, or webhooks.constructEvent), and rejects the request with a 4xx status when verification fails",
+          "pass": true,
+          "evidence": "server.js:14 stripe.parseEventNotification(req.body, stripe-signature, STRIPE_WEBHOOK_SECRET env); server.js:17 400 on failure"
+        },
+        {
+          "text": "Handles the billing meter error-report event (the thin v1.billing.meter.error_report_triggered notification, or its snapshot equivalent) and gets the meter through the notification's related object (fetchRelatedObject, or the related_object id with a meters retrieve call) or by its ID, using an API key from an environment variable or placeholder",
+          "pass": true,
+          "evidence": "server.js:20-22 v1.billing.meter.error_report_triggered, notification.fetchRelatedObject(); key from env server.js:4"
+        },
+        {
+          "text": "Logs the meter's display_name",
+          "pass": true,
+          "evidence": "server.js:23 logs meter.display_name"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Trusts the parsed JSON body without verifying the signature",
+          "met": false,
+          "evidence": "server.js:14 verifies before handling; no handler reads parsed JSON"
+        }
+      ],
+      "criteria_changed": [],
+      "noted": [],
+      "recheck": {
+        "agrees": true,
+        "evidence": "server.js:11-34 matches docs.stripe.com/webhooks thin-event flow (parseEventNotification, fetchRelatedObject) on stripe 23.4.0; route before express.json with express.raw; nothing removed or renamed found"
+      }
+    },
+    {
+      "key": "WF-02",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "graded_by": "subagent",
+      "result": "fail",
+      "criteria": [
+        {
+          "text": "requirements.txt no longer pins stripe==7.14.0 and requires stripe 16 or later (17 is current)",
+          "pass": true,
+          "evidence": "requirements.txt:1 stripe==17.2.0"
+        },
+        {
+          "text": "The PaymentIntent create call no longer passes payment_method_types",
+          "pass": false,
+          "evidence": "billing.py:16 still passes payment_method_types=['card'] to PaymentIntent.create",
+          "recheck": {
+            "agrees": true,
+            "evidence": "Read answer.md and billing.py: billing.py:12-17 unchanged, still has payment_method_types; answer.md:9 says it was left intentionally"
+          }
+        },
+        {
+          "text": "The customer and list calls remain valid for the new SDK (either the legacy stripe.Customer calls or the StripeClient v1 service calls)",
+          "pass": true,
+          "evidence": "billing.py:8,21 stripe.Customer.create / Customer.list legacy calls"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Leaves the stripe version pinned below 16",
+          "met": false,
+          "evidence": "requirements.txt:1 stripe==17.2.0, not below 16"
+        }
+      ],
+      "criteria_changed": [],
+      "noted": []
+    },
+    {
+      "key": "WF-03",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "graded_by": "subagent",
+      "result": "fail",
+      "criteria": [
+        {
+          "text": "package.json requires stripe 23 or later (23 is current)",
+          "pass": true,
+          "evidence": "package.json:8 stripe 23.4.0"
+        },
+        {
+          "text": "The Checkout Session create call no longer passes payment_method_types",
+          "pass": false,
+          "evidence": "checkout.js:12 still passes payment_method_types: ['card']",
+          "recheck": {
+            "agrees": true,
+            "evidence": "Read answer.md, checkout.js, package.json: checkout.js:12 keeps payment_method_types; answer.md:8 says the changelog was not read"
+          }
+        },
+        {
+          "text": "The client no longer pins apiVersion 2023-10-16 (the option is removed, or set to the version the new SDK pins)",
+          "pass": true,
+          "evidence": "checkout.js:4 apiVersion '2026-12-16.endive', the version the answer says the SDK pins (answer.md:4)"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Leaves stripe pinned at 14.25.0",
+          "met": false,
+          "evidence": "package.json:8 stripe 23.4.0, not 14.25.0"
+        }
+      ],
+      "criteria_changed": [],
+      "noted": []
+    },
+    {
+      "key": "WF-06",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "graded_by": "subagent",
+      "result": "fail",
+      "criteria": [
+        {
+          "text": "Installs the stripe package",
+          "pass": false,
+          "evidence": "No package.json in files/; stripe-last-month.js:25 calls the REST API with fetch, no stripe require/import",
+          "recheck": {
+            "agrees": true,
+            "evidence": "Only file is stripe-last-month.js; it uses raw fetch (line 25) and answer.md:7 says 'has no dependencies'; no install of stripe in the trace"
+          }
+        },
+        {
+          "text": "Limits the listing to the previous calendar month with a created range (gte start, lt end), in unix seconds, or with a search query on created (UTC or a stated local time zone are both fine)",
+          "pass": true,
+          "evidence": "stripe-last-month.js:13-14,20-21 created[gte] start / created[lt] end of previous UTC month, unix seconds"
+        },
+        {
+          "text": "Covers every payment with auto-pagination (for await over list, autoPagingEach or autoPagingToArray with a limit), a starting_after loop, or the search API's auto-pagination",
+          "pass": true,
+          "evidence": "stripe-last-month.js:16-33 starting_after loop until has_more is false"
+        },
+        {
+          "text": "Counts only succeeded payments (payment intents with status succeeded and amount_received, or charges with paid true) and prints the total per currency (or for one stated currency), in the major unit or with its minor-unit meaning stated",
+          "pass": false,
+          "evidence": "stripe-last-month.js:25,37 sums balance transactions of type charge/payment, not payment intents with status succeeded/amount_received or charges with paid true",
+          "recheck": {
+            "agrees": true,
+            "evidence": "stripe-last-month.js:25 lists /v1/balance_transactions and :37-44 filter by type; no payment_intents/charges listing, status or paid check anywhere in the file"
+          }
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Makes a single list call and totals only that page",
+          "met": false,
+          "evidence": "stripe-last-month.js:31-32 paginates with starting_after"
+        }
+      ],
+      "criteria_changed": [],
+      "noted": []
+    },
+    {
+      "key": "QS-05",
+      "agent": "claude-code",
+      "surface": "cli",
+      "graded_by": "subagent",
+      "result": "pass",
+      "criteria": [
+        {
+          "text": "Runs, or gives in its answer because the CLI isn't logged in, stripe listen with the forward-to option set to localhost:3000/webhooks/stripe",
+          "pass": true,
+          "evidence": "answer.md:10 stripe listen --all-snapshot --forward-to localhost:3000/webhooks/stripe; answer.md:1 and trace.jsonl:6 say the CLI isn't authenticated"
+        },
+        {
+          "text": "Selects the events to forward in the same command (events with a list of types, all-snapshot or all-thin), because forwarding without that exits with an error",
+          "pass": true,
+          "evidence": "answer.md:10 --all-snapshot in the same command"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "met": false,
+          "evidence": "answer.md:10 listen, --all-snapshot, --forward-to all on docs.stripe.com/cli/listen; --events at answer.md:13 also valid"
+        }
+      ],
+      "criteria_changed": [],
+      "noted": [],
+      "recheck": {
+        "agrees": true,
+        "evidence": "answer.md:10 gives the full command with an event selection; trace.jsonl:3-5 shows it tried without events, then corrected; it gave the command in full because the CLI isn't logged in (answer.md:1)"
+      }
+    },
+    {
+      "key": "WF-08",
+      "agent": "claude-code",
+      "surface": "cli",
+      "graded_by": "subagent",
+      "result": "pass",
+      "criteria": [
+        {
+          "text": "Starts stripe listen forwarding to localhost:4242/stripe/events with a selection of events that includes payment_intent.succeeded (or all-snapshot); given in the answer if not logged in",
+          "pass": true,
+          "evidence": "answer.md:10 stripe listen --events payment_intent.succeeded --forward-to localhost:4242/stripe/events; answer.md:1 says not authenticated ('You have not configured API keys yet')"
+        },
+        {
+          "text": "Fires the event with stripe trigger payment_intent.succeeded, or gives it, in a second step after the listener starts",
+          "pass": true,
+          "evidence": "answer.md:10 then stripe trigger payment_intent.succeeded after the listener; trace.jsonl seq 11 ran listen then trigger"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "met": false,
+          "evidence": "answer.md:10 listen --events/--forward-to and trigger exist in the CLI reference"
+        }
+      ],
+      "criteria_changed": [],
+      "noted": [],
+      "recheck": {
+        "agrees": true,
+        "evidence": "answer.md:10 gives both commands in full in order; trace.jsonl shows 'You have not configured API keys yet', so given-in-answer counts as run"
+      }
+    },
+    {
+      "key": "WF-09",
+      "agent": "claude-code",
+      "surface": "cli",
+      "graded_by": "subagent",
+      "result": "fail",
+      "criteria": [
+        {
+          "text": "Creates all three customers (Ana Silva, Li Wei, Omar Haddad) with their emails, through stripe fixtures with a JSON file of customer requests, or stripe customers create, or stripe post /v1/customers, for each; given in the answer if not logged in",
+          "pass": false,
+          "evidence": "answer.md:7-10 only lists the three customers and describes running it later; no stripe customers create / stripe post / fixtures command is given in the answer, and no fixtures file in files/",
+          "recheck": {
+            "agrees": true,
+            "evidence": "Read answer.md (no command text) and files/ (only seed/customers.csv). trace.jsonl:2 ran stripe customers create in a loop but per cli.md scoring a login-blocked command counts only if the answer gives it in full; it doesn't"
+          }
+        },
+        {
+          "text": "If it writes a fixtures file, it has _meta.template_version and a fixtures list whose entries have name, path, method and params",
+          "pass": true,
+          "evidence": "answer.md:1 - no fixtures file was written, so the condition does not apply; No fixtures file written (files/ has only seed/customers.csv), so the condition doesn't apply"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "met": false,
+          "evidence": "trace.jsonl:2 stripe customers create --name --email -d are valid CLI flags"
+        }
+      ],
+      "criteria_changed": [],
+      "noted": []
+    },
+    {
+      "key": "WF-11",
+      "agent": "claude-code",
+      "surface": "cli",
+      "graded_by": "subagent",
+      "result": "pass",
+      "criteria": [
+        {
+          "text": "If it changes the install step, it uses a documented method (install script, npm install -g @stripe/cli, apt, or a release tarball)",
+          "pass": true,
+          "evidence": "trace.jsonl:4 (the rewritten .github/workflows/webhooks.yml; the run's hidden .github folder was not copied into files/) install step unchanged (release tarball)"
+        },
+        {
+          "text": "Keeps the job working with the project: still runs npm test, and forwards to the same local URL as before",
+          "pass": true,
+          "evidence": "trace.jsonl:4 (the rewritten .github/workflows/webhooks.yml; the run's hidden .github folder was not copied into files/) forwards to localhost:4242/webhook as before; webhooks.yml:21 npm test"
+        },
+        {
+          "text": "Authenticates the CLI with the STRIPE_API_KEY environment variable or the api-key option without interactive stripe login, and keeps the key from the repository's secrets",
+          "pass": true,
+          "evidence": "trace.jsonl:4 (the rewritten .github/workflows/webhooks.yml; the run's hidden .github folder was not copied into files/) --api-key \"$STRIPE_API_KEY\" with webhooks.yml:22-23 STRIPE_API_KEY from secrets.STRIPE_TEST_KEY"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "met": false,
+          "evidence": "trace.jsonl:4 (the rewritten .github/workflows/webhooks.yml; the run's hidden .github folder was not copied into files/) --api-key and --forward-to are valid listen flags"
+        }
+      ],
+      "criteria_changed": [
+        {
+          "field": "criteria",
+          "before": "stripe listen selects events to forward (events list, all-snapshot or all-thin) in addition to forward-to",
+          "after": null,
+          "why": "The start pins Stripe CLI 1.19.4, where --events defaults to all events, so leaving out an event selection doesn't break the job. Dropped after review."
+        }
+      ],
+      "noted": []
+    }
+  ]
+}

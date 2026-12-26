@@ -1,0 +1,104 @@
+{
+ "tasks": [
+  {
+   "key": "T-01",
+   "title": "Tell agents when to call the Dev MCP tools, and list them",
+   "why": "2 of 5 MCP evals made no tool call and answered from memory; the 3 that called the tools passed.",
+   "next_action": "Reword the openings of learn_shopify_api and validate and add a tool table to the AI Toolkit page (draft in ax/fixes/mcp-when-to-call.md).",
+   "target_url": "https://shopify.dev/docs/api/ai-toolkit",
+   "task_type": "Docs",
+   "action_type": "agent_usability",
+   "effort": "Low",
+   "priority": "high",
+   "evidence": [
+    {
+     "kind": "run",
+     "summary": "QS-01 and WF-02: no tool_call events; QS-01 answer says it wrote the query from knowledge and offered to validate."
+    },
+    {
+     "kind": "run",
+     "summary": "P-03 listed the tools from the v1.17.0 README and left out learn_shopify_api."
+    }
+   ],
+   "fix_draft": "ax/fixes/mcp-when-to-call.md"
+  },
+  {
+   "key": "T-02",
+   "title": "Put the rate-limit, pagination and token figures at the top of their pages",
+   "why": "3 of 5 docs evals failed on a figure that is on the page but not in the search snippet; agents searched and never opened the page.",
+   "next_action": "Add the Standard bucket size, the 25,000-object pagination cap and the token lifetimes to the first paragraph of each page (draft in ax/fixes/headline-facts.md).",
+   "target_url": "https://shopify.dev/docs/apps/build/apis/graphql-admin/rate-limits",
+   "task_type": "Refresh",
+   "action_type": "agent_usability",
+   "effort": "Low",
+   "priority": "high",
+   "evidence": [
+    {
+     "kind": "run",
+     "summary": "WF-06 gave 100 points/s but not the 2,000 bucket; WF-07 never mentioned the 25,000 cap; QS-06 omitted the 90-day refresh token and non-expiring token validity."
+    },
+    {
+     "kind": "run",
+     "summary": "Those three runs had searches and no fetch events."
+    }
+   ],
+   "fix_draft": "ax/fixes/headline-facts.md"
+  },
+  {
+   "key": "T-03",
+   "title": "Fix the three changelog links that 404 and add redirects for guessed paths",
+   "why": "Docs link to changelog posts that 404, agents cited two of them, and 11 guessed paths return 404.",
+   "next_action": "Re-link or restore the three posts; redirect /docs/api-reference, /docs/authentication, /docs/changelog and /docs/sdks (draft in ax/fixes/redirects.md).",
+   "target_url": "https://shopify.dev/docs/apps/build/webhooks/troubleshooting-webhooks",
+   "task_type": "Redirect",
+   "action_type": "agent_usability",
+   "effort": "Low",
+   "priority": "medium",
+   "evidence": [
+    {
+     "kind": "site_check",
+     "summary": "11 guessed paths return 404, including /docs/quickstart, /docs/getting-started and /docs/authentication."
+    },
+    {
+     "kind": "run",
+     "summary": "AP-01-1 cited two shopify.dev/changelog URLs that return 404; the webhook troubleshooting page links a third."
+    }
+   ],
+   "fix_draft": "ax/fixes/redirects.md"
+  },
+  {
+   "key": "T-04",
+   "title": "Add a keyless way to try the Storefront API for agents building a first app",
+   "why": "In AP-03-2 the agent built a Next.js shop on DummyJSON because it needs no account or key; Shopify was never considered.",
+   "next_action": "Publish a Next.js starter that runs against a public demo store with a documented Storefront token, and link it from llms.txt.",
+   "target_url": "https://shopify.dev/docs/api/storefront",
+   "task_type": "Create",
+   "action_type": "agent_preference",
+   "effort": "Medium",
+   "priority": "medium",
+   "evidence": [
+    {
+     "kind": "run",
+     "summary": "AP-03-2: fetched dummyjson.com docs, no search for a platform; answer says it picked it because it needs no keys."
+    }
+   ]
+  },
+  {
+   "key": "T-05",
+   "title": "Write a page for adding Shopify to an existing custom site",
+   "why": "On the two problem prompts (AP-04-1, AP-04-2) Shopify was picked 0 of 2; the agent chose Stripe and a home-built stock table.",
+   "next_action": "A page on using the Storefront API, multi-location inventory and Shopify Tax from a hand-built site, written around overselling and tax errors.",
+   "target_url": "https://shopify.dev/docs/api/storefront",
+   "task_type": "Create",
+   "action_type": "agent_preference",
+   "effort": "Medium",
+   "priority": "low",
+   "evidence": [
+    {
+     "kind": "run",
+     "summary": "AP-04-1 says it couldn't confirm Shopify specifics; AP-04-2 never names Shopify."
+    }
+   ]
+  }
+ ]
+}

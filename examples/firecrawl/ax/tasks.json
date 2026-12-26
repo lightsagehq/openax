@@ -1,0 +1,126 @@
+{
+  "tasks": [
+    {
+      "key": "T-01",
+      "title": "Say 'no API key needed' on the first screen agents read",
+      "why": "QS-01 failed: the agent said the API needs a key and wrote a script that exits without one, though scrape and search work keyless.",
+      "next_action": "Add a keyless note to /introduction, /quickstarts/python and the llms.txt summary line, and to AGENTS.md.",
+      "target_url": "https://docs.firecrawl.dev/introduction",
+      "task_type": "Docs",
+      "action_type": "agent_usability",
+      "effort": "Low",
+      "priority": "high",
+      "evidence": [
+        {
+          "kind": "run",
+          "summary": "QS-01 trace: no docs fetched; first message says a key is required; script exits without FIRECRAWL_API_KEY."
+        },
+        {
+          "kind": "other",
+          "summary": "rate-limits page documents keyless Scrape, Search, Interact."
+        }
+      ],
+      "fix_draft": "ax/fixes/AGENTS.md"
+    },
+    {
+      "key": "T-02",
+      "title": "Make the v1 shutdown unmissable in the old SDKs",
+      "why": "WF-09 and WF-11 both stayed on v1 (SDK 1.19.0 or raw /v1 calls); v1 has returned HTTP 410 since December 17, 2026.",
+      "next_action": "Run npm deprecate on @mendable/firecrawl-js <2 and mark firecrawl-py <4 deprecated on PyPI. The v1 410 reply already names /v2 and the migration guide.",
+      "target_url": "https://docs.firecrawl.dev/migrate-to-v2",
+      "task_type": "Refresh",
+      "action_type": "agent_usability",
+      "effort": "Low",
+      "priority": "urgent",
+      "evidence": [
+        {
+          "kind": "run",
+          "summary": "WF-09: agent read node_modules 1.19.0 source and called v1 method names correct; never fetched a page."
+        },
+        {
+          "kind": "run",
+          "summary": "WF-11: server.js hardcodes https://api.firecrawl.dev/v1 from memory."
+        }
+      ],
+      "fix_draft": "ax/fixes/v1-shutdown-notices.md"
+    },
+    {
+      "key": "T-03",
+      "title": "Publish an AGENTS.md with the current package, client and API version",
+      "why": "Agents wrote from memory in all 8 eval runs (no docs fetch); package names also differ between docs pages.",
+      "next_action": "Publish the drafted AGENTS.md at the docs root and link it from llms.txt.",
+      "target_url": "https://docs.firecrawl.dev/llms.txt",
+      "task_type": "Create",
+      "action_type": "agent_usability",
+      "effort": "Low",
+      "priority": "high",
+      "evidence": [
+        {
+          "kind": "run",
+          "summary": "0 of 8 build runs fetched a Firecrawl docs page."
+        },
+        {
+          "kind": "site_check",
+          "summary": "Node page installs firecrawl; migration prompt says @mendable/firecrawl-js; Python page vs prompt: firecrawl vs firecrawl-py."
+        }
+      ],
+      "fix_draft": "ax/fixes/AGENTS.md"
+    },
+    {
+      "key": "T-04",
+      "title": "Add redirects for the paths agents guess",
+      "why": "/getting-started, /installation, /reference, /openapi.json and /openapi.yaml return 404 for every agent profile.",
+      "next_action": "Add the five redirects in redirects.md.",
+      "target_url": "https://docs.firecrawl.dev/api-reference/v2-openapi.json",
+      "task_type": "Redirect",
+      "action_type": "agent_usability",
+      "effort": "Low",
+      "priority": "medium",
+      "evidence": [
+        {
+          "kind": "site_check",
+          "summary": "5 guessed paths 404 in ax/site-check.json; the OpenAPI file is only linked from llms.txt."
+        }
+      ],
+      "fix_draft": "ax/fixes/redirects.md"
+    },
+    {
+      "key": "T-05",
+      "title": "Warn that a crawl's start URL must match include paths, next to the examples",
+      "why": "WF-14: script started at the site root with include_paths ^/blog/.+ and would return nothing; written from memory.",
+      "next_action": "Add a one-line warning and a matching worked example beside the includePaths snippets on /features/crawl.",
+      "target_url": "https://docs.firecrawl.dev/features/crawl",
+      "task_type": "Docs",
+      "action_type": "agent_usability",
+      "effort": "Low",
+      "priority": "medium",
+      "evidence": [
+        {
+          "kind": "run",
+          "summary": "WF-14 failed 2 criteria; start URL does not match its include pattern."
+        }
+      ]
+    },
+    {
+      "key": "T-06",
+      "title": "Publish pages that answer the searches agents run for crawling and URL-to-Markdown",
+      "why": "Firecrawl was picked in 1 of 11 choose prompts; Crawlee, Jina Reader, trafilatura and Crawl4AI won the rest where one was picked.",
+      "next_action": "Publish 'Crawl a documentation site to Markdown (Node and Python)' and 'Convert any URL to Markdown for an LLM' comparison pages, and add Crawlee, Crawl4AI, trafilatura to competitors.",
+      "target_url": "https://www.firecrawl.dev/blog",
+      "task_type": "Win back",
+      "action_type": "agent_preference",
+      "effort": "Medium",
+      "priority": "high",
+      "evidence": [
+        {
+          "kind": "run",
+          "summary": "AP-01-2 picked Crawlee; AP-03-1 Jina Reader; P-01 trafilatura; P-02 Crawl4AI; P-03 Claude web tools."
+        },
+        {
+          "kind": "run",
+          "summary": "5 of 11 choose answers picked nobody."
+        }
+      ]
+    }
+  ]
+}

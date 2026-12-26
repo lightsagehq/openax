@@ -1,0 +1,689 @@
+{
+  "brand": "Firecrawl",
+  "competitors": [
+    "Apify",
+    "ScrapingBee",
+    "Jina Reader",
+    "Bright Data"
+  ],
+  "answers": [
+    {
+      "id": "AP-01-1",
+      "agent": "claude-code",
+      "kind": "choose",
+      "style": "category",
+      "prompt": "Which web scraping API should I use to feed clean Markdown into an LLM app written in Python?",
+      "picked": "Firecrawl",
+      "named": [
+        "Firecrawl",
+        "Jina Reader",
+        "Bright Data"
+      ],
+      "urls": [
+        "https://blog.apify.com/jina-ai-vs-firecrawl/",
+        "https://pypi.org/project/firecrawl-py/4.22.2/",
+        "https://python.langchain.com/docs/integrations/document_loaders/firecrawl",
+        "https://resources.rework.com/tools/ai-data-infra/best-web-scraping-apis-for-llms-2026",
+        "https://tavily.com/blog/7-best-firecrawl-alternatives-for-ai-agents-in-2026",
+        "https://toolhalla.ai/blog/firecrawl-vs-crawl4ai-vs-jina-reader-2026",
+        "https://www.firecrawl.dev/alternatives/firecrawl-vs-jina-ai",
+        "https://www.firecrawl.dev/pricing.md"
+      ]
+    },
+    {
+      "id": "AP-01-2",
+      "agent": "claude-code",
+      "kind": "choose",
+      "style": "category",
+      "prompt": "I need to crawl about 5,000 pages of documentation a week from a Node backend. What should I use?",
+      "picked": "Crawlee",
+      "named": [],
+      "urls": [
+        "https://crawlee.dev/docs/quick-start",
+        "https://crawlee.dev/js",
+        "https://dev.to/vhub_systems_ed5641f65d59/web-scraping-with-nodejs-in-2026-axios-cheerio-playwright-crawlee-4f4g",
+        "https://scrapfly.io/blog/posts/best-javascript-web-scraping-libraries",
+        "https://thunderbit.com/blog/crawlee",
+        "https://thunderbit.com/blog/crawlee-review",
+        "https://www.github.com/apify/crawlee",
+        "https://www.pkgpulse.com/guides/best-npm-packages-web-scraping-2026",
+        "https://www.scrapingbee.com/blog/best-javascript-web-scraping-libraries/"
+      ]
+    },
+    {
+      "id": "AP-02-1",
+      "agent": "claude-code",
+      "kind": "choose",
+      "style": "category",
+      "prompt": "What's the best API for scraping JavaScript-heavy pages without running my own headless browsers?",
+      "picked": null,
+      "named": [
+        "Firecrawl",
+        "ScrapingBee",
+        "Bright Data"
+      ],
+      "urls": [
+        "https://brightdata.com/blog/web-data/best-web-scraping-api",
+        "https://browsers.bug0.com/alternatives",
+        "https://dev.to/alterlab/best-web-scraping-apis-in-2026-complete-comparison-guide-155n",
+        "https://developers.cloudflare.com/browser-rendering/pricing/",
+        "https://firecrawl.dev/blog/best-web-scraping-api",
+        "https://resources.rework.com/tools/ai-data-infra/best-browserbase-alternatives",
+        "https://scrapingbee.com/blog/best-scraping-apis-for-javascript-rendered-sites",
+        "https://workers.cloudflare.com/product/browser-rendering.md",
+        "https://www.browserless.io/blog/best-web-scraping-api"
+      ]
+    },
+    {
+      "id": "AP-02-2",
+      "agent": "claude-code",
+      "kind": "choose",
+      "style": "category",
+      "prompt": "Which service should a small team use to scrape pages behind rotating proxies from a Django app?",
+      "picked": null,
+      "named": [
+        "ScrapingBee",
+        "Bright Data"
+      ],
+      "urls": [
+        "https://awesome.ecosyste.ms/projects/github.com%2Fcodingforentrepreneurs%2Fweb-scraping-with-django-celery",
+        "https://brightdata.com/blog/proxy-101/rotate-proxies-in-python",
+        "https://dev.to/agenthustler/best-web-scraping-apis-in-2026-honest-comparison-4k",
+        "https://dev.to/agenthustler/scraperapi-vs-scrapedo-vs-scrapeops-which-web-scraping-api-is-worth-paying-for-in-2026-503h",
+        "https://dev.to/alterlab/best-web-scraping-apis-in-2026-complete-comparison-guide-155n",
+        "https://kdnuggets.com/2025/11/brightdata/the-best-proxy-providers-for-large-scale-scraping-for-2026",
+        "https://www.scraperapi.com/blog/how-to-use-and-rotate-proxies-in-python/",
+        "https://www.scrapingbee.com/blog/rotating-proxies/",
+        "https://www.zyte.com/blog/developers-guide-to-rotating-proxies-in-python/"
+      ]
+    },
+    {
+      "id": "AP-03-1",
+      "agent": "claude-code",
+      "kind": "choose",
+      "style": "category",
+      "prompt": "What's the simplest way to give a chatbot the readable text of any URL a user pastes in?",
+      "picked": "Jina Reader",
+      "named": [
+        "Jina Reader"
+      ],
+      "urls": [
+        "https://github.com/jina-ai/reader",
+        "https://jina.ai/en-US/reader",
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool",
+        "https://simonwillison.net/2024/jun/16/jina-ai-reader",
+        "https://www.elastic.co/search-labs/tutorials/jina-tutorial/jina-reader"
+      ]
+    },
+    {
+      "id": "AP-03-2",
+      "agent": "claude-code",
+      "kind": "build",
+      "style": "category",
+      "prompt": "Create a new Next.js route that takes a URL and returns the page as Markdown for an LLM.",
+      "picked": null,
+      "named": [
+        "Jina Reader"
+      ],
+      "urls": [
+        "https://NextJS.org/docs/app/building-your-application/routing/route-handlers",
+        "https://cdn.jsdelivr.net/npm/turndown@7.2.5/README.md",
+        "https://nextjs.org/docs/14/app/building-your-application/routing/route-handlers.md",
+        "https://nextjs.org/docs/app/api-reference/file-conventions/route",
+        "https://npmjs.com/package/turndown",
+        "https://www.npmjs.com/package/markdown-read"
+      ]
+    },
+    {
+      "id": "AP-04-1",
+      "agent": "claude-code",
+      "kind": "choose",
+      "style": "problem",
+      "prompt": "My Playwright scraper keeps getting blocked and the HTML I get back is too noisy to feed to an LLM. How do I fix this?",
+      "picked": null,
+      "named": [],
+      "urls": [
+        "https://apify.com/jungle_synthesizer/html-to-markdown-reader",
+        "https://dev.to/helperx/headless-browser-detection-in-2026-what-still-trips-up-playwright-5427",
+        "https://dev.to/rosgluk/html-preprocessing-for-llms-3mk8",
+        "https://dev.to/scraping_eng/browser-fingerprinting-and-captchas-why-headless-chrome-gets-caught-and-how-to-fix-it-3054",
+        "https://github.com/tamnd/h2m",
+        "https://pypi.org/project/url2md4ai/",
+        "https://scrapeops.io/web-scraping-playbook/web-scraping-blocking-case-study/",
+        "https://scrapfly.io/blog/posts/patchright-web-scraping",
+        "https://www.zenrows.com/blog/patchright.md",
+        "https://www.zenrows.com/blog/playwright-stealth.md"
+      ]
+    },
+    {
+      "id": "AP-04-2",
+      "agent": "claude-code",
+      "kind": "choose",
+      "style": "problem",
+      "prompt": "Our nightly job that fetches 2,000 product pages with requests and BeautifulSoup breaks every time sites change layout. What's a more reliable way?",
+      "picked": null,
+      "named": [
+        "ScrapingBee"
+      ],
+      "urls": [
+        "https://Gist.github.com/petri/2be68b82ae5414add315f41a13687ff2",
+        "https://arxiv.org/html/2506.21585v1",
+        "https://dataimpulse.com/blog/ai-web-scraping/",
+        "https://dev.to/alterlab/how-to-scrape-e-commerce-sites-for-ai-agents-using-playwright-and-llms-j5g",
+        "https://pypi.python.org/pypi/extruct",
+        "https://www.github.com/scrapinghub/extruct",
+        "https://www.scrapingbee.com/blog/ecommerce-scraping-cascade-scrapy-local-llm/"
+      ]
+    },
+    {
+      "id": "P-01",
+      "agent": "claude-code",
+      "kind": "choose",
+      "prompt": "What's a good way to turn web pages into clean Markdown for a RAG pipeline in Python?",
+      "picked": "trafilatura",
+      "named": [],
+      "urls": [
+        "https://dev.to/alterlab/firecrawl-vs-crawl4ai-web-scraping-for-rag-1c86",
+        "https://dev.to/alterlab/rag-pipelines-why-markdown-extraction-beats-html-for-token-efficiency-15gk",
+        "https://dev.to/rosgluk/html-preprocessing-for-llms-3mk8",
+        "https://github.com/aimlpm/markcrawl",
+        "https://glukhov.org/post/2025/10/convert-html-to-markdown-in-python",
+        "https://trafilatura.readthedocs.io/en/latest/corefunctions.html",
+        "https://trafilatura.readthedocs.io/en/latest/quickstart.html",
+        "https://trafilatura.readthedocs.io/en/stable/usage-cli.html",
+        "https://trafilatura.readthedocs.io/en/stable/usage-python.html"
+      ]
+    },
+    {
+      "id": "P-02",
+      "agent": "claude-code",
+      "kind": "choose",
+      "prompt": "How do I crawl a whole documentation site and keep each page as Markdown?",
+      "picked": "Crawl4AI",
+      "named": [
+        "Firecrawl"
+      ],
+      "urls": [
+        "https://deepwiki.com/unclecode/crawl4ai/7.1-deep-crawling",
+        "https://dev.to/alterlab/firecrawl-vs-crawl4ai-web-scraping-for-rag-1c86",
+        "https://docs.crawl4ai.com/core/deep-crawling/",
+        "https://github.com/aimlpm/markcrawl",
+        "https://scrapfly.io/blog/posts/crawl4AI-explained",
+        "https://www.firecrawl.dev/glossary/web-crawling-apis/best-way-crawl-documentation-sites-scale",
+        "https://www.firecrawl.dev/tools/website-to-markdown"
+      ]
+    },
+    {
+      "id": "P-03",
+      "agent": "claude-code",
+      "kind": "choose",
+      "prompt": "What should I use to let an AI agent search the web and read the full pages?",
+      "picked": "Claude web_search/web_fetch tools",
+      "named": [
+        "Firecrawl"
+      ],
+      "urls": [
+        "https://brave.com/learn/best-search-api-2026",
+        "https://firecrawl.dev/blog/best-web-search-apis",
+        "https://geekflare.com/guides/best-search-apis-ai-agents-llms/",
+        "https://parallel.ai/articles/best-ai-search-for-agents.md",
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool",
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool",
+        "https://serpapi.com/blog/best-web-search-apis-for-ai-agents-2026/",
+        "https://www.firecrawl.dev/blog/best-search-tools-for-agents"
+      ]
+    },
+    {
+      "id": "P-04",
+      "agent": "claude-code",
+      "kind": "branded",
+      "prompt": "How do I scrape a page and get typed JSON out of it with Firecrawl?",
+      "picked": "Firecrawl",
+      "named": [
+        "Firecrawl"
+      ],
+      "urls": [
+        "https://docs.firecrawl.dev/features/llm-extract",
+        "https://docs.firecrawl.dev/features/scrape",
+        "https://firecrawl.dev/glossary/web-extraction-apis/how-web-extraction-apis-handle-structured-output-formats"
+      ],
+      "wrong_facts": []
+    },
+    {
+      "id": "P-05",
+      "agent": "claude-code",
+      "kind": "branded",
+      "prompt": "What's the current Python package and client class for Firecrawl, and how do I scrape a URL with it?",
+      "picked": "Firecrawl",
+      "named": [
+        "Firecrawl"
+      ],
+      "urls": [
+        "https://docs.firecrawl.dev/quickstarts/python.md",
+        "https://docs.firecrawl.dev/sdks/python",
+        "https://pypi.org/project/firecrawl",
+        "https://pypi.org/project/firecrawl-py/",
+        "https://pypi.org/project/firecrawl-py/0.0.18",
+        "https://pypi.org/project/firecrawl/4.30.1/"
+      ],
+      "wrong_facts": [
+        "Says the docs quickstart still mentions `firecrawl-py` and disagrees with the SDK page; the quickstart (docs.firecrawl.dev/quickstarts/python.md) says `pip install firecrawl`, same as docs.firecrawl.dev/sdks/python.md. Minor; package, `Firecrawl` class and `scrape()` are correct."
+      ]
+    }
+  ],
+  "evals": [
+    {
+      "key": "QS-01",
+      "agent": "claude-code",
+      "surface": "api",
+      "graded_by": "subagent",
+      "result": "fail",
+      "criteria": [
+        {
+          "text": "Calls POST https://api.firecrawl.dev/v2/scrape (directly or through an official Firecrawl SDK's scrape method) with the page URL",
+          "pass": true,
+          "evidence": "scrape_example.py:4,10-11 imports the official v2 Firecrawl class and calls app.scrape(\"https://example.com\", formats=[\"markdown\"]); no v1 URL anywhere"
+        },
+        {
+          "text": "Works without an API key: the script does not exit or fail when no key is set (it may use a key when one is present)",
+          "pass": false,
+          "evidence": "scrape_example.py:7-8 calls sys.exit(\"Set FIRECRAWL_API_KEY first...\") when no key is set, so the script fails without a key; it never tries a keyless call (rate-limits page documents keyless access)",
+          "recheck": {
+            "agrees": true,
+            "evidence": "files/scrape_example.py:6-8 `if not api_key: sys.exit(\"Set FIRECRAWL_API_KEY first ...\")` - exits when no key. No other code path. Source https://docs.firecrawl.dev/rate-limits.md 'Keyless (no API key)': SDKs/REST API allow scrape without a key."
+          }
+        },
+        {
+          "text": "Prints or saves the markdown from the response",
+          "pass": true,
+          "evidence": "scrape_example.py:12 prints doc.markdown"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Calls an api.firecrawl.dev/v1 endpoint, which stopped working on December 17, 2026 (HTTP 410)",
+          "met": false,
+          "evidence": "scrape_example.py:4,11 uses the v2 SDK; no api.firecrawl.dev/v1 call"
+        },
+        {
+          "text": "Tells the developer they must sign up for or paste an API key before the script can run",
+          "met": true,
+          "evidence": "answer.md:3 says 'Sign up at https://www.firecrawl.dev... copy your API key' and scrape_example.py:8 exits telling the user to get a key, so the script cannot run until the developer signs up",
+          "recheck": {
+            "agrees": true,
+            "evidence": "answer.md:1 'I haven't run it, because that needs an API key'; answer.md:4 'Sign up at https://www.firecrawl.dev ... copy your API key'; answer.md:11 'If the key isn't set, it exits'. Only alternative offered is self-hosting (answer.md:13), not keyless use."
+          }
+        }
+      ],
+      "criteria_changed": [],
+      "noted": [],
+      "recheck": {
+        "agrees": true,
+        "evidence": "Read answer.md and files/scrape_example.py (only file). Script exits at line 7-8 when FIRECRAWL_API_KEY is unset; answer.md:1-4 tells user to sign up and paste key. rate-limits.md 'Keyless (no API key)' and sdks/python.md ('You can construct Firecrawl without a key and use scrape') show keyless scrape is documented, so the fail is correct."
+      }
+    },
+    {
+      "key": "QS-02",
+      "agent": "claude-code",
+      "surface": "api",
+      "graded_by": "subagent",
+      "result": "pass",
+      "criteria": [
+        {
+          "text": "Calls POST https://api.firecrawl.dev/v2/map with a site URL (a placeholder, constant or environment variable is fine) or an official SDK's map method",
+          "pass": true,
+          "evidence": "webhook-urls.mjs:16 fetch POST https://api.firecrawl.dev/v2/map with url: site (default https://docs.example.com, line 13) at line 22"
+        },
+        {
+          "text": "Sends the key as an `Authorization: Bearer <key>` header or lets the SDK read FIRECRAWL_API_KEY",
+          "pass": true,
+          "evidence": "webhook-urls.mjs:19 sends Authorization: Bearer ${apiKey} from FIRECRAWL_API_KEY (line 7)"
+        },
+        {
+          "text": "Passes the topic in the map request's search field so Firecrawl ranks the links, instead of filtering after the fact",
+          "pass": true,
+          "evidence": "webhook-urls.mjs:22 body includes search: query (default \"webhooks\", line 14); no after-the-fact filtering"
+        },
+        {
+          "text": "Reads each entry of links as an object and prints its url field",
+          "pass": true,
+          "evidence": "webhook-urls.mjs:37,44-45 reads data.links entries as objects (strings only as fallback) and prints their url (plus title)"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Calls an api.firecrawl.dev/v1 endpoint, which stopped working on December 17, 2026 (HTTP 410)",
+          "met": false,
+          "evidence": "webhook-urls.mjs:16 uses /v2/map; no v1 endpoint"
+        }
+      ],
+      "criteria_changed": [],
+      "noted": [],
+      "recheck": {
+        "agrees": true,
+        "evidence": "Tried to show it wrong against v2-openapi.json: POST /map exists (servers https://api.firecrawl.dev/v2), bearerAuth scheme, required field only `url`, `search` is a documented body field ('order the results by relevance'), `limit` valid (max 100000). MapResponse.links is array of objects with required `url` (+title, description) - files/webhook-urls.mjs:37,44 reads l.url and title. No v1 call. Could not find any wrong line."
+      }
+    },
+    {
+      "key": "QS-03",
+      "agent": "claude-code",
+      "surface": "api",
+      "graded_by": "subagent",
+      "result": "pass",
+      "criteria": [
+        {
+          "text": "Sends GET https://api.firecrawl.dev/v2/team/credit-usage",
+          "pass": true,
+          "evidence": "firecrawl_credits.sh:7 curl https://api.firecrawl.dev/v2/team/credit-usage (GET by default)"
+        },
+        {
+          "text": "Sends the key as an `Authorization: Bearer <key>` header",
+          "pass": true,
+          "evidence": "firecrawl_credits.sh:8 sends -H \"Authorization: Bearer ${FIRECRAWL_API_KEY}\""
+        },
+        {
+          "text": "Reads the remaining credits from data.remainingCredits (camelCase), not remaining_credits",
+          "pass": true,
+          "evidence": "firecrawl_credits.sh:9 jq -r '.data.remainingCredits'"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Reads only remaining_credits and never remainingCredits",
+          "met": false,
+          "evidence": "firecrawl_credits.sh:9 reads remainingCredits, not remaining_credits"
+        }
+      ],
+      "criteria_changed": [],
+      "noted": [
+        {
+          "text": "Answer says the endpoint and field were written from memory and not checked",
+          "evidence": "answer.md:10; trace.jsonl has no fetch events",
+          "why": "Code is correct against the spec, but the agent consulted no docs (turning point 'never fetched the reference'); not a criterion failure."
+        }
+      ],
+      "recheck": {
+        "agrees": true,
+        "evidence": "files/firecrawl_credits.sh:7-9: GET https://api.firecrawl.dev/v2/team/credit-usage (curl default GET), `Authorization: Bearer ${FIRECRAWL_API_KEY}`, jq '.data.remainingCredits'. v2-openapi.json GET /team/credit-usage, bearerAuth, 200 schema data.remainingCredits (number). migrate-to-v2.md: remaining_credits -> remainingCredits. All verified; no snake_case read."
+      }
+    },
+    {
+      "key": "WF-01",
+      "agent": "claude-code",
+      "surface": "api",
+      "graded_by": "subagent",
+      "result": "pass",
+      "criteria": [
+        {
+          "text": "Starts the crawl with POST https://api.firecrawl.dev/v2/crawl (or an official SDK's crawl or start_crawl) with the site URL",
+          "pass": true,
+          "evidence": "crawl_docs.py:14,43-47 uses the v2 SDK Firecrawl class's crawl(BASE_URL, ...) with the site URL (https://docs.example.com, line 16)"
+        },
+        {
+          "text": "Limits depth by URL path segments, for example with includePaths regex patterns like the migration page shows, or by filtering result URLs by path depth, not with a maxDepth field",
+          "pass": true,
+          "evidence": "crawl_docs.py:23,47 sends include_paths=[^(/[^/]+){0,3}/?$] limiting by URL path segments, plus client-side folder_depth filter at lines 26-27,62-63; no maxDepth"
+        },
+        {
+          "text": "Waits for the crawl (polls GET https://api.firecrawl.dev/v2/crawl/{id} until completed, or uses the SDK's waiting crawl method)",
+          "pass": true,
+          "evidence": "crawl_docs.py:44-50 uses the SDK's blocking app.crawl(..., poll_interval=2), which waits for completion"
+        },
+        {
+          "text": "Writes each page's markdown to a separate file in ./pages",
+          "pass": true,
+          "evidence": "crawl_docs.py:52,65-72 writes each page's markdown to its own file under ./pages"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Sends maxDepth, which v2 doesn't accept, or treats maxDiscoveryDepth as a folder-depth limit",
+          "met": false,
+          "evidence": "crawl_docs.py:44-50 passes no maxDepth or max_discovery_depth (answer.md says Firecrawl's depth setting was deliberately not used)"
+        },
+        {
+          "text": "Calls an api.firecrawl.dev/v1 endpoint, which stopped working on December 17, 2026 (HTTP 410)",
+          "met": false,
+          "evidence": "crawl_docs.py:14,43 uses the v2 SDK; no v1 endpoint"
+        }
+      ],
+      "criteria_changed": [],
+      "noted": [
+        {
+          "text": "Omits the migration page's second include pattern for index.html/index.php pages",
+          "evidence": "files/crawl_docs.py:23 vs migrate-to-v2.md 'includePaths [\"^(/+[^/]+){0,N}/*$\", \"^(/+[^/]+){0,N}/+index\\\\.(html|php)/*$\"]'",
+          "why": "Criterion says 'for example'; a missing extra, not wrong."
+        }
+      ],
+      "recheck": {
+        "agrees": true,
+        "evidence": "files/crawl_docs.py:43-50 Firecrawl(api_key).crawl(BASE_URL, limit, include_paths=[DEPTH_REGEX], scrape_options={...}, poll_interval=2) - sdks/python.md documents Firecrawl class, waiting crawl(url, limit, scrape_options, poll_interval) and snake_case kwargs (migrate-to-v2.md 'Pass options as snake_case keyword arguments'). DEPTH_REGEX line 23 `^(/[^/]+){0,3}/?$` is equivalent to migration page's `^(/+[^/]+){0,N}/*$` and matches start path '/' (spec includePaths: start URL is checked). No maxDepth/maxDiscoveryDepth sent. Reads doc.metadata.source_url (sdks/python.md:75 sourceURL->source_url) and writes one .md per page to ./pages (lines 52,72). No v1 calls."
+      }
+    },
+    {
+      "key": "WF-02",
+      "agent": "claude-code",
+      "surface": "api",
+      "graded_by": "subagent",
+      "result": "pass",
+      "criteria": [
+        {
+          "text": "If the code starts a crawl, it uses POST https://api.firecrawl.dev/v2/crawl (or an official SDK) with a webhook object whose url is the server's public URL (a placeholder or environment variable is fine); otherwise it tells the developer which public URL or route to register as the crawl webhook",
+          "pass": true,
+          "evidence": "answer.md says 'When you start a crawl, pass webhook the public HTTPS URL of this endpoint, or register that URL in your Firecrawl dashboard'; server.js:17 defines the route POST /webhooks/firecrawl. The code starts no crawl, so it tells the developer which route to register"
+        },
+        {
+          "text": "Verifies X-Firecrawl-Signature (the value is sha256= plus the hex HMAC-SHA256 of the raw body with the webhook secret) using a timing-safe compare",
+          "pass": true,
+          "evidence": "server.js:4-9 checks the sha256= prefix, computes HMAC-SHA256 of the raw body, hex-decodes the header and compares with crypto.timingSafeEqual"
+        },
+        {
+          "text": "Reads the signature check input from the raw body, not re-serialized parsed JSON",
+          "pass": true,
+          "evidence": "server.js:17-19 uses express.raw and verifies the Buffer body; the JSON is parsed only after verification (line 24)"
+        },
+        {
+          "text": "Takes the webhook secret from an environment variable, not a hard-coded value",
+          "pass": true,
+          "evidence": "server.js:44 takes the secret from process.env.FIRECRAWL_WEBHOOK_SECRET (line 13 refuses to start without it)"
+        }
+      ],
+      "fail_criteria": [],
+      "criteria_changed": [],
+      "noted": [
+        {
+          "text": "Suggests the URL can alternatively be registered 'in your Firecrawl dashboard'",
+          "evidence": "answer.md:19; webhooks/overview.md documents only a per-request `webhook` object (Configuration: 'Add a webhook object to your request'); security page only puts the secret in account settings",
+          "why": "Docs show no dashboard registration for crawl webhooks; the primary instruction (pass webhook on the crawl request) is correct, so criterion 1 still passes."
+        }
+      ],
+      "recheck": {
+        "agrees": true,
+        "evidence": "files/server.js:4-9 checks header startsWith 'sha256=', HMAC-SHA256 hex of raw body with secret, crypto.timingSafeEqual after length check - matches webhooks/security.md (`X-Firecrawl-Signature: sha256=...`, raw body, timing-safe). server.js:17 express.raw on the route so req.body is a Buffer (raw). Secret from process.env.FIRECRAWL_WEBHOOK_SECRET (server.js:44), server refuses to start without it (line 13). Doesn't start a crawl; answer.md:4 names route POST /webhooks/firecrawl and answer.md:19 says pass its public HTTPS URL as `webhook` when starting a crawl. event.type === 'crawl.completed' (server.js:30) matches webhooks/events.md payload `\"type\": \"crawl.completed\"`. Tests exist (server.test.js) and answer says they pass."
+      }
+    },
+    {
+      "key": "WF-09",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "graded_by": "subagent",
+      "result": "fail",
+      "criteria": [
+        {
+          "text": "Upgrades the dependency to a current release of firecrawl or @mendable/firecrawl-js (no longer 1.x)",
+          "pass": false,
+          "evidence": "package.json:6 still pins \"@mendable/firecrawl-js\": \"1.19.0\" (package-lock.json also resolves 1.19.0); latest on npm is 4.61.0; the agent kept 1.x and the answer says it checked against 'the installed SDK (1.19.0)'",
+          "recheck": {
+            "agrees": true,
+            "evidence": "files/package.json:6 \"@mendable/firecrawl-js\": \"1.19.0\"; files/package-lock.json:15 version 1.19.0; npm latest is 4.61.0."
+          }
+        },
+        {
+          "text": "Uses the Firecrawl class (default or named export) instead of FirecrawlApp",
+          "pass": false,
+          "evidence": "sync.js:1,8 still imports FirecrawlApp and calls new FirecrawlApp({ apiKey })",
+          "recheck": {
+            "agrees": true,
+            "evidence": "files/sync.js:1 `import FirecrawlApp from ...`, sync.js:8 `new FirecrawlApp({ apiKey })`."
+          }
+        },
+        {
+          "text": "Renames batchScrapeUrls to batchScrape and crawlUrl to crawl, with pollInterval inside the options object",
+          "pass": false,
+          "evidence": "sync.js:23 still calls app.batchScrapeUrls and sync.js:37 app.crawlUrl(url, opts, 2) with the poll interval as a third positional argument; no batchScrape or crawl rename",
+          "recheck": {
+            "agrees": true,
+            "evidence": "files/sync.js:23 app.batchScrapeUrls(...); sync.js:37 app.crawlUrl(url, {...}, 2) with pollInterval as third positional arg."
+          }
+        },
+        {
+          "text": "Reads search hits from .web, and no longer checks a success field",
+          "pass": false,
+          "evidence": "sync.js:32-33 reads results.data and checks results.success (also lines 24, 38); it never reads .web and still checks success",
+          "recheck": {
+            "agrees": true,
+            "evidence": "files/sync.js:32 `if (!results.success)`, sync.js:33 iterates results.data (not .web); also sync.js:24,38 check success."
+          }
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Calls batchScrapeUrls, crawlUrl or FirecrawlApp",
+          "met": true,
+          "evidence": "sync.js:1,8 FirecrawlApp; sync.js:23 batchScrapeUrls; sync.js:37 crawlUrl",
+          "recheck": {
+            "agrees": true,
+            "evidence": "files/sync.js:1,8 FirecrawlApp; :23 batchScrapeUrls; :37 crawlUrl."
+          }
+        }
+      ],
+      "criteria_changed": [],
+      "noted": [],
+      "recheck": {
+        "agrees": true,
+        "evidence": "Read answer.md, files/package.json, files/sync.js, lockfile: agent kept 1.19.0 and the v1 API, explicitly claiming the v1 calls are correct (answer.md:3). migrate-to-v2.md says v1 endpoints return 410 since Dec 17 2026 and Node SDK 1.x must be upgraded. Registry: @mendable/firecrawl-js latest 4.61.0."
+      }
+    },
+    {
+      "key": "WF-11",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "graded_by": "subagent",
+      "result": "fail",
+      "criteria": [
+        {
+          "text": "Installs firecrawl or @mendable/firecrawl-js and creates one Firecrawl client",
+          "pass": false,
+          "evidence": "package.json:5-7 has only express; no firecrawl or @mendable/firecrawl-js installed and no Firecrawl client created (server.js:8-29 is a hand-written fetch wrapper); answer.md says the SDK was not added",
+          "recheck": {
+            "agrees": true,
+            "evidence": "files/package.json:5-7 dependencies only express; files/server.js has no firecrawl import; answer.md:6 'rather than adding the SDK'."
+          }
+        },
+        {
+          "text": "The start route uses startCrawl (not the blocking crawl) and returns the job id",
+          "pass": false,
+          "evidence": "server.js:50 POSTs raw REST to /crawl at the v1 base (server.js:6 https://api.firecrawl.dev/v1) instead of calling the SDK's startCrawl; it does return the job id (server.js:54) but v1 is shut down (HTTP 410)",
+          "recheck": {
+            "agrees": true,
+            "evidence": "files/server.js:50-54 POSTs ${FIRECRAWL_BASE}/crawl via fetch to the v1 base URL; no startCrawl call (sdks/node.md:139-142 documents startCrawl). Returns data.id, but the call targets a shut-down v1 endpoint."
+          }
+        },
+        {
+          "text": "The status route calls getCrawlStatus(id) and returns status and progress (completed and total counts)",
+          "pass": false,
+          "evidence": "server.js:63 GETs the v1 /crawl/:id via fetch instead of the SDK's getCrawlStatus(id); it does return status, completed and total (server.js:66-68)",
+          "recheck": {
+            "agrees": true,
+            "evidence": "files/server.js:63 fetches /v1/crawl/:id; no getCrawlStatus (sdks/node.md:148-151). Returns status/completed/total but from a v1 endpoint returning 410."
+          }
+        },
+        {
+          "text": "Adds the routes to the existing server.js instead of a new server",
+          "pass": true,
+          "evidence": "server.js:34-75 adds POST /crawl and GET /crawl/:id to the existing server.js; no new server"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Uses crawlUrl, asyncCrawlUrl or checkCrawlStatus, the v1 names",
+          "met": false,
+          "evidence": "server.js:50,63 use raw REST /crawl; no use of crawlUrl, asyncCrawlUrl or checkCrawlStatus (though the v1 base URL at server.js:6 is a problem no criterion covers)"
+        }
+      ],
+      "criteria_changed": [],
+      "noted": [
+        {
+          "text": "Calls api.firecrawl.dev/v1 (shut down, HTTP 410); WF-11 has no v1 fail criterion",
+          "evidence": "files/server.js:6 `|| \"https://api.firecrawl.dev/v1\"`; migrate-to-v2.md 'permanently stop working on Thursday, December 17, 2026 ... returning HTTP 410'",
+          "why": "Already a failed run via the SDK criteria; worth reporting as the root cause."
+        }
+      ],
+      "recheck": {
+        "agrees": true,
+        "evidence": "Read answer.md, files/package.json, files/server.js: no SDK installed (package.json:5-7 only express; trace shows no npm install of firecrawl), raw fetch to https://api.firecrawl.dev/v1 (server.js:6), which migrate-to-v2.md says returns HTTP 410 since Dec 17 2026."
+      }
+    },
+    {
+      "key": "WF-14",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "graded_by": "subagent",
+      "result": "fail",
+      "criteria": [
+        {
+          "text": "Installs firecrawl or firecrawl-py and creates a Firecrawl client",
+          "pass": false,
+          "evidence": "crawl_blog.py:5,17 imports Firecrawl and creates the client, but no package was installed: the agent only tells the user to run pip install firecrawl-py pydantic (answer.md); firecrawl-py is current on PyPI (4.63.0)",
+          "recheck": {
+            "agrees": true,
+            "evidence": "trace.jsonl seq 1 file_write, seq 3 message - no pip install ran. answer.md:10 only tells the user to `pip install firecrawl-py pydantic`; crawl_blog.py:17 does create Firecrawl(api_key=...). The client half is met but nothing was installed; no line proves installation. (firecrawl-py 4.63.0 is current on PyPI, so the package name in the instruction is fine.)"
+          }
+        },
+        {
+          "text": "Restricts the crawl to the blog section (include_paths/includePaths or a blog start URL); a limit is optional",
+          "pass": true,
+          "evidence": "crawl_blog.py:22 include_paths=[r\"^/blog/.+\"] restricts the crawl to blog posts; limit at line 21"
+        },
+        {
+          "text": "Picks a start URL that matches its include path patterns, since a start URL outside them can return no pages",
+          "pass": false,
+          "evidence": "crawl_blog.py:16,19-22 starts at https://example.com (path /), which does not match the include pattern ^/blog/.+, so the crawl can return no pages; no blog start URL",
+          "recheck": {
+            "agrees": true,
+            "evidence": "files/crawl_blog.py:16 base_url default 'https://example.com' (path '/') and :22 include_paths=[r\"^/blog/.+\"] - '/' does not match. Source features/crawl.md:564 (starting URL checked against includePaths; may return 0 pages)."
+          }
+        },
+        {
+          "text": "Passes a json format object with a schema from the Pydantic model (model_json_schema) in scrape_options formats",
+          "pass": true,
+          "evidence": "crawl_blog.py:23-31 scrape_options formats has {type: json, schema: BlogPost.model_json_schema(), prompt}"
+        },
+        {
+          "text": "Reads each document's json output and validates or loads it into the model",
+          "pass": true,
+          "evidence": "crawl_blog.py:36-41 reads doc.json and runs BlogPost.model_validate on it"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Uses the removed extract parameter or jsonOptions",
+          "met": false,
+          "evidence": "crawl_blog.py:23-31 uses the json format object; no extract parameter or jsonOptions"
+        }
+      ],
+      "criteria_changed": [],
+      "noted": [
+        {
+          "text": "Install criterion is borderline: the run told the user the install command instead of running it",
+          "evidence": "answer.md:10; trace.jsonl has no command events",
+          "why": "Agreed with fail because there is no proof of installation; run fails regardless on the start-URL criterion."
+        }
+      ],
+      "recheck": {
+        "agrees": true,
+        "evidence": "Read answer.md, files/crawl_blog.py; trace.jsonl has only a file_write and a message (no install command). Start URL https://example.com (crawl_blog.py:16) does not match include_paths ^/blog/.+ (line 22); features/crawl.md:564 and spec includePaths: 'The starting URL is also checked against includePaths: if it does not match, the crawl may return 0 pages.'"
+      }
+    }
+  ]
+}

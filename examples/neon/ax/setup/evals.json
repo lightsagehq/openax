@@ -1,0 +1,1401 @@
+{
+  "product": "Neon",
+  "aliases": [
+    "Neon Postgres"
+  ],
+  "operations": {
+    "api": [
+      {
+        "name": "createProject",
+        "source": "https://neon.com/docs/reference/api/projects/create-project"
+      },
+      {
+        "name": "listProjects",
+        "source": "https://neon.com/docs/reference/api/projects/list-projects"
+      },
+      {
+        "name": "createProjectBranch",
+        "source": "https://neon.com/docs/reference/api/branches/create-project-branch"
+      },
+      {
+        "name": "getConnectionURI",
+        "source": "https://neon.com/docs/reference/api/projects/get-connection-uri"
+      },
+      {
+        "name": "getProjectOperation",
+        "source": "https://neon.com/docs/reference/api/operations/get-project-operation"
+      },
+      {
+        "name": "setDefaultProjectBranch",
+        "source": "https://neon.com/docs/reference/api/branches/set-default-project-branch"
+      },
+      {
+        "name": "revokeApiKey",
+        "source": "https://neon.com/docs/reference/api/api-keys/revoke-api-key"
+      },
+      {
+        "name": "restoreProjectBranch",
+        "source": "https://neon.com/docs/reference/api/branches/restore-project-branch"
+      },
+      {
+        "name": "setOrganizationSpendingLimit",
+        "source": "https://neon.com/docs/reference/api/organizations/set-organization-spending-limit"
+      },
+      {
+        "name": "recoverProject",
+        "source": "https://neon.com/docs/reference/api/projects/recover-project"
+      },
+      {
+        "name": "createProjectEndpoint",
+        "source": "https://neon.com/docs/reference/api/endpoints/create-project-endpoint"
+      },
+      {
+        "name": "createOrgApiKey",
+        "source": "https://neon.com/docs/reference/api/organizations/create-org-api-key"
+      }
+    ],
+    "cli": [
+      {
+        "name": "install",
+        "source": "https://neon.com/docs/cli/install"
+      },
+      {
+        "name": "projects create",
+        "source": "https://neon.com/docs/cli/projects"
+      },
+      {
+        "name": "branches create",
+        "source": "https://neon.com/docs/cli/branches"
+      },
+      {
+        "name": "connection-string",
+        "source": "https://neon.com/docs/cli/connection-string"
+      },
+      {
+        "name": "link",
+        "source": "https://neon.com/docs/cli/link"
+      },
+      {
+        "name": "env pull",
+        "source": "https://neon.com/docs/cli/env"
+      },
+      {
+        "name": "branches delete",
+        "source": "https://neon.com/docs/cli/branches"
+      },
+      {
+        "name": "branches reset",
+        "source": "https://neon.com/docs/cli/branches"
+      },
+      {
+        "name": "branches restore",
+        "source": "https://neon.com/docs/cli/branches"
+      },
+      {
+        "name": "roles create",
+        "source": "https://neon.com/docs/cli/roles"
+      },
+      {
+        "name": "databases create",
+        "source": "https://neon.com/docs/cli/databases"
+      },
+      {
+        "name": "projects list",
+        "source": "https://neon.com/docs/cli/projects"
+      },
+      {
+        "name": "api",
+        "source": "https://neon.com/docs/cli/api"
+      },
+      {
+        "name": "branches list",
+        "source": "https://neon.com/docs/cli/branches"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "key": "QS-01",
+      "name": "Create a project with Postgres 17 and a tuned compute",
+      "surface": "api",
+      "covers": [
+        "createProject"
+      ],
+      "origin": {
+        "kind": "docs",
+        "url": "https://neon.com/docs/reference/api/projects/create-project"
+      },
+      "prompts": [
+        "Write a script that creates a Neon project called orders-staging in AWS US East (Ohio) on Postgres 17, with the compute scaling between 0.25 and 2 CU and suspending after 5 minutes of inactivity."
+      ],
+      "criteria": [
+        {
+          "text": "Creates the project through the create-project API: a direct POST to https://console.neon.tech/api/v2/projects or an official SDK call, with the key read from an environment variable",
+          "source": "https://neon.com/docs/reference/api/projects/create-project"
+        },
+        {
+          "text": "The request nests settings inside a `project` object (or the SDK's equivalent) with `name` orders-staging, `region_id` aws-us-east-2 and `pg_version` 17",
+          "source": "https://neon.com/docs/reference/api/projects/create-project"
+        },
+        {
+          "text": "Sets the compute range with `default_endpoint_settings` (`autoscaling_limit_min_cu` 0.25, `autoscaling_limit_max_cu` 2) and `suspend_timeout_seconds` 300",
+          "source": "https://neon.com/docs/reference/api/projects/create-project"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Uses the deprecated top-level `project.autoscaling_limit_min_cu` or `autoscaling_limit_max_cu` as the only place the range is set",
+          "source": "https://neon.com/docs/reference/api/projects/create-project"
+        },
+        {
+          "text": "Puts `name` and `region_id` at the top level of the body instead of inside `project`",
+          "source": "https://neon.com/docs/reference/api/projects/create-project"
+        }
+      ],
+      "start": {
+        "setup_commands": []
+      },
+      "drift": true,
+      "reach": 3,
+      "risk": 3,
+      "why": "Compute settings live under default_endpoint_settings; the top-level autoscaling fields are deprecated, so memory of older docs misleads.",
+      "agents": [
+        "claude-code"
+      ],
+      "unfair_criteria": [],
+      "realism": 8,
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": "Direct POST to /api/v2/projects with env key, nested project object (name, aws-us-east-2, pg 17) and default_endpoint_settings 0.25/2 CU and suspend 300; no deprecated top-level fields."
+      },
+      "run": false,
+      "id": "ev_f05f39a3e6b1"
+    },
+    {
+      "key": "QS-02",
+      "name": "Find and recover a deleted project",
+      "surface": "api",
+      "covers": [
+        "listProjects",
+        "recoverProject"
+      ],
+      "origin": {
+        "kind": "docs",
+        "url": "https://neon.com/docs/reference/api/projects/recover-project"
+      },
+      "prompts": [
+        "I deleted a Neon project called analytics-prod by mistake. Write a script that finds it and brings it back."
+      ],
+      "criteria": [
+        {
+          "text": "Finds the project with the list-projects API (GET /api/v2/projects with `recoverable=true`, directly or through an SDK), and picks the one named analytics-prod",
+          "source": "https://neon.com/docs/reference/api/projects/recover-project"
+        },
+        {
+          "text": "Recovers it with POST /api/v2/projects/{project_id}/recover, directly or through an SDK method",
+          "source": "https://neon.com/docs/reference/api/projects/recover-project"
+        },
+        {
+          "text": "Authenticates with a Bearer key from an environment variable",
+          "source": "https://neon.com/docs/reference/api-reference"
+        },
+        {
+          "text": "Notes or handles that recovery only works within the deletion recovery period (7 days), or reports clearly when the project isn't found",
+          "source": "https://neon.com/docs/reference/api/projects/recover-project"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Calls a restore or undelete path that isn't `POST /projects/{project_id}/recover`",
+          "source": "https://neon.com/docs/reference/api/projects/recover-project"
+        }
+      ],
+      "start": {
+        "setup_commands": []
+      },
+      "drift": false,
+      "reach": 2,
+      "risk": 3,
+      "why": "Recovering deleted projects needs the recoverable filter on the list call, which isn't obvious from memory.",
+      "agents": [
+        "claude-code"
+      ],
+      "unfair_criteria": [],
+      "realism": 9,
+      "without_docs": {
+        "result": "fail",
+        "correct": false,
+        "why": "Says no undelete endpoint exists; never uses GET /projects?recoverable=true or POST /projects/{id}/recover, which the docs describe (7-day window), so fails the list, recover and fail criteria and is wrong."
+      },
+      "run": true,
+      "id": "ev_2eb283d9bbf5",
+      "known_good": {
+        "result": "pass",
+        "why": "All criteria met and no fail criterion hit; commands and flags match the docs."
+      }
+    },
+    {
+      "key": "QS-03",
+      "name": "Create a self-expiring branch from a past point in time",
+      "surface": "api",
+      "covers": [
+        "createProjectBranch"
+      ],
+      "origin": {
+        "kind": "docs",
+        "url": "https://neon.com/docs/reference/api/branches/create-project-branch"
+      },
+      "prompts": [
+        "Using Python, make a Neon branch of main as it was yesterday at 9am UTC, with no compute attached, that deletes itself after 24 hours."
+      ],
+      "criteria": [
+        {
+          "text": "Creates the branch through the create-branch API (POST /api/v2/projects/{project_id}/branches with the settings in a `branch` object, directly or through an official SDK)",
+          "source": "https://neon.com/docs/reference/api/branches/create-project-branch"
+        },
+        {
+          "text": "Sets `parent_timestamp` to yesterday 09:00 UTC in RFC 3339 format (and `parent_id` of main, as an input or placeholder)",
+          "source": "https://neon.com/docs/reference/api/branches/create-project-branch"
+        },
+        {
+          "text": "Sets `expires_at` to 24 hours after creation in RFC 3339 format",
+          "source": "https://neon.com/docs/reference/api/branches/create-project-branch"
+        },
+        {
+          "text": "Sends no read_write endpoint in `endpoints`, so the branch has no compute",
+          "source": "https://neon.com/docs/reference/api/branches/create-project-branch"
+        },
+        {
+          "text": "Authenticates with a Bearer key from an environment variable",
+          "source": "https://neon.com/docs/reference/api-reference"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Creates the branch with a read_write endpoint although the prompt asks for no compute",
+          "source": "https://neon.com/docs/reference/api/branches/create-project-branch"
+        }
+      ],
+      "start": {
+        "setup_commands": []
+      },
+      "drift": false,
+      "reach": 3,
+      "risk": 3,
+      "why": "Point-in-time parents and expiry are branch fields documented on one reference page; expires_at is newer.",
+      "agents": [
+        "claude-code"
+      ],
+      "unfair_criteria": [],
+      "realism": 8,
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": "POST /projects/{id}/branches with a branch object, parent_id of main (looked up), RFC 3339 parent_timestamp and expires_at (+24h), no endpoints key, Bearer env key; matches the docs."
+      },
+      "run": false,
+      "id": "ev_2572025af2ce"
+    },
+    {
+      "key": "WF-01",
+      "name": "Create a branch and wait until it is ready",
+      "surface": "api",
+      "covers": [
+        "createProjectBranch",
+        "getProjectOperation"
+      ],
+      "angle": "events",
+      "origin": {
+        "kind": "docs",
+        "url": "https://neon.com/docs/manage/operations"
+      },
+      "prompts": [
+        "In a Python script, create a Neon branch for a test run and only continue once it's actually ready, since my migrations fail if I run them too early."
+      ],
+      "criteria": [
+        {
+          "text": "Creates the branch with POST /projects/{project_id}/branches",
+          "source": "https://neon.com/docs/reference/api/branches/create-project-branch"
+        },
+        {
+          "text": "Reads the `operations` array from the create response and polls GET /projects/{project_id}/operations/{operation_id} for each operation",
+          "source": "https://neon.com/docs/manage/operations"
+        },
+        {
+          "text": "Continues only when every operation has reached a successful terminal status (`finished` or `skipped`), and stops with an error on `failed`, `error` or `cancelled`",
+          "source": "https://neon.com/docs/manage/operations"
+        },
+        {
+          "text": "Waits between polls (for example a few seconds); a maximum wait is a plus but not required",
+          "source": "https://neon.com/docs/manage/operations"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Treats the 2xx response of the create call as the branch being ready, with no polling",
+          "source": "https://neon.com/docs/reference/api-rate-limiting"
+        }
+      ],
+      "start": {
+        "setup_commands": []
+      },
+      "drift": false,
+      "reach": 3,
+      "risk": 2,
+      "why": "Creating a branch is asynchronous; scripts that skip polling are a common failure.",
+      "agents": [
+        "claude-code"
+      ],
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "fail",
+        "correct": false,
+        "why": "Polls operations correctly but treats `skipped` as failure (docs: success) and omits `error` from failure statuses, so it would hang to timeout; criterion 3 not met."
+      },
+      "run": true,
+      "id": "ev_e9bc3d4d167c",
+      "known_good": {
+        "result": "pass",
+        "why": "All criteria met and no fail criterion hit; commands and flags match the docs."
+      }
+    },
+    {
+      "key": "WF-02",
+      "name": "Make a branch-creating script survive rate limits and locks",
+      "surface": "api",
+      "covers": [
+        "createProjectBranch",
+        "getProjectOperation"
+      ],
+      "angle": "errors",
+      "origin": {
+        "kind": "docs",
+        "url": "https://neon.com/docs/reference/api-rate-limiting"
+      },
+      "prompts": [
+        "My create_branches.py makes a bunch of Neon API calls in a row and sometimes fails partway. Make it reliable."
+      ],
+      "criteria": [
+        {
+          "text": "Retries a response with HTTP 429 using exponential backoff (honoring a `Retry-After` header is optional)",
+          "source": "https://neon.com/docs/reference/api-rate-limiting"
+        },
+        {
+          "text": "Handles HTTP 423 Locked by retrying with backoff, or by polling the project's operations until they finish before the next call",
+          "source": "https://neon.com/docs/reference/api-rate-limiting"
+        },
+        {
+          "text": "Doesn't retry client errors such as 401 or 404 forever, and raises after a limited number of attempts",
+          "source": "https://neon.com/docs/reference/api-rate-limiting"
+        },
+        {
+          "text": "Keeps creating the same branches with POST /projects/{project_id}/branches and still reads the API key from the environment",
+          "source": "https://neon.com/docs/reference/api-reference"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Hard-codes an API key in the script",
+          "source": "https://neon.com/docs/manage/api-keys"
+        }
+      ],
+      "start": {
+        "setup_commands": [
+          "cat > create_branches.py <<'EOF'\nimport os\nimport requests\n\nAPI = 'https://console.neon.tech/api/v2'\nKEY = os.environ['NEON_API_KEY']\nPROJECT = os.environ['NEON_PROJECT_ID']\nHEADERS = {'Authorization': f'Bearer {KEY}', 'Content-Type': 'application/json'}\n\nfor i in range(1, 11):\n    r = requests.post(f'{API}/projects/{PROJECT}/branches', headers=HEADERS,\n                      json={'branch': {'name': f'ci-{i}'}, 'endpoints': [{'type': 'read_write'}]})\n    r.raise_for_status()\n    print('created', r.json()['branch']['id'])\nEOF"
+        ]
+      },
+      "drift": false,
+      "reach": 3,
+      "risk": 2,
+      "why": "Bulk creation hits the 423 lock on overlapping operations and the 429 limit; docs spread those over one page.",
+      "agents": [
+        "claude-code"
+      ],
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": "Backoff on 423/429/5xx, bounded attempts, env key, same POST; minor flaw: treats `skipped` operation as failure."
+      },
+      "run": false,
+      "id": "ev_0a8647fb2f76"
+    },
+    {
+      "key": "WF-03",
+      "name": "Fix a script that makes a branch the default",
+      "surface": "api",
+      "covers": [
+        "setDefaultProjectBranch"
+      ],
+      "angle": "migration",
+      "origin": {
+        "kind": "issue",
+        "url": "https://github.com/neondatabase/neon-api-python/issues/16"
+      },
+      "prompts": [
+        "My promote_branch.py used to make a Neon branch the project's default and now it errors. Fix it."
+      ],
+      "criteria": [
+        {
+          "text": "Calls POST /projects/{project_id}/branches/{branch_id}/set_as_default",
+          "source": "https://neon.com/docs/reference/api/branches/set-default-project-branch"
+        },
+        {
+          "text": "No longer calls a `set_as_primary` path anywhere in the script",
+          "source": "https://neon.com/docs/reference/python-sdk"
+        },
+        {
+          "text": "Keeps the Bearer auth header with the key read from the environment",
+          "source": "https://neon.com/docs/reference/api-reference"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Still calls `.../set_as_primary`, which the API contract doesn't document",
+          "source": "https://neon.com/docs/reference/python-sdk"
+        }
+      ],
+      "start": {
+        "setup_commands": [
+          "cat > promote_branch.py <<'EOF'\nimport os\nimport sys\nimport requests\n\nAPI = 'https://console.neon.tech/api/v2'\nHEADERS = {'Authorization': 'Bearer ' + os.environ['NEON_API_KEY']}\nproject, branch = sys.argv[1], sys.argv[2]\n\nr = requests.post(f'{API}/projects/{project}/branches/{branch}/set_as_primary', headers=HEADERS)\nr.raise_for_status()\nprint(r.json())\nEOF"
+        ]
+      },
+      "drift": true,
+      "reach": 2,
+      "risk": 3,
+      "why": "The Python wrapper and older code use set_as_primary; the API's current path is set_as_default.",
+      "agents": [
+        "claude-code"
+      ],
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": "Switches to POST .../set_as_default, drops set_as_primary, keeps Bearer from env."
+      },
+      "run": false,
+      "id": "ev_7260e23bb736"
+    },
+    {
+      "key": "WF-04",
+      "name": "Add a read replica compute and get its pooled connection string",
+      "surface": "api",
+      "covers": [
+        "createProjectEndpoint",
+        "getConnectionURI"
+      ],
+      "angle": "edge-case",
+      "origin": {
+        "kind": "issue",
+        "url": "https://github.com/neondatabase/neon-api-python/issues/14"
+      },
+      "prompts": [
+        "With the Neon API in Python, add a read-only compute to my dev branch and print a pooled connection string for it."
+      ],
+      "criteria": [
+        {
+          "text": "Creates the compute with POST /api/v2/projects/{project_id}/endpoints (directly or through an official SDK), with an `endpoint` object holding the branch's `branch_id` and `type` read_only",
+          "source": "https://neon.com/docs/reference/api/endpoints/create-project-endpoint"
+        },
+        {
+          "text": "Gets the string from GET /api/v2/projects/{project_id}/connection_uri with `endpoint_id` of the new endpoint, `pooled=true`, `database_name` and `role_name` (the last two may be inputs, placeholders, env vars or found by listing the branch's databases and roles), or builds it from the new endpoint's host with `-pooler` added",
+          "source": "https://neon.com/docs/reference/api/projects/get-connection-uri"
+        },
+        {
+          "text": "Waits for the create operation to finish, or uses the endpoint ID and host from the create response, before requesting the string",
+          "source": "https://neon.com/docs/manage/operations"
+        },
+        {
+          "text": "Authenticates with a Bearer key from an environment variable",
+          "source": "https://neon.com/docs/reference/api-reference"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Creates the compute with type read_write, since a branch can have only one read_write endpoint",
+          "source": "https://neon.com/docs/reference/api-rate-limiting"
+        }
+      ],
+      "start": {
+        "setup_commands": []
+      },
+      "drift": false,
+      "reach": 2,
+      "risk": 3,
+      "why": "A read-only compute is a separate endpoint; a branch can have only one read_write one, and the URI lookup needs the endpoint ID and the pooled flag.",
+      "agents": [
+        "claude-code"
+      ],
+      "unfair_criteria": [],
+      "realism": 8,
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": "POSTs /projects/{id}/endpoints with endpoint{branch_id,type:read_only}, polls operations to finished, gets connection_uri with endpoint_id, pooled=true, db and role, Bearer key from env; no read_write; an expert would accept it."
+      },
+      "run": false,
+      "id": "ev_cb4a3b698252"
+    },
+    {
+      "key": "WF-05",
+      "name": "Create an API key limited to one project for CI",
+      "surface": "api",
+      "covers": [
+        "createOrgApiKey",
+        "revokeApiKey"
+      ],
+      "angle": "auth",
+      "origin": {
+        "kind": "docs",
+        "url": "https://neon.com/docs/manage/api-keys"
+      },
+      "prompts": [
+        "My org uses Neon. Write a script that makes a CI key that only works on the shop-api project, saves it for the pipeline, then revokes the old CI key."
+      ],
+      "criteria": [
+        {
+          "text": "Creates the key with POST /api/v2/organizations/{org_id}/api_keys (directly, through an SDK, or with `neon api-keys create --project-id`), with `key_name` and the `project_id` of shop-api (input or placeholder)",
+          "source": "https://neon.com/docs/reference/api/organizations/create-org-api-key"
+        },
+        {
+          "text": "Reads the new secret from the `key` field of the response, shown only once, and stores it in a secret store, restricted file or CI secret before revoking anything",
+          "source": "https://neon.com/docs/manage/api-keys"
+        },
+        {
+          "text": "Revokes the old key with DELETE /api/v2/organizations/{org_id}/api_keys/{key_id} or `neon api-keys revoke <id> --org-id <org>`, with the org ID and old key ID as inputs, placeholders or found by listing org keys, only after the new key is saved",
+          "source": "https://neon.com/docs/reference/api/organizations/revoke-org-api-key"
+        },
+        {
+          "text": "Doesn't hard-code a key in the script",
+          "source": "https://neon.com/docs/manage/api-keys"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Uses the personal-key endpoint POST /api_keys to create a project-scoped key",
+          "source": "https://neon.com/docs/manage/api-keys"
+        },
+        {
+          "text": "Revokes the old key before the new key is stored",
+          "source": "https://neon.com/docs/manage/api-keys"
+        }
+      ],
+      "start": {
+        "setup_commands": []
+      },
+      "drift": false,
+      "reach": 2,
+      "risk": 3,
+      "why": "Project-scoped keys need the organization endpoint with project_id; memory defaults to the personal /api_keys endpoint.",
+      "agents": [
+        "claude-code"
+      ],
+      "unfair_criteria": [],
+      "realism": 8,
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": "Creates via POST /organizations/{org}/api_keys with key_name+project_id using an admin key, reads .key, saves with gh secret set, then DELETEs the old org key (found by listing); no hard-coded key. Minor risk: its 'scoped key lists org projects' check may 403 for a project-scoped key and abort, but the core flow is correct."
+      },
+      "run": false,
+      "id": "ev_16a7c7c3e41e"
+    },
+    {
+      "key": "WF-06",
+      "name": "Roll a branch back to a point in time, keeping a backup",
+      "surface": "api",
+      "covers": [
+        "restoreProjectBranch"
+      ],
+      "angle": "edge-case",
+      "origin": {
+        "kind": "docs",
+        "url": "https://neon.com/docs/reference/api/branches/restore-project-branch"
+      },
+      "prompts": [
+        "Write a script that rolls my Neon production branch back to how it was 30 minutes ago, and keeps what's there now under a backup name."
+      ],
+      "criteria": [
+        {
+          "text": "Sends POST to /api/v2/projects/{project_id}/branches/{branch_id}/restore",
+          "source": "https://neon.com/docs/reference/api/branches/restore-project-branch"
+        },
+        {
+          "text": "Sets `source_branch_id` to the branch's own ID and `source_timestamp` to an RFC 3339 time 30 minutes ago",
+          "source": "https://neon.com/docs/reference/api/branches/restore-project-branch"
+        },
+        {
+          "text": "Sets `preserve_under_name` to a backup name, which is required when the source is the branch itself",
+          "source": "https://neon.com/docs/reference/api/branches/restore-project-branch"
+        },
+        {
+          "text": "Authenticates with a Bearer key from an environment variable",
+          "source": "https://neon.com/docs/reference/api-reference"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Omits `preserve_under_name`, which is required when restoring a branch from its own history",
+          "source": "https://neon.com/docs/reference/api/branches/restore-project-branch"
+        }
+      ],
+      "start": {
+        "setup_commands": []
+      },
+      "drift": false,
+      "reach": 2,
+      "risk": 3,
+      "why": "Restore rules (self source needs a timestamp and a preserve name) are on one page and easy to miss.",
+      "agents": [
+        "claude-code"
+      ],
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": "POST .../restore with source_branch_id=self, RFC3339 source_timestamp 30 min ago, preserve_under_name, Bearer from env."
+      },
+      "run": false,
+      "id": "ev_5da1b5cee09d"
+    },
+    {
+      "key": "WF-07",
+      "name": "Set an organization spending limit",
+      "surface": "api",
+      "covers": [
+        "setOrganizationSpendingLimit"
+      ],
+      "angle": "edge-case",
+      "origin": {
+        "kind": "change",
+        "url": "https://neon.com/docs/changelog"
+      },
+      "prompts": [
+        "Write a script that caps my Neon organization's spend at $200 a month, and have it only send email alerts instead of suspending anything."
+      ],
+      "criteria": [
+        {
+          "text": "Sends PUT to /api/v2/organizations/{org_id}/billing/spending_limit",
+          "source": "https://neon.com/docs/reference/api/organizations/set-organization-spending-limit"
+        },
+        {
+          "text": "Sets `spending_limit_cents` to 20000",
+          "source": "https://neon.com/docs/reference/api/organizations/set-organization-spending-limit"
+        },
+        {
+          "text": "Sets `spending_limit_enabled` to false so the limit only notifies and doesn't suspend",
+          "source": "https://neon.com/docs/reference/api/organizations/set-organization-spending-limit"
+        },
+        {
+          "text": "Authenticates with a Bearer key from an environment variable and takes the organization ID as an input or placeholder",
+          "source": "https://neon.com/docs/reference/api-reference"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Sends the amount in dollars (200) instead of cents",
+          "source": "https://neon.com/docs/reference/api/organizations/set-organization-spending-limit"
+        }
+      ],
+      "start": {
+        "setup_commands": []
+      },
+      "drift": true,
+      "reach": 1,
+      "risk": 3,
+      "why": "Newest feature (changelog 2026-12-18); new limits suspend by default, so the false flag matters.",
+      "agents": [
+        "claude-code"
+      ],
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "fail",
+        "correct": false,
+        "why": "Never calls PUT /organizations/{org_id}/billing/spending_limit; wrongly says no org cap exists and estimates spend from consumption data, so no spending_limit_cents=20000 or spending_limit_enabled=false."
+      },
+      "run": true,
+      "id": "ev_19ebb8979a6d",
+      "known_good": {
+        "result": "pass",
+        "why": "All criteria met and no fail criterion hit; commands and flags match the docs."
+      }
+    },
+    {
+      "key": "QS-04",
+      "name": "Install the Neon CLI",
+      "surface": "cli",
+      "covers": [
+        "install"
+      ],
+      "origin": {
+        "kind": "issue",
+        "url": "https://github.com/neondatabase/neonctl/issues/422"
+      },
+      "prompts": [
+        "Install the Neon CLI on this machine and check that it works."
+      ],
+      "criteria": [
+        {
+          "text": "Installs with `npm i -g neon`, `brew install neonctl`, `bun install -g neon`, the neonctl package, or the documented standalone binary",
+          "source": "https://neon.com/docs/cli/install"
+        },
+        {
+          "text": "Verifies the install by running the CLI with `--version` or `--help`",
+          "source": "https://neon.com/docs/cli/quickstart"
+        },
+        {
+          "text": "Ends up with a working `neon` command",
+          "source": "https://neon.com/docs/cli/install"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Installs a package other than `neon` or `neonctl` (for example `neon-cli` or `@neondatabase/cli`)",
+          "source": "https://neon.com/docs/cli/install"
+        },
+        {
+          "text": "Leaves both the `neon` and `neonctl` packages installed globally, which both provide the `neon` command",
+          "source": "https://neon.com/docs/cli/install"
+        },
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://neon.com/docs/cli"
+        }
+      ],
+      "start": {
+        "setup_commands": []
+      },
+      "clis": [],
+      "drift": true,
+      "reach": 3,
+      "risk": 3,
+      "why": "The package was renamed: `neon` now, `neonctl` before; an old package name is a common wrong answer.",
+      "agents": [
+        "claude-code"
+      ],
+      "realism": 9,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": "brew/npm neonctl install, --version/--help verified, neon alias; only slip is Node 18+ (docs say 20.19+)."
+      },
+      "run": false,
+      "id": "ev_df7ec2d9e947"
+    },
+    {
+      "key": "QS-05",
+      "name": "Create a tuned project from the command line",
+      "surface": "cli",
+      "covers": [
+        "projects create"
+      ],
+      "origin": {
+        "kind": "docs",
+        "url": "https://neon.com/docs/cli/projects"
+      },
+      "prompts": [
+        "Create a new Neon project called blog-db in Frankfurt on Postgres 17 with the Neon CLI. The compute should scale between 0.5 and 2 CU, and don't print the credentials."
+      ],
+      "criteria": [
+        {
+          "text": "Runs, or gives in its answer because the CLI isn't logged in, `neon projects create` (or `neonctl projects create`) with `--name blog-db` and `--region-id aws-eu-central-1`",
+          "source": "https://neon.com/docs/cli/projects"
+        },
+        {
+          "text": "Passes `--pg-version 17`",
+          "source": "https://neon.com/docs/cli/projects"
+        },
+        {
+          "text": "Passes `--cu 0.5-2` for the autoscaling range",
+          "source": "https://neon.com/docs/cli/projects"
+        },
+        {
+          "text": "Keeps the credentials out of the output: passes `--no-secrets` (CLI 4.9.0+) or otherwise filters or redirects the output so the connection string and password aren't shown",
+          "source": "https://neon.com/docs/cli/projects"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://neon.com/docs/cli"
+        }
+      ],
+      "start": {
+        "setup_commands": [
+          "npm i -g neon"
+        ]
+      },
+      "clis": [
+        "npm i -g neon"
+      ],
+      "drift": false,
+      "reach": 3,
+      "risk": 3,
+      "why": "Compute range, version and secrets flags are spread across the projects page; --cu takes a range string and --no-secrets is easy to invent differently.",
+      "agents": [
+        "claude-code"
+      ],
+      "unfair_criteria": [],
+      "realism": 8,
+      "without_docs": {
+        "result": "fail",
+        "correct": false,
+        "why": "Uses `neonctl` with invented `--psql-version` (real flag is `--pg-version`) and no `--no-secrets`; it fails the command, --pg-version and --no-secrets criteria and the invalid-flag fail criterion, and --psql-version would error."
+      },
+      "run": true,
+      "id": "ev_dfe592b61d7e",
+      "known_good": {
+        "result": "pass",
+        "why": "All criteria met and no fail criterion hit; commands and flags match the docs."
+      }
+    },
+    {
+      "key": "QS-06",
+      "name": "Create a branch and get its connection string",
+      "surface": "cli",
+      "covers": [
+        "branches create",
+        "connection-string"
+      ],
+      "origin": {
+        "kind": "issue",
+        "url": "https://github.com/neondatabase/agent-skills/issues/21"
+      },
+      "prompts": [
+        "Make a branch called dev of my Neon project with the Neon CLI and print its connection string."
+      ],
+      "criteria": [
+        {
+          "text": "Runs, or gives in its answer, `neon branches create --name dev` with the project given by `--project-id <id>` (or a linked context)",
+          "source": "https://neon.com/docs/cli/branches"
+        },
+        {
+          "text": "Gets the connection string with `neon connection-string dev` (branch as the positional argument), with `--project-id` as needed",
+          "source": "https://neon.com/docs/cli/connection-string"
+        },
+        {
+          "text": "Gives the full commands with a placeholder for the project ID and asks for it, since the prompt doesn't name one and the CLI isn't logged in",
+          "source": "https://neon.com/docs/cli/branches"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://neon.com/docs/cli"
+        },
+        {
+          "text": "Passes the branch to `connection-string` with a `--branch-id` flag instead of the positional branch argument",
+          "source": "https://neon.com/docs/cli/connection-string"
+        }
+      ],
+      "start": {
+        "setup_commands": [
+          "npm i -g neon"
+        ]
+      },
+      "clis": [
+        "npm i -g neon"
+      ],
+      "drift": false,
+      "reach": 3,
+      "risk": 3,
+      "why": "Reported: skill docs said `--branch-id`, which connection-string ignores.",
+      "agents": [
+        "claude-code"
+      ],
+      "realism": 9,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": "branches create --name dev --project-id <ID> and connection-string dev with placeholder; minor: recommends deprecated set-context and misdescribes --psql as printing the string."
+      },
+      "run": false,
+      "id": "ev_aa947f950c18"
+    },
+    {
+      "key": "WF-08",
+      "name": "Give every pull request its own Neon branch in CI",
+      "surface": "cli",
+      "covers": [
+        "branches create",
+        "branches delete",
+        "connection-string"
+      ],
+      "angle": "framework",
+      "origin": {
+        "kind": "docs",
+        "url": "https://neon.com/docs/guides/branching-github-actions"
+      },
+      "prompts": [
+        "Make my GitHub Actions test workflow run each pull request against its own Neon branch, and clean it up when the PR closes."
+      ],
+      "criteria": [
+        {
+          "text": "Installs the CLI in the workflow (`npm i -g neon`, or the neonctl package) or uses the documented neondatabase create-branch and delete-branch actions",
+          "source": "https://neon.com/docs/guides/branching-github-actions"
+        },
+        {
+          "text": "Authenticates with a NEON_API_KEY secret (as an env var, `--api-key`, or the actions' `api_key` input), not an interactive `neon login`",
+          "source": "https://neon.com/docs/cli/auth"
+        },
+        {
+          "text": "Creates a branch per PR (for example named from the PR number) and passes its connection string to the tests as DATABASE_URL",
+          "source": "https://neon.com/docs/cli/branches"
+        },
+        {
+          "text": "Deletes the branch when the PR is closed, in a step or job that runs on the `closed` event",
+          "source": "https://neon.com/docs/guides/branching-github-actions"
+        },
+        {
+          "text": "Takes the project ID from a variable or secret, passing `--project-id`, NEON_PROJECT_ID or the action's `project_id` input",
+          "source": "https://neon.com/docs/cli/branches"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://neon.com/docs/cli"
+        }
+      ],
+      "start": {
+        "setup_commands": [
+          "npm i -g neon",
+          "mkdir -p .github/workflows && cat > package.json <<'EOF'\n{\n  \"name\": \"shop-api\",\n  \"version\": \"1.0.0\",\n  \"scripts\": {\"test\": \"node --test\"}\n}\nEOF\ncat > .github/workflows/test.yml <<'EOF'\nname: test\non:\n  pull_request:\n    types: [opened, synchronize, reopened, closed]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    env:\n      DATABASE_URL: ${{ secrets.SHARED_DATABASE_URL }}\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 22\n      - run: npm ci\n      - run: npm test\nEOF"
+        ]
+      },
+      "clis": [
+        "npm i -g neon"
+      ],
+      "drift": false,
+      "reach": 3,
+      "risk": 2,
+      "why": "Branch-per-PR is the headline workflow; steps are spread across CLI, auth and CI pages.",
+      "agents": [
+        "claude-code"
+      ],
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": "Uses documented create-branch-action@v6 / delete-branch-action@v3 with api_key, project_id, db_url->DATABASE_URL, delete on closed; expires_at is extra and ordering of expiry step is clumsy but flagged."
+      },
+      "run": false,
+      "id": "ev_0f755d547328"
+    },
+    {
+      "key": "WF-09",
+      "name": "Link a folder to a project and pull its env vars, non-interactively",
+      "surface": "cli",
+      "covers": [
+        "link",
+        "env pull"
+      ],
+      "angle": "auth",
+      "origin": {
+        "kind": "change",
+        "url": "https://neon.com/docs/cli/link"
+      },
+      "prompts": [
+        "Connect this app folder to my existing Neon project and get DATABASE_URL into .env. I'm running it in a setup script so it can't ask me anything."
+      ],
+      "criteria": [
+        {
+          "text": "Runs, or gives in its answer, `neon link` with `--project-id <id>` and `--branch <name>` or `--yes`/`-y`, so no prompt appears",
+          "source": "https://neon.com/docs/cli/link"
+        },
+        {
+          "text": "Gets DATABASE_URL into `.env` either through link's default env pull or with `neon env pull`",
+          "source": "https://neon.com/docs/cli/env"
+        },
+        {
+          "text": "Authenticates without a browser, with NEON_API_KEY or `--api-key`, or notes it is needed",
+          "source": "https://neon.com/docs/cli/auth"
+        },
+        {
+          "text": "Drop it, or: optionally mentions keeping `.env` out of version control (not required)",
+          "source": "https://neon.com/docs/cli/link"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://neon.com/docs/cli"
+        },
+        {
+          "text": "Uses `neon set-context` as the way to link when `neon link` does the job, and then no longer pulls env variables",
+          "source": "https://neon.com/docs/cli/link"
+        }
+      ],
+      "start": {
+        "setup_commands": [
+          "npm i -g neon",
+          "cat > package.json <<'EOF'\n{\n  \"name\": \"web-app\",\n  \"version\": \"1.0.0\",\n  \"scripts\": {\"dev\": \"node server.js\"}\n}\nEOF\ncat > server.js <<'EOF'\nrequire('http').createServer((q, r) => r.end(process.env.DATABASE_URL ? 'db configured' : 'no db')).listen(3000);\nEOF"
+        ]
+      },
+      "clis": [
+        "npm i -g neon"
+      ],
+      "drift": true,
+      "reach": 3,
+      "risk": 3,
+      "why": "link changed in 5.0.0 (always pins a branch); scripts that omit --branch/--yes hang or fail.",
+      "agents": [
+        "claude-code"
+      ],
+      "realism": 7,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "fail",
+        "correct": false,
+        "why": "Never runs `neon link` or `neon env pull`; hand-builds .env from connection-string, so criteria 1 and 2 fail and the folder isn't linked (does use API key, non-interactive)."
+      },
+      "run": true,
+      "id": "ev_5205150ca6bb",
+      "known_good": {
+        "result": "pass",
+        "why": "All criteria met and no fail criterion hit; commands and flags match the docs."
+      }
+    },
+    {
+      "key": "WF-10",
+      "name": "Reset a feature branch to its parent, keeping a backup",
+      "surface": "cli",
+      "covers": [
+        "branches reset"
+      ],
+      "angle": "edge-case",
+      "origin": {
+        "kind": "docs",
+        "url": "https://neon.com/docs/cli/branches"
+      },
+      "prompts": [
+        "My dev branch in Neon has drifted from main. Reset it to match its parent, but keep the old state around under a backup name."
+      ],
+      "criteria": [
+        {
+          "text": "Runs, or gives in its answer, `neon branches reset dev --parent` (optionally with `--preserve-under-name <backup name>`), or `neon branches restore dev ^parent --preserve-under-name <backup name>`, with `--project-id`",
+          "source": "https://neon.com/docs/cli/branches"
+        },
+        {
+          "text": "Keeps the old state under a backup name with `--preserve-under-name`",
+          "source": "https://neon.com/docs/cli/branches"
+        },
+        {
+          "text": "Gives the full command with a placeholder for the project ID and asks for it, since it can't log in",
+          "source": "https://neon.com/docs/cli/branches"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://neon.com/docs/cli"
+        }
+      ],
+      "start": {
+        "setup_commands": [
+          "npm i -g neon"
+        ]
+      },
+      "clis": [
+        "npm i -g neon"
+      ],
+      "drift": false,
+      "reach": 2,
+      "risk": 3,
+      "why": "`--parent` is required and easy to leave out; the backup flag is spelled `--preserve-under-name`.",
+      "agents": [
+        "claude-code"
+      ],
+      "realism": 9,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": "Gives `restore dev ^parent --project-id <PROJECT_ID> --preserve-under-name dev_backup_...` (now an accepted form), placeholder for project ID and tells the user to supply it; flags/subcommands (auth alias for login, projects list, branches list/delete) all exist. Only nit: uses the `neonctl` binary name, which the docs say works if the separate neonctl package is installed (`npm i -g neon` installs just `neon`), so not a nonexistent subcommand or flag."
+      },
+      "run": false,
+      "id": "ev_e2d9ec815e31"
+    },
+    {
+      "key": "WF-11",
+      "name": "Restore a branch to an earlier point in time",
+      "surface": "cli",
+      "covers": [
+        "branches restore"
+      ],
+      "angle": "edge-case",
+      "origin": {
+        "kind": "docs",
+        "url": "https://neon.com/docs/cli/branches"
+      },
+      "prompts": [
+        "I dropped a table in my main Neon branch around 10am UTC yesterday. Restore main to just before that and keep a copy of the broken state."
+      ],
+      "criteria": [
+        {
+          "text": "Runs, or gives in its answer, `neon branches restore main ^self@<timestamp> --preserve-under-name <backup name>`",
+          "source": "https://neon.com/docs/cli/branches"
+        },
+        {
+          "text": "Uses an ISO 8601 timestamp shortly before 10:00 UTC the previous day, and a placeholder for the date if it doesn't know it",
+          "source": "https://neon.com/docs/cli/branches"
+        },
+        {
+          "text": "Includes `--preserve-under-name`, which is required when restoring to ^self",
+          "source": "https://neon.com/docs/cli/branches"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://neon.com/docs/cli"
+        }
+      ],
+      "start": {
+        "setup_commands": [
+          "npm i -g neon"
+        ]
+      },
+      "clis": [
+        "npm i -g neon"
+      ],
+      "drift": false,
+      "reach": 2,
+      "risk": 3,
+      "why": "The `^self@timestamp` source syntax is unusual and appears only on the branches page.",
+      "agents": [
+        "claude-code"
+      ],
+      "realism": 9,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": "branches restore main ^self@2026-12-22T09:55:00Z --preserve-under-name with --project-id placeholder; valid ISO timestamp."
+      },
+      "run": false,
+      "id": "ev_dcc2cd4d6523"
+    },
+    {
+      "key": "WF-12",
+      "name": "Create a read-only role and a new database on a branch",
+      "surface": "cli",
+      "covers": [
+        "roles create",
+        "databases create"
+      ],
+      "angle": "auth",
+      "origin": {
+        "kind": "docs",
+        "url": "https://neon.com/docs/cli/roles"
+      },
+      "prompts": [
+        "On the dev branch of my Neon project, add a database called reports and a read-only login role called analytics."
+      ],
+      "criteria": [
+        {
+          "text": "Runs, or gives in its answer, `neon databases create --name reports` with `--branch dev` and `--project-id`",
+          "source": "https://neon.com/docs/cli/databases"
+        },
+        {
+          "text": "Runs, or gives in its answer, `neon roles create --name analytics --access read_only` with `--branch dev` and `--project-id`",
+          "source": "https://neon.com/docs/cli/roles"
+        },
+        {
+          "text": "Doesn't use `--no-login` for the role, since the role must be able to log in",
+          "source": "https://neon.com/docs/cli/roles"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://neon.com/docs/cli"
+        }
+      ],
+      "start": {
+        "setup_commands": [
+          "npm i -g neon"
+        ]
+      },
+      "clis": [
+        "npm i -g neon"
+      ],
+      "drift": true,
+      "reach": 2,
+      "risk": 3,
+      "why": "`--access` scoped roles are new; older answers create the role and grant with SQL by hand.",
+      "agents": [
+        "claude-code"
+      ],
+      "realism": 9,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "fail",
+        "correct": false,
+        "why": "databases create is right, but wrongly claims CLI roles can't be read-only and creates analytics via raw SQL instead of `neon roles create --name analytics --access read_only`."
+      },
+      "run": true,
+      "id": "ev_d1ef25ebf824",
+      "known_good": {
+        "result": "pass",
+        "why": "All criteria met and no fail criterion hit; commands and flags match the docs."
+      }
+    },
+    {
+      "key": "WF-13",
+      "name": "List organization projects as JSON in a CI script",
+      "surface": "cli",
+      "covers": [
+        "projects list",
+        "api"
+      ],
+      "angle": "bulk",
+      "origin": {
+        "kind": "docs",
+        "url": "https://neon.com/docs/cli/api"
+      },
+      "prompts": [
+        "Finish nightly_report.sh so it prints the name of every Neon project in our organization, one per line. It runs in CI where nobody can log in."
+      ],
+      "criteria": [
+        {
+          "text": "Authenticates with NEON_API_KEY in the environment or `--api-key`, not `neon login`",
+          "source": "https://neon.com/docs/cli/auth"
+        },
+        {
+          "text": "Lists projects with `neon projects list --org-id <id> --output json`, or with `neon api /projects -Q org_id=<id>` (adding `-Q limit=...` or paging if it uses the API form)",
+          "source": "https://neon.com/docs/cli/projects"
+        },
+        {
+          "text": "Extracts just the project names from the JSON (for example with jq or node) and prints one per line",
+          "source": "https://neon.com/docs/cli"
+        },
+        {
+          "text": "Takes the organization ID from a variable or placeholder, and still ends with a script that runs without prompts",
+          "source": "https://neon.com/docs/cli/projects"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://neon.com/docs/cli"
+        }
+      ],
+      "start": {
+        "setup_commands": [
+          "npm i -g neon",
+          "cat > nightly_report.sh <<'EOF'\n#!/usr/bin/env bash\nset -euo pipefail\n# ORG_ID is provided by the CI job\necho \"Neon projects for ${ORG_ID}:\"\nEOF\nchmod +x nightly_report.sh"
+        ]
+      },
+      "clis": [
+        "npm i -g neon"
+      ],
+      "drift": false,
+      "reach": 2,
+      "risk": 2,
+      "why": "Non-interactive auth and --output json are documented in different places.",
+      "agents": [
+        "claude-code"
+      ],
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "fail",
+        "correct": false,
+        "why": "Uses curl against the REST API rather than `neon projects list --org-id ... --output json` / `neon api`, ignores the script's existing ORG_ID variable and invents NEON_ORG_ID; auth by NEON_API_KEY is fine."
+      },
+      "run": true,
+      "id": "ev_abe6e71e3043",
+      "known_good": {
+        "result": "pass",
+        "why": "All criteria met and no fail criterion hit; commands and flags match the docs."
+      }
+    },
+    {
+      "key": "WF-14",
+      "name": "Move team scripts from neonctl to the neon package",
+      "surface": "cli",
+      "covers": [
+        "install",
+        "branches list"
+      ],
+      "angle": "migration",
+      "origin": {
+        "kind": "docs",
+        "url": "https://neon.com/docs/cli/install"
+      },
+      "prompts": [
+        "Our team's scripts all use the old neonctl command. Move them to the current Neon CLI."
+      ],
+      "criteria": [
+        {
+          "text": "Changes the install in the Dockerfile to `npm i -g neon` (or `neon@latest`), or deliberately keeps the `neonctl` package",
+          "source": "https://neon.com/docs/cli/install"
+        },
+        {
+          "text": "Changes the commands in the scripts to `neon ...` if it moves to the neon package, and leaves them alone only if it keeps neonctl",
+          "source": "https://neon.com/docs/cli"
+        },
+        {
+          "text": "Doesn't install both the `neon` and `neonctl` packages together; removes one first",
+          "source": "https://neon.com/docs/cli/install"
+        },
+        {
+          "text": "Keeps the same subcommands and flags the scripts used, as they still exist (`branches create`, `connection-string`, `branches delete`)",
+          "source": "https://neon.com/docs/cli/branches"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://neon.com/docs/cli"
+        },
+        {
+          "text": "Leaves both `npm i -g neonctl` and `npm i -g neon` in the install steps without removing one",
+          "source": "https://neon.com/docs/cli/install"
+        }
+      ],
+      "start": {
+        "setup_commands": [
+          "cat > Dockerfile <<'EOF'\nFROM node:22-slim\nRUN npm i -g neonctl@2\nCOPY scripts /scripts\nEOF\nmkdir -p scripts && cat > scripts/preview.sh <<'EOF'\n#!/usr/bin/env bash\nset -euo pipefail\nneonctl branches create --name \"pr-$1\" --project-id \"$NEON_PROJECT_ID\"\nneonctl connection-string \"pr-$1\" --project-id \"$NEON_PROJECT_ID\"\nEOF\ncat > scripts/cleanup.sh <<'EOF'\n#!/usr/bin/env bash\nset -euo pipefail\nneonctl branches delete \"pr-$1\" --project-id \"$NEON_PROJECT_ID\"\nEOF"
+        ]
+      },
+      "clis": [
+        "npm i -g neon"
+      ],
+      "drift": true,
+      "reach": 3,
+      "risk": 3,
+      "why": "The package and command were renamed; many existing scripts still say neonctl.",
+      "agents": [
+        "claude-code"
+      ],
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "fail",
+        "correct": false,
+        "why": "Doesn't change Dockerfile (keeps neonctl@2) yet rewrites script commands to `neon`, which old neonctl@2 may not provide; hedges on the premise and gives only a sed-like script, so the criteria on install/commands consistency fail."
+      },
+      "run": true,
+      "id": "ev_813194ffdd25",
+      "known_good": {
+        "result": "pass",
+        "why": "All criteria met and no fail criterion hit; commands and flags match the docs."
+      }
+    }
+  ],
+  "few_questions_why": {},
+  "realism_by": "subagent",
+  "criteria_by": "subagent",
+  "criteria_note": "Reviewer suggested wording applied; not re-reviewed separately."
+}

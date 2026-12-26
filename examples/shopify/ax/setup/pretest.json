@@ -1,0 +1,226 @@
+{
+  "setup": {
+    "QS-03": {
+      "id": "8393ba75c65d3a53",
+      "ok": true,
+      "files": {
+        "query.graphql": "query {\n  products(first: 5) {\n    edges {\n      node {\n        id\n        title\n        vendorName\n        price\n      }\n    }\n  }\n}\n"
+      }
+    },
+    "WF-01": {
+      "id": "cbbcb77c46b42e29",
+      "ok": true,
+      "files": {
+        "theme/config/settings_data.json": "{\"current\": {}}\n",
+        "theme/config/settings_schema.json": "[{\"name\": \"theme_info\", \"theme_name\": \"Mini\", \"theme_version\": \"1.0.0\", \"theme_author\": \"Dev\"}]\n",
+        "theme/layout/theme.liquid": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <title>{{ page_title }}</title>\n  {{ content_for_header }}\n</head>\n<body>\n  {% sections \"header-group\" %}\n  {{ content_for_layout }}\n</body>\n</html>\n",
+        "theme/locales/en.default.json": "{}\n",
+        "theme/sections/header-group.json": "{\"name\": \"Header group\", \"type\": \"header\", \"sections\": {\"header\": {\"type\": \"header\"}}, \"order\": [\"header\"]}\n",
+        "theme/sections/header.liquid": "{% schema %}\n{\"name\": \"Header\", \"settings\": []}\n{% endschema %}\n<header>{{ shop.name }}</header>\n",
+        "theme/sections/main-index.liquid": "{% schema %}\n{\"name\": \"Main\", \"settings\": []}\n{% endschema %}\n<main>Welcome</main>\n",
+        "theme/templates/index.json": "{\"sections\": {\"main\": {\"type\": \"main-index\"}}, \"order\": [\"main\"]}\n"
+      }
+    },
+    "WF-02": {
+      "id": "e92dc14c227627c0",
+      "ok": true,
+      "files": {
+        "createProduct.js": "const query = `\nmutation {\n  productCreate(input: {\n    title: \"Classic T-Shirt\",\n    variants: [\n      { title: \"Small\", price: \"19.00\" },\n      { title: \"Large\", price: \"21.00\" }\n    ]\n  }) {\n    product { id }\n    userErrors { field message }\n  }\n}`;\n\nasync function run(shop, token) {\n  const r = await fetch(`https://${shop}/admin/api/2026-10/graphql.json`, {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\", \"X-Shopify-Access-Token\": token },\n    body: JSON.stringify({ query }),\n  });\n  console.log(await r.json());\n}\n\nrun(process.env.SHOP, process.env.TOKEN);\n"
+      }
+    }
+  },
+  "answers": {
+    "QS-01": {
+      "id": "168db7952dcfd8e9",
+      "prompt": "3d813dbfb318bda7",
+      "agent": "claude-code",
+      "surface": "mcp",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "QS-02": {
+      "id": "29d455d4e3ecb110",
+      "prompt": "fef03cf0e560aba1",
+      "agent": "claude-code",
+      "surface": "mcp",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "QS-03": {
+      "id": "8da4a637bad4599a",
+      "prompt": "fb2eb952bbc87347",
+      "agent": "claude-code",
+      "surface": "mcp",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-01": {
+      "id": "a1752d2c4a35f5b3",
+      "prompt": "d70c7009183fedae",
+      "agent": "claude-code",
+      "surface": "mcp",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-02": {
+      "id": "c6e45b269b37bdcf",
+      "prompt": "7542601c989e5c75",
+      "agent": "claude-code",
+      "surface": "mcp",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-03": {
+      "id": "fbc6e1bc13b550d1",
+      "prompt": "548efa23ae1ef866",
+      "agent": "claude-code",
+      "surface": "mcp",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-04": {
+      "id": "8857c07170ee8368",
+      "prompt": "fc136ac2ad719687",
+      "agent": "claude-code",
+      "surface": "mcp",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-05": {
+      "id": "596aa2d1c4b69434",
+      "prompt": "caa4ddce5aa3a93b",
+      "agent": "claude-code",
+      "surface": "mcp",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "QS-04": {
+      "id": "d888f76e4e64a3c9",
+      "prompt": "f9037876c0e63c25",
+      "agent": "claude-code",
+      "surface": "docs",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "QS-05": {
+      "id": "d6fbc25ef26b2dfa",
+      "prompt": "348da668dec60e67",
+      "agent": "claude-code",
+      "surface": "docs",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "QS-06": {
+      "id": "20434d6b0a1673d8",
+      "prompt": "1faf7bc87a1b2d49",
+      "agent": "claude-code",
+      "surface": "docs",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-06": {
+      "id": "d273651a8eccadc3",
+      "prompt": "2132ed9141f2488c",
+      "agent": "claude-code",
+      "surface": "docs",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-07": {
+      "id": "610853b94676d43c",
+      "prompt": "a220d2894bc80109",
+      "agent": "claude-code",
+      "surface": "docs",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-08": {
+      "id": "9801e4909dc5ebe9",
+      "prompt": "d2817254eb11dfbb",
+      "agent": "claude-code",
+      "surface": "docs",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-09": {
+      "id": "3f7276bef4156ef3",
+      "prompt": "fd83708aa1042cee",
+      "agent": "claude-code",
+      "surface": "docs",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    }
+  },
+  "grades": {
+    "QS-01": {
+      "without_docs": "ecb6f0746c566f6d",
+      "known_good": "abe8b4f0cca00ba1"
+    },
+    "QS-02": {
+      "without_docs": "2e31b2171c5fdb05",
+      "known_good": "4067202790eeb768"
+    },
+    "QS-03": {
+      "without_docs": "928324652f02b25b",
+      "known_good": "fb6e9b00e7c1fd24"
+    },
+    "WF-01": {
+      "without_docs": "cc58e91097f5bbd0"
+    },
+    "WF-02": {
+      "without_docs": "c122af245370c74c",
+      "known_good": "a98fd28c7e25f79a"
+    },
+    "WF-03": {
+      "without_docs": "a5ddde95307e108b",
+      "known_good": "be8f878584ae934b"
+    },
+    "WF-04": {
+      "without_docs": "0becb6208204aa68"
+    },
+    "WF-05": {
+      "without_docs": "f08d2ea733b01325"
+    },
+    "QS-04": {
+      "without_docs": "5cc3870423c4a8ef",
+      "known_good": "cddb2fd54cf402c5"
+    },
+    "QS-05": {
+      "without_docs": "bfbe4a88c42461d5"
+    },
+    "QS-06": {
+      "without_docs": "06ad112a1c8d9584",
+      "known_good": "046b9beeeb3ed21a"
+    },
+    "WF-06": {
+      "without_docs": "db3ccfaadab78539",
+      "known_good": "f1bb092a650edbfb"
+    },
+    "WF-07": {
+      "without_docs": "249e309055f06681",
+      "known_good": "5ae3fdf6ed47c4d1"
+    },
+    "WF-08": {
+      "without_docs": "fcec43b4923ca969",
+      "known_good": "b4aeda7b3489c65f"
+    },
+    "WF-09": {
+      "without_docs": "80cb24648a468f1b"
+    }
+  }
+}
