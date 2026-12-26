@@ -1,0 +1,16 @@
+{
+  "name": "Trigger.dev", "aliases": ["Trigger", "trigger.dev"], "domain": "trigger.dev",
+  "docs_url": "https://trigger.dev/docs",
+  "description": "Open source platform to build and run durable background tasks, workflows and AI agents in TypeScript",
+  "check_mode": "full", "surfaces": ["sdk", "cli"],
+  "competitors": [
+    {"name": "Inngest", "domain": "inngest.com"},
+    {"name": "Temporal", "domain": "temporal.io"},
+    {"name": "BullMQ", "domain": "bullmq.io"},
+    {"name": "Hatchet", "domain": "hatchet.run"}
+  ],
+  "agents": ["claude-code"],
+  "models": {"claude-code": "claude-sonnet-5-5"},
+  "runners": {"claude-code": "cli"},
+  "auto": {"reply": "Yes to auto mode, with a limit of 40 runs. Use claude-sonnet-5-5 as the model. Trying the setup commands on this machine and asking the prompts without the web is fine.", "max_runs": 40, "agreed_at": "2026-12-23T03:10:00Z"}
+}

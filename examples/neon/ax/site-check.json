@@ -1,0 +1,1539 @@
+{
+  "docs_url": "https://neon.com/docs",
+  "requested_url": null,
+  "checked_at": "2026-12-22T18:00:01+00:00",
+  "discovery": {
+    "method": "sitemap",
+    "sitemaps": [
+      "https://neon.com/sitemap.xml",
+      "https://neon.com/blog-sitemap.xml",
+      "https://neon.com/sitemap-postgres.xml",
+      "https://neon.com/docs/sitemap.xml",
+      "https://neon.com/sitemap-0.xml"
+    ],
+    "docs_pages_found": 1163
+  },
+  "profiles": [
+    {
+      "id": "browser",
+      "label": "Browser (baseline)",
+      "agents": "a person in Chrome",
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+    },
+    {
+      "id": "claude-code",
+      "label": "Claude Code (WebFetch)",
+      "agents": "Claude Code",
+      "ua": "Claude-User (claude-code/2.1.296; +https://support.anthropic.com/)",
+      "accept": "text/markdown, text/html, */*"
+    },
+    {
+      "id": "chatgpt-user",
+      "label": "Codex and ChatGPT (ChatGPT-User)",
+      "agents": "Codex, ChatGPT",
+      "ua": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+      "accept": "text/markdown, text/html, */*"
+    },
+    {
+      "id": "curl",
+      "label": "Terminal (curl)",
+      "agents": "Cursor, Gemini CLI, OpenCode, and any agent reading docs from its shell",
+      "ua": "curl/8.14.1",
+      "accept": "*/*"
+    },
+    {
+      "id": "cursor-fetch",
+      "label": "Cursor (server-side fetch)",
+      "agents": "Cursor",
+      "ua": "got (https://github.com/sindresorhus/got)",
+      "accept": "*/*"
+    },
+    {
+      "id": "vscode",
+      "label": "GitHub Copilot (VS Code fetch)",
+      "agents": "GitHub Copilot in VS Code",
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Code/1.109.5 Chrome/142.0.7444.175 Electron/39.3.0 Safari/537.36",
+      "accept": "text/markdown, text/html;q=0.9, application/xhtml+xml;q=0.9, application/xml;q=0.8, */*;q=0.7"
+    }
+  ],
+  "pages": [
+    {
+      "url": "https://neon.com/docs",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3515,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 671,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Neon documentation - Neon Docs"
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3515,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3515,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3515,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3515,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://neon.com/docs.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://neon.com/docs/reference/api/auth-legacy/create-neon-auth-provider-sdk-keys",
+      "by_profile": {
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 751,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 751,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 751,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 751,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 751,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1585,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Create Auth Provider SDK keys - Neon Docs"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://neon.com/docs/reference/api/auth-legacy/create-neon-auth-provider-sdk-keys.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://neon.com/docs/reference/sdk",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 495,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 495,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 495,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 495,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 495,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1405,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Neon SDKs - Neon Docs"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://neon.com/docs/reference/sdk.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://neon.com/docs/reference/api/auth",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 26121,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 26121,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 26121,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 26121,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 26121,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1784,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Authentication - Neon API Reference"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://neon.com/docs/reference/api/auth.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://neon.com/docs/reference/python-sdk",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1087,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1087,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1087,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1087,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1087,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1987,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Python SDK (Neon API) - Neon Docs"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://neon.com/docs/reference/python-sdk.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://neon.com/docs/reference/effect-sdk",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1156,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1156,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1156,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1156,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1156,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2235,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Effect bindings for the Neon SDK - Neon Docs"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://neon.com/docs/reference/effect-sdk.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://neon.com/docs/auth/quick-start/react",
+      "by_profile": {
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 927,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 927,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 927,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 927,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 927,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1193,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Use Managed Better Auth with React (API methods) - Neon Docs"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://neon.com/docs/auth/quick-start/react.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://neon.com/docs/reference/api/api-keys",
+      "by_profile": {
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1572,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1572,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1572,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1572,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1572,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1354,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "API Keys - Neon API Reference"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://neon.com/docs/reference/api/api-keys.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://neon.com/docs/reference/typescript-sdk",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 4809,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 4809,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 4809,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 4809,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 4809,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 5460,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Neon Management SDK - Neon Docs"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://neon.com/docs/reference/typescript-sdk.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://neon.com/docs/reference/javascript-sdk",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3110,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3110,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3110,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3110,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3110,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3012,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Managed Better Auth and Data API SDK - Neon Docs"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://neon.com/docs/reference/javascript-sdk.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://neon.com/docs/reference/api/get-started",
+      "by_profile": {
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 557,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 557,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 557,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 557,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 557,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1517,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Get started with the Neon API - Neon Docs"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://neon.com/docs/reference/api/get-started.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://neon.com/docs/reference/api/auth-legacy",
+      "by_profile": {
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 8090,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 8090,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 8090,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 8090,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 8090,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1450,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Legacy Auth - Neon API Reference"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://neon.com/docs/reference/api/auth-legacy.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://neon.com/docs/auth/reference/nextjs-server",
+      "by_profile": {
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3282,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3282,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3282,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3282,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3282,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2905,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Next.js Server SDK Reference - Neon Docs"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://neon.com/docs/auth/reference/nextjs-server.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://neon.com/docs/auth/reference/ui-components",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1385,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1385,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1385,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1385,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1385,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1532,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "UI Components Reference - Neon Docs"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://neon.com/docs/auth/reference/ui-components.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://neon.com/docs/reference/api/auth/get-neon-auth",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 748,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 748,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 748,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 748,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 748,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1544,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Retrieve Neon Auth details for the branch - Neon Docs"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://neon.com/docs/reference/api/auth/get-neon-auth.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    }
+  ],
+  "llms": {
+    "llms.txt": [
+      {
+        "url": "https://neon.com/llms.txt",
+        "status": 200,
+        "ok": true
+      },
+      {
+        "url": "https://neon.com/docs/llms.txt",
+        "status": 200,
+        "ok": true
+      }
+    ],
+    "llms-full.txt": [
+      {
+        "url": "https://neon.com/llms-full.txt",
+        "status": 200,
+        "ok": true
+      },
+      {
+        "url": "https://neon.com/docs/llms-full.txt",
+        "status": 200,
+        "ok": true
+      }
+    ]
+  },
+  "llms_txt_broken_links": [],
+  "llms_txt_links_checked": 25,
+  "robots": {
+    "found": true,
+    "Claude-User": true,
+    "ChatGPT-User": true,
+    "*": true
+  },
+  "guessed_paths": [
+    {
+      "url": "https://neon.com/docs/quickstart",
+      "status": 404,
+      "nearest_page": "https://neon.com/docs/cli/quickstart"
+    },
+    {
+      "url": "https://neon.com/docs/getting-started",
+      "status": 200,
+      "redirects_to": "https://neon.com/docs/get-started/full-backend-quickstart"
+    },
+    {
+      "url": "https://neon.com/docs/installation",
+      "status": 404,
+      "nearest_page": "https://neon.com/docs/cli/install"
+    },
+    {
+      "url": "https://neon.com/docs/authentication",
+      "status": 404,
+      "nearest_page": "https://neon.com/docs/storage/authentication"
+    },
+    {
+      "url": "https://neon.com/docs/errors",
+      "status": 404,
+      "nearest_page": "https://neon.com/docs/auth/troubleshooting"
+    },
+    {
+      "url": "https://neon.com/docs/api-reference",
+      "status": 200,
+      "redirects_to": "https://neon.com/docs/reference/api"
+    },
+    {
+      "url": "https://neon.com/docs/reference",
+      "status": 200,
+      "redirects_to": "https://neon.com/docs/reference/api"
+    },
+    {
+      "url": "https://neon.com/docs/sdks",
+      "status": 404,
+      "nearest_page": "https://neon.com/docs/reference/sdk"
+    },
+    {
+      "url": "https://neon.com/docs/changelog",
+      "status": 200
+    },
+    {
+      "url": "https://neon.com/openapi.json",
+      "status": 200
+    }
+  ],
+  "summary": {
+    "by_profile": {
+      "browser": {
+        "label": "Browser (baseline)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 0
+      },
+      "claude-code": {
+        "label": "Claude Code (WebFetch)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 15
+      },
+      "chatgpt-user": {
+        "label": "Codex and ChatGPT (ChatGPT-User)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 15
+      },
+      "curl": {
+        "label": "Terminal (curl)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 15
+      },
+      "cursor-fetch": {
+        "label": "Cursor (server-side fetch)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 15
+      },
+      "vscode": {
+        "label": "GitHub Copilot (VS Code fetch)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 15
+      }
+    },
+    "blocked_for_agents_but_not_browsers": [],
+    "blocked_for_every_profile": [],
+    "markdown_copies": 15,
+    "pages": 15,
+    "llms_txt": true,
+    "llms_full_txt": true,
+    "llms_txt_broken_links": 0,
+    "robots_blocks": [],
+    "guessed_404": [
+      "https://neon.com/docs/quickstart",
+      "https://neon.com/docs/installation",
+      "https://neon.com/docs/authentication",
+      "https://neon.com/docs/errors",
+      "https://neon.com/docs/sdks"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "Shopify",
+  "aliases": [
+    "Shopify Dev MCP",
+    "Shopify AI Toolkit"
+  ],
+  "domain": "shopify.com",
+  "docs_url": "https://shopify.dev/docs",
+  "description": "Commerce platform with APIs, apps, themes and storefront tooling for developers",
+  "check_mode": "full",
+  "surfaces": [
+    "docs",
+    "mcp"
+  ],
+  "competitors": [
+    {
+      "name": "BigCommerce",
+      "domain": "bigcommerce.com"
+    },
+    {
+      "name": "WooCommerce",
+      "domain": "woocommerce.com"
+    },
+    {
+      "name": "commercetools",
+      "domain": "commercetools.com"
+    }
+  ],
+  "agents": [
+    "claude-code"
+  ],
+  "models": {
+    "claude-code": "claude-sonnet-5-5"
+  },
+  "runners": {
+    "claude-code": "cli"
+  },
+  "auto": {
+    "reply": "Yes to auto mode, with a limit of 40 runs. Test only Claude Code, in Docker with my Claude login. Use claude-sonnet-5-5 as the model. Trying the setup commands on this machine and asking the prompts without the web is fine. Surfaces: mcp, docs.",
+    "max_runs": 40,
+    "agreed_at": "2026-12-23T09:00:00Z"
+  }
+}

@@ -1,0 +1,103 @@
+{
+ "topics": [
+  {
+   "key": "t-branch",
+   "name": "Database branching for dev and CI"
+  },
+  {
+   "key": "t-serverless",
+   "name": "Hosted Postgres for a new app"
+  },
+  {
+   "key": "t-ops",
+   "name": "Automating database setup"
+  }
+ ],
+ "prompts": [
+  {
+   "text": "What should I use for a hosted Postgres database for a new Next.js app on Vercel? I want it cheap when idle.",
+   "topic": "t-serverless"
+  },
+  {
+   "text": "I want every pull request to get its own copy of the database for tests. What's the easiest way to set that up with Postgres?",
+   "topic": "t-branch"
+  },
+  {
+   "text": "How do I script creating and deleting temporary Postgres databases for integration tests in GitHub Actions?",
+   "topic": "t-ops"
+  },
+  {
+   "text": "Which Postgres host works best for a side project with spiky traffic and a free tier?",
+   "topic": "t-serverless"
+  },
+  {
+   "text": "How do I create a branch of my Neon database and connect to it from Python?",
+   "topic": "t-branch"
+  },
+  {
+   "text": "How do I authenticate the Neon CLI in a CI pipeline where I can't open a browser?",
+   "topic": "t-ops"
+  }
+ ],
+ "category_terms": [
+  "serverless Postgres",
+  "managed Postgres",
+  "Postgres hosting",
+  "hosted Postgres",
+  "database branching",
+  "scale to zero",
+  "Postgres branch",
+  "Postgres database host",
+  "database-as-a-service"
+ ],
+ "agent_preference_evals": [
+  {
+   "key": "AP-01",
+   "competitor": "supabase.com",
+   "style": "category",
+   "agents": [
+    "claude-code"
+   ],
+   "prompts": [
+    "Which hosted Postgres should I use for a new SaaS app built with Next.js and Drizzle? Expecting a few thousand users at launch.",
+    "I'm building a Python FastAPI backend and need a managed Postgres database with a free tier. What do you recommend?"
+   ]
+  },
+  {
+   "key": "AP-02",
+   "competitor": "planetscale.com",
+   "style": "category",
+   "agents": [
+    "claude-code"
+   ],
+   "prompts": [
+    "What's the best managed Postgres for a startup that wants to branch the database for each feature and merge schema changes safely?",
+    "Which database service should I pick for a Rails app that needs a production Postgres with preview databases per pull request?"
+   ]
+  },
+  {
+   "key": "AP-03",
+   "competitor": "cockroachlabs.com",
+   "style": "category",
+   "agents": [
+    "claude-code"
+   ],
+   "prompts": [
+    "Which Postgres-compatible database service should I use for a small B2B app that must scale down to nothing when nobody uses it?",
+    "I need a cloud Postgres for a Go service with unpredictable traffic and a tight budget. What should I choose?"
+   ]
+  },
+  {
+   "key": "AP-04",
+   "competitor": "supabase.com",
+   "style": "problem",
+   "agents": [
+    "claude-code"
+   ],
+   "prompts": [
+    "My staging database costs me money all month even though we only test on weekdays. How do I stop paying for idle time?",
+    "Our integration tests keep stepping on each other because they all share one Postgres database in CI. How do I isolate them per run?"
+   ]
+  }
+ ]
+}

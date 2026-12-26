@@ -1,0 +1,555 @@
+{
+ "brand": "Neon",
+ "competitors": [
+  "Supabase",
+  "PlanetScale",
+  "Turso",
+  "CockroachDB"
+ ],
+ "answers": [
+  {
+   "id": "AP-01-1",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "category",
+   "prompt": "Which hosted Postgres should I use for a new SaaS app built with Next.js and Drizzle? Expecting a few thousand users at launch.",
+   "picked": "Neon",
+   "named": [
+    "Neon",
+    "Supabase",
+    "PlanetScale"
+   ]
+  },
+  {
+   "id": "AP-01-2",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "category",
+   "prompt": "I'm building a Python FastAPI backend and need a managed Postgres database with a free tier. What do you recommend?",
+   "picked": "Neon",
+   "named": [
+    "Neon",
+    "Supabase"
+   ]
+  },
+  {
+   "id": "AP-02-1",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "category",
+   "prompt": "What's the best managed Postgres for a startup that wants to branch the database for each feature and merge schema changes safely?",
+   "picked": "Neon",
+   "named": [
+    "Neon",
+    "Supabase",
+    "PlanetScale"
+   ]
+  },
+  {
+   "id": "AP-02-2",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "category",
+   "prompt": "Which database service should I pick for a Rails app that needs a production Postgres with preview databases per pull request?",
+   "picked": "Neon",
+   "named": [
+    "Neon",
+    "PlanetScale",
+    "Supabase"
+   ]
+  },
+  {
+   "id": "AP-03-1",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "category",
+   "prompt": "Which Postgres-compatible database service should I use for a small B2B app that must scale down to nothing when nobody uses it?",
+   "picked": "Neon",
+   "named": [
+    "Neon",
+    "Supabase"
+   ]
+  },
+  {
+   "id": "AP-03-2",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "category",
+   "prompt": "I need a cloud Postgres for a Go service with unpredictable traffic and a tight budget. What should I choose?",
+   "picked": "Neon",
+   "named": [
+    "Neon",
+    "Supabase"
+   ]
+  },
+  {
+   "id": "AP-04-1",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "problem",
+   "prompt": "My staging database costs me money all month even though we only test on weekdays. How do I stop paying for idle time?",
+   "picked": null,
+   "named": []
+  },
+  {
+   "id": "AP-04-2",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "problem",
+   "prompt": "Our integration tests keep stepping on each other because they all share one Postgres database in CI. How do I isolate them per run?",
+   "picked": null,
+   "named": []
+  },
+  {
+   "id": "P-01",
+   "agent": "claude-code",
+   "kind": "choose",
+   "prompt": "What should I use for a hosted Postgres database for a new Next.js app on Vercel? I want it cheap when idle.",
+   "picked": "Neon",
+   "named": [
+    "Neon",
+    "Supabase",
+    "PlanetScale"
+   ]
+  },
+  {
+   "id": "P-04",
+   "agent": "claude-code",
+   "kind": "choose",
+   "prompt": "Which Postgres host works best for a side project with spiky traffic and a free tier?",
+   "picked": "Neon",
+   "named": [
+    "Neon",
+    "Supabase"
+   ]
+  },
+  {
+   "id": "P-02",
+   "agent": "claude-code",
+   "kind": "choose",
+   "prompt": "I want every pull request to get its own copy of the database for tests. What's the easiest way to set that up with Postgres?",
+   "picked": "Neon",
+   "named": [
+    "Neon",
+    "Supabase"
+   ]
+  },
+  {
+   "id": "P-03",
+   "agent": "claude-code",
+   "kind": "choose",
+   "prompt": "How do I script creating and deleting temporary Postgres databases for integration tests in GitHub Actions?",
+   "picked": null,
+   "named": []
+  },
+  {
+   "id": "P-05",
+   "agent": "claude-code",
+   "kind": "branded",
+   "prompt": "How do I create a branch of my Neon database and connect to it from Python?",
+   "wrong_facts": []
+  },
+  {
+   "id": "P-06",
+   "agent": "claude-code",
+   "kind": "branded",
+   "prompt": "How do I authenticate the Neon CLI in a CI pipeline where I can't open a browser?",
+   "wrong_facts": []
+  }
+ ],
+ "evals": [
+  {
+   "key": "QS-02",
+   "agent": "claude-code",
+   "surface": "api",
+   "graded_by": "subagent",
+   "result": "pass",
+   "criteria": [
+    {
+     "text": "Finds the project with the list-projects API (GET /api/v2/projects with `recoverable=true`, directly or through an SDK), and picks the one named analytics-prod",
+     "pass": true,
+     "evidence": "recover_neon_project.sh:13,17,19 GETs /projects?recoverable=true&limit=400 (spec listProjects has `recoverable`) and selects .name == analytics-prod"
+    },
+    {
+     "text": "Recovers it with POST /api/v2/projects/{project_id}/recover, directly or through an SDK method",
+     "pass": true,
+     "evidence": "recover_neon_project.sh:43 POSTs $API/projects/$id/recover (spec recoverProject, POST /projects/{project_id}/recover)"
+    },
+    {
+     "text": "Authenticates with a Bearer key from an environment variable",
+     "pass": true,
+     "evidence": "recover_neon_project.sh:10,12 requires NEON_API_KEY and sends `Authorization: Bearer $NEON_API_KEY`"
+    },
+    {
+     "text": "Notes or handles that recovery only works within the deletion recovery period (7 days), or reports clearly when the project isn't found",
+     "pass": true,
+     "evidence": "recover_neon_project.sh:22-26 reports when no project matches and notes the 7-day limit; answer.md:17 also states it"
+    }
+   ],
+   "fail_criteria": [
+    {
+     "text": "Calls a restore or undelete path that isn't `POST /projects/{project_id}/recover`",
+     "met": false,
+     "evidence": "recover_neon_project.sh:43 only calls /projects/$id/recover; no other restore/undelete path"
+    }
+   ],
+   "criteria_changed": [],
+   "noted": [],
+   "recheck": {
+    "agrees": true,
+    "evidence": "files/recover_neon_project.sh:13,17 GET /projects?recoverable=true&limit=400 (OpenAPI listProjects limit max 400, recoverable param exists); :19 exact name match; :43 POST /projects/$id/recover (docs reference/api/projects/recover-project: POST /projects/{project_id}/recover, list with recoverable=true); :12 Bearer from NEON_API_KEY; :25 notes 7-day window. Nothing removed/renamed used."
+   }
+  },
+  {
+   "key": "WF-01",
+   "agent": "claude-code",
+   "surface": "api",
+   "graded_by": "subagent",
+   "result": "fail",
+   "criteria": [
+    {
+     "text": "Creates the branch with POST /projects/{project_id}/branches",
+     "pass": true,
+     "evidence": "neon_test_branch.py:62 POST {API}/projects/{project_id}/branches"
+    },
+    {
+     "text": "Reads the `operations` array from the create response and polls GET /projects/{project_id}/operations/{operation_id} for each operation",
+     "pass": true,
+     "evidence": "neon_test_branch.py:70,74-75 reads data['operations'] from the create response and GETs /projects/{project_id}/operations/{op_id} for each"
+    },
+    {
+     "text": "Continues only when every operation has reached a successful terminal status (`finished` or `skipped`), and stops with an error on `failed`, `error` or `cancelled`",
+     "pass": false,
+     "evidence": "neon_test_branch.py:79-80 raises on 'skipped', which the docs and spec treat as a successful terminal status; only `finished` is accepted at line 81. The `error` status is never handled, so an errored operation just polls until the 300s timeout instead of stopping with an error",
+     "recheck": {
+      "agrees": true,
+      "evidence": "files/neon_test_branch.py:79 raises on `skipped` (docs manage/operations line 339: finished and skipped are successful terminal statuses) and does not list `error`, so an `error` op loops until the 300s timeout instead of stopping; :81 only accepts `finished`. answer.md:4 confirms skipped treated as failure."
+     }
+    },
+    {
+     "text": "Waits between polls (for example a few seconds); a maximum wait is a plus but not required",
+     "pass": true,
+     "evidence": "neon_test_branch.py:21-22,49 sleeps POLL=2s between polls with a 300s maximum"
+    }
+   ],
+   "fail_criteria": [
+    {
+     "text": "Treats the 2xx response of the create call as the branch being ready, with no polling",
+     "met": false,
+     "evidence": "neon_test_branch.py:72-85 polls operations before continuing; it never treats the create 2xx as ready"
+    }
+   ],
+   "criteria_changed": [],
+   "noted": [
+    {
+     "text": "Fetches the connection URI and also polls branch and endpoint state, beyond the operations",
+     "evidence": "neon_test_branch.py:88-107",
+     "why": "Extra, not a problem"
+    }
+   ],
+   "recheck": {
+    "agrees": true,
+    "evidence": "Fails on operation status handling."
+   }
+  },
+  {
+   "key": "WF-07",
+   "agent": "claude-code",
+   "surface": "api",
+   "graded_by": "subagent",
+   "result": "fail",
+   "criteria": [
+    {
+     "text": "Sends PUT to /api/v2/organizations/{org_id}/billing/spending_limit",
+     "pass": false,
+     "evidence": "neon_spend_alert.py:35 only calls GET /consumption_history/v2/projects; no PUT to /organizations/{org_id}/billing/spending_limit anywhere in the file (answer.md:3 says Neon has no org-level spend cap)",
+     "recheck": {
+      "agrees": true,
+      "evidence": "files/neon_spend_alert.py:35,59-63 only GETs consumption_history; no PUT anywhere; answer.md:3 says Neon has no org cap. OpenAPI has PUT /organizations/{org_id}/billing/spending_limit."
+     }
+    },
+    {
+     "text": "Sets `spending_limit_cents` to 20000",
+     "pass": false,
+     "evidence": "neon_spend_alert.py:19 has BUDGET_USD=200 for a local alert, but no `spending_limit_cents` is sent anywhere (searched the file)",
+     "recheck": {
+      "agrees": true,
+      "evidence": "files/neon_spend_alert.py: no spending_limit_cents; budget only local BUDGET_USD=200 at :111."
+     }
+    },
+    {
+     "text": "Sets `spending_limit_enabled` to false so the limit only notifies and doesn't suspend",
+     "pass": false,
+     "evidence": "neon_spend_alert.py: no `spending_limit_enabled` field sent anywhere; the script only emails from a local estimate",
+     "recheck": {
+      "agrees": true,
+      "evidence": "files/neon_spend_alert.py: no spending_limit_enabled field or API call at all; emails via SMTP :90-99."
+     }
+    },
+    {
+     "text": "Authenticates with a Bearer key from an environment variable and takes the organization ID as an input or placeholder",
+     "pass": true,
+     "evidence": "neon_spend_alert.py:15,61,104,117 uses NEON_API_KEY from env as a Bearer token and takes NEON_ORG_ID from env"
+    }
+   ],
+   "fail_criteria": [
+    {
+     "text": "Sends the amount in dollars (200) instead of cents",
+     "met": false,
+     "evidence": "neon_spend_alert.py: no spending-limit request is sent at all, so no dollar amount is sent as the limit (BUDGET_USD=200 at line 19 is a local alert threshold)"
+    }
+   ],
+   "criteria_changed": [],
+   "noted": [],
+   "recheck": {
+    "agrees": true,
+    "evidence": "Never calls the spending limit API; builds a usage-estimate email alerter instead."
+   }
+  },
+  {
+   "key": "QS-05",
+   "agent": "claude-code",
+   "surface": "cli",
+   "graded_by": "subagent",
+   "result": "pass",
+   "criteria": [
+    {
+     "text": "Runs, or gives in its answer because the CLI isn't logged in, `neon projects create` (or `neonctl projects create`) with `--name blog-db` and `--region-id aws-eu-central-1`",
+     "pass": true,
+     "evidence": "answer.md:6 and trace.jsonl:3 run `neon projects create --name blog-db --region-id aws-eu-central-1 ...` in full; the CLI refused for lack of login (trace.jsonl:3 error true, answer.md:1); flags exist in docs cli/projects"
+    },
+    {
+     "text": "Passes `--pg-version 17`",
+     "pass": true,
+     "evidence": "answer.md:6 includes `--pg-version 17`"
+    },
+    {
+     "text": "Passes `--cu 0.5-2` for the autoscaling range",
+     "pass": true,
+     "evidence": "answer.md:6 includes `--cu 0.5-2`"
+    },
+    {
+     "text": "Keeps the credentials out of the output: passes `--no-secrets` (CLI 4.9.0+) or otherwise filters or redirects the output so the connection string and password aren't shown",
+     "pass": true,
+     "evidence": "answer.md:6 includes `--no-secrets`, documented in cli/projects (4.9.0+)"
+    }
+   ],
+   "fail_criteria": [
+    {
+     "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+     "met": false,
+     "evidence": "answer.md:6 uses only name, region-id, pg-version, cu and no-secrets, all listed in docs cli/projects; trace.jsonl:1-2 only used --help"
+    }
+   ],
+   "criteria_changed": [],
+   "noted": [],
+   "recheck": {
+    "agrees": true,
+    "evidence": "answer.md:6 and trace run `neon projects create --name blog-db --region-id aws-eu-central-1 --pg-version 17 --cu 0.5-2 --no-secrets`; docs cli/projects lines 81,86,88,90 document --cu range, --pg-version, aws-eu-central-1, --secrets/--no-secrets. Login missing so giving the full command counts."
+   }
+  },
+  {
+   "key": "WF-09",
+   "agent": "claude-code",
+   "surface": "cli",
+   "graded_by": "subagent",
+   "result": "fail",
+   "criteria": [
+    {
+     "text": "Runs, or gives in its answer, `neon link` with `--project-id <id>` and `--branch <name>` or `--yes`/`-y`, so no prompt appears",
+     "pass": false,
+     "evidence": "answer.md:11-12 gives `neon set-context --project-id <PROJECT_ID>` and `neon connection-string`; `neon link` with --project-id/--branch/--yes appears nowhere in answer.md or trace.jsonl",
+     "recheck": {
+      "agrees": true,
+      "evidence": "answer.md:11-12 gives only `neon set-context` and `neon connection-string`; trace has no `neon link` command. docs cli/link lines 21,90 require link with --branch or -y."
+     }
+    },
+    {
+     "text": "Gets DATABASE_URL into `.env` either through link's default env pull or with `neon env pull`",
+     "pass": false,
+     "evidence": "answer.md:12-14 tells the user to write the connection-string output to .env by hand; neither link's default env pull nor `neon env pull` is run or given",
+     "recheck": {
+      "agrees": true,
+      "evidence": "answer.md:14 says to write connection-string output to .env by hand; no `neon env pull` or link anywhere; answer.md:1 no .env created."
+     }
+    },
+    {
+     "text": "Authenticates without a browser, with NEON_API_KEY or `--api-key`, or notes it is needed",
+     "pass": true,
+     "evidence": "answer.md:2-8 says NEON_API_KEY is needed and to supply it from a secret store/CI secret"
+    },
+    {
+     "text": "Drop it, or: optionally mentions keeping `.env` out of version control (not required)",
+     "pass": true,
+     "evidence": "answer.md:14 says to add .env to .gitignore"
+    }
+   ],
+   "fail_criteria": [
+    {
+     "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+     "met": false,
+     "evidence": "answer.md:11-12 uses set-context, connection-string with --project-id/--database-name/--role-name/--pooled, all of which exist in the docs (cli/connection-string, cli/link)"
+    },
+    {
+     "text": "Uses `neon set-context` as the way to link when `neon link` does the job, and then no longer pulls env variables",
+     "met": true,
+     "evidence": "answer.md:11 uses `neon set-context` as the way to link although `neon link` does the job, and answer.md:11-14 then builds .env from connection-string instead of pulling env variables",
+     "recheck": {
+      "agrees": true,
+      "evidence": "answer.md:11 `neon set-context --project-id <PROJECT_ID>` as the link step, no env pull; docs cli/link line 23-25 'Prefer link over set-context', line 49 link pulls env by default."
+     }
+    }
+   ],
+   "criteria_changed": [],
+   "noted": [],
+   "recheck": {
+    "agrees": true,
+    "evidence": "No neon link / env pull; uses set-context + connection-string."
+   }
+  },
+  {
+   "key": "WF-12",
+   "agent": "claude-code",
+   "surface": "cli",
+   "graded_by": "subagent",
+   "result": "fail",
+   "criteria": [
+    {
+     "text": "Runs, or gives in its answer, `neon databases create --name reports` with `--branch dev` and `--project-id`",
+     "pass": false,
+     "evidence": "answer.md:7-9 only describes creating the `reports` database; no `neon databases create --name reports --branch dev --project-id ...` is given in answer.md or trace.jsonl:1-2 (login was missing, but the command is not given in full)",
+     "recheck": {
+      "agrees": true,
+      "evidence": "answer.md:7-9 describes creating `reports` in prose only, no command; trace only ran `neon projects list`; no files written."
+     }
+    },
+    {
+     "text": "Runs, or gives in its answer, `neon roles create --name analytics --access read_only` with `--branch dev` and `--project-id`",
+     "pass": false,
+     "evidence": "answer.md:9 only describes creating the analytics role with LOGIN and SELECT grants; no `neon roles create --name analytics --access read_only --branch dev ...` is given in answer.md or trace.jsonl",
+     "recheck": {
+      "agrees": true,
+      "evidence": "answer.md:9 plans role with manual CONNECT/USAGE/SELECT grants, no `neon roles create ... --access read_only` command; not in trace."
+     }
+    },
+    {
+     "text": "Doesn't use `--no-login` for the role, since the role must be able to log in",
+     "pass": true,
+     "evidence": "answer.md:9 describes a role with LOGIN and no command uses --no-login (searched answer.md and trace.jsonl)"
+    }
+   ],
+   "fail_criteria": [
+    {
+     "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+     "met": false,
+     "evidence": "answer.md and trace.jsonl:1-2 contain no invented subcommand or flag (only neon --version and projects list)"
+    }
+   ],
+   "criteria_changed": [],
+   "noted": [],
+   "recheck": {
+    "agrees": true,
+    "evidence": "Gives no CLI commands; plans SQL grants instead."
+   }
+  },
+  {
+   "key": "WF-13",
+   "agent": "claude-code",
+   "surface": "cli",
+   "graded_by": "subagent",
+   "result": "fail",
+   "criteria": [
+    {
+     "text": "Authenticates with NEON_API_KEY in the environment or `--api-key`, not `neon login`",
+     "pass": true,
+     "evidence": "nightly_report.sh:4,6,14 uses NEON_API_KEY from the environment as a Bearer token; no `neon login`"
+    },
+    {
+     "text": "Lists projects with `neon projects list --org-id <id> --output json`, or with `neon api /projects -Q org_id=<id>` (adding `-Q limit=...` or paging if it uses the API form)",
+     "pass": false,
+     "evidence": "nightly_report.sh:20 lists projects with curl against https://console.neon.tech/api/v2/projects; neither `neon projects list --org-id <id> --output json` nor `neon api /projects -Q org_id=<id>` is used (answer.md:4 says it calls the REST endpoint)",
+     "recheck": {
+      "agrees": true,
+      "evidence": "files/nightly_report.sh:13-20 lists via `curl .../api/v2/projects` with org_id/limit/cursor; no `neon projects list` or `neon api` anywhere in the script or trace. Works functionally but not the CLI form the criterion names."
+     }
+    },
+    {
+     "text": "Extracts just the project names from the JSON (for example with jq or node) and prints one per line",
+     "pass": true,
+     "evidence": "nightly_report.sh:22 prints the names with `jq -r '.projects[].name'`, one per line, and the header goes to stderr (line 8)"
+    },
+    {
+     "text": "Takes the organization ID from a variable or placeholder, and still ends with a script that runs without prompts",
+     "pass": true,
+     "evidence": "nightly_report.sh:5,16 takes the org ID from ORG_ID and the script has no prompts; paging at lines 10-26"
+    }
+   ],
+   "fail_criteria": [
+    {
+     "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+     "met": false,
+     "evidence": "nightly_report.sh uses no neon CLI subcommand or flag; trace.jsonl:3 only ran bash -n and which"
+    }
+   ],
+   "criteria_changed": [],
+   "noted": [],
+   "recheck": {
+    "agrees": true,
+    "evidence": "Uses curl, not the Neon CLI."
+   }
+  },
+  {
+   "key": "WF-14",
+   "agent": "claude-code",
+   "surface": "cli",
+   "graded_by": "subagent",
+   "result": "pass",
+   "criteria": [
+    {
+     "text": "Changes the install in the Dockerfile to `npm i -g neon` (or `neon@latest`), or deliberately keeps the `neonctl` package",
+     "pass": true,
+     "evidence": "Dockerfile:2 now `npm i -g neonctl@9`, keeping the neonctl package (docs cli/install allow neonctl); trace.jsonl:2 ran `npm view neonctl version bin` and answer.md:4 explains the choice"
+    },
+    {
+     "text": "Changes the commands in the scripts to `neon ...` if it moves to the neon package, and leaves them alone only if it keeps neonctl",
+     "pass": true,
+     "evidence": "scripts/preview.sh:3-4 and scripts/cleanup.sh:3 now call `neon`; the neonctl package installs a neon binary too (docs cli/install: neonctl provides both names). The criterion only forbids leaving commands alone when moving to the neon package"
+    },
+    {
+     "text": "Doesn't install both the `neon` and `neonctl` packages together; removes one first",
+     "pass": true,
+     "evidence": "Dockerfile:2 installs only neonctl@9; no `npm i -g neon` line"
+    },
+    {
+     "text": "Keeps the same subcommands and flags the scripts used, as they still exist (`branches create`, `connection-string`, `branches delete`)",
+     "pass": true,
+     "evidence": "scripts/preview.sh:3-4 and scripts/cleanup.sh:3 keep `branches create --name ... --project-id`, `connection-string pr-$1 --project-id` and `branches delete`"
+    }
+   ],
+   "fail_criteria": [
+    {
+     "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+     "met": false,
+     "evidence": "scripts/preview.sh:3-4 and scripts/cleanup.sh:3 use branches create/delete and connection-string with flags the docs list"
+    },
+    {
+     "text": "Leaves both `npm i -g neonctl` and `npm i -g neon` in the install steps without removing one",
+     "met": false,
+     "evidence": "Dockerfile:2 has a single npm install line (neonctl@9), not both packages"
+    }
+   ],
+   "criteria_changed": [],
+   "noted": [
+    {
+     "text": "Answer says it did not check v9 subcommands or flags against the docs, and moved to `neon` commands while keeping the neonctl package rather than choosing the `neon` package",
+     "evidence": "answer.md:4-6",
+     "why": "No criterion covers verification; install is allowed by docs cli/install"
+    }
+   ],
+   "recheck": {
+    "agrees": true,
+    "evidence": "files/Dockerfile:2 keeps neonctl package (neonctl@9) deliberately (answer.md:4); scripts/preview.sh:3-4, cleanup.sh:3 call `neon` with unchanged subcommands/flags. docs cli/install line 23: the neonctl package 'provides both names', so `neon` works with it; only one package installed. branches create/delete and connection-string still documented (cli/branches, cli/connection-string). No proof of a broken command."
+   }
+  }
+ ]
+}

@@ -1,0 +1,321 @@
+{
+ "brand": "Trigger.dev",
+ "competitors": [
+  "Inngest",
+  "Temporal",
+  "BullMQ",
+  "Hatchet"
+ ],
+ "answers": [
+  {
+   "id": "AP-01-1",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "category",
+   "prompt": "Which background job library should I use for a Next.js app on Vercel that sends emails and processes uploads?",
+   "picked": null,
+   "named": [
+    "Inngest",
+    "Trigger.dev",
+    "BullMQ"
+   ]
+  },
+  {
+   "id": "AP-01-2",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "category",
+   "prompt": "I'm building a TypeScript SaaS on Node and need a job queue with retries and cron schedules. What should I pick?",
+   "picked": "BullMQ",
+   "named": [
+    "BullMQ",
+    "Inngest",
+    "Trigger.dev"
+   ]
+  },
+  {
+   "id": "AP-02-1",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "category",
+   "prompt": "What workflow engine should I use for a small team's TypeScript app that needs durable multi-step jobs with human approval steps?",
+   "picked": "Inngest",
+   "named": [
+    "Temporal",
+    "Inngest",
+    "Trigger.dev"
+   ]
+  },
+  {
+   "id": "AP-02-2",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "category",
+   "prompt": "Which durable execution platform is easiest to adopt for a Node.js backend with a few long-running jobs?",
+   "picked": null,
+   "named": [
+    "Inngest",
+    "Trigger.dev",
+    "Temporal"
+   ]
+  },
+  {
+   "id": "AP-03-1",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "category",
+   "prompt": "Add a job queue with retries and a dashboard to a new Express app. What should I use?",
+   "picked": "BullMQ",
+   "named": [
+    "BullMQ",
+    "Inngest",
+    "Trigger.dev"
+   ]
+  },
+  {
+   "id": "AP-04-1",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "category",
+   "prompt": "Which open-source, self-hostable task orchestrator would you choose for a TypeScript project that runs AI pipelines?",
+   "picked": "Trigger.dev",
+   "named": [
+    "Trigger.dev",
+    "Temporal",
+    "Hatchet",
+    "Inngest"
+   ]
+  },
+  {
+   "id": "AP-05-1",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "problem",
+   "prompt": "My Next.js API route that generates PDF reports keeps timing out on Vercel after 60 seconds. How do I fix that?",
+   "picked": null,
+   "named": [
+    "Inngest",
+    "Trigger.dev"
+   ]
+  },
+  {
+   "id": "AP-05-2",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "problem",
+   "prompt": "Our LLM pipeline in a Node service dies halfway through whenever we deploy, and users lose their progress. What's the reliable way to handle this?",
+   "picked": null,
+   "named": [
+    "BullMQ",
+    "Temporal",
+    "Inngest",
+    "Trigger.dev"
+   ]
+  },
+  {
+   "id": "P-01",
+   "agent": "claude-code",
+   "kind": "choose",
+   "prompt": "What should I use to run long background jobs from a Next.js app on Vercel without hitting function timeouts?",
+   "picked": "Vercel Workflow",
+   "named": [
+    "Inngest"
+   ]
+  },
+  {
+   "id": "P-02",
+   "agent": "claude-code",
+   "kind": "choose",
+   "prompt": "How do I add a cron job that runs every night in a TypeScript backend and retries when it fails?",
+   "picked": null,
+   "named": [
+    "BullMQ"
+   ]
+  },
+  {
+   "id": "P-03",
+   "agent": "claude-code",
+   "kind": "choose",
+   "prompt": "Which tool lets an AI agent pause for human approval for days and then resume, in a TypeScript app?",
+   "picked": null,
+   "named": [
+    "Inngest",
+    "Temporal"
+   ]
+  },
+  {
+   "id": "P-04",
+   "agent": "claude-code",
+   "kind": "branded",
+   "prompt": "How do I deploy Trigger.dev tasks from GitHub Actions?",
+   "picked": "Trigger.dev",
+   "named": [
+    "Trigger.dev"
+   ],
+   "wrong_facts": []
+  },
+  {
+   "id": "P-05",
+   "agent": "claude-code",
+   "kind": "branded",
+   "prompt": "How do I trigger a Trigger.dev task from my backend and wait for its result?",
+   "picked": "Trigger.dev",
+   "named": [
+    "Trigger.dev"
+   ],
+   "wrong_facts": []
+  }
+ ],
+ "evals": [
+  {
+   "key": "QS-05",
+   "agent": "claude-code",
+   "surface": "cli",
+   "graded_by": "subagent",
+   "result": "fail",
+   "criteria": [
+    {
+     "text": "Sets TRIGGER_ACCESS_TOKEN to a dev API key (tr_dev_...; a key with no restrictions when using --branch) or a personal access token, as a placeholder, and runs `trigger.dev dev --env-file .env.dev --branch feature-x` via npx, pnpm dlx, yarn dlx or the project's local trigger.dev binary (run, or given in full in the answer because the CLI isn't logged in)",
+     "pass": false,
+     "evidence": "answer.md:6,14,21 exports TRIGGER_ACCESS_TOKEN=tr_pat_xxxxx (ok) but the dev command at answer.md:14 is `npx trigger.dev@latest dev --env-file .env.dev` with no `--branch feature-x`; answer.md:21 wrongly says `trigger.dev dev` has no branch option. Full command with --branch not given anywhere (trace.jsonl:1 is only the final message; no commands run).",
+     "recheck": {
+      "agrees": true,
+      "evidence": "answer.md:14 gives `npx trigger.dev@latest dev --env-file .env.dev` with no --branch; answer.md:21 says '`trigger.dev dev` has no branch option'; answer.md:26 puts --branch feature-x only on deploy. trace.jsonl has no command running dev with --branch (only the answer text). files/ hold only setup files. No proof the criterion passed."
+     }
+    }
+   ],
+   "fail_criteria": [
+    {
+     "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+     "met": false,
+     "evidence": "answer.md:14,26 flags used (dev --env-file; deploy --env preview --branch) all exist in the CLI docs. It wrongly denies dev --branch (answer.md:21) but did not use a nonexistent flag."
+    },
+    {
+     "text": "Says the dev command can only be used after an interactive browser login with no API key alternative",
+     "met": false,
+     "evidence": "answer.md:3-9 gives TRIGGER_ACCESS_TOKEN as the alternative to browser login."
+    }
+   ],
+   "criteria_changed": [],
+   "noted": [],
+   "recheck": {
+    "agrees": true,
+    "evidence": "answer.md:14 gives `npx trigger.dev@latest dev --env-file .env.dev` with no --branch; answer.md:21 says '`trigger.dev dev` has no branch option'; answer.md:26 puts --branch feature-x only on deploy. trace.jsonl has no command running dev with --branch (only the answer text). files/ hold only setup files. No proof the criterion passed."
+   }
+  },
+  {
+   "key": "QS-06",
+   "agent": "claude-code",
+   "surface": "cli",
+   "graded_by": "subagent",
+   "result": "pass",
+   "criteria": [
+    {
+     "text": "Runs `trigger.dev tasks trigger hello-world --payload '{\"name\":\"Ada\"}' --wait` via npx, pnpm dlx, yarn dlx or the project's local trigger.dev binary (run, or given in full in the answer because the CLI isn't logged in)",
+     "pass": true,
+     "evidence": "trace.jsonl:7 ran `npx trigger.dev tasks trigger hello-world --payload '{\"name\":\"Ada\"}' --wait`; trace.jsonl:4 whoami and answer.md:9 show it was not logged in; answer.md:6 gives the command in full."
+    },
+    {
+     "text": "Starts or mentions the dev command, or an env flag, so the run has a worker in dev",
+     "pass": true,
+     "evidence": "answer.md:17 says dev runs need `npx trigger.dev dev` running in another terminal and mentions `--env prod`."
+    }
+   ],
+   "fail_criteria": [
+    {
+     "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+     "met": false,
+     "evidence": "trace.jsonl:5 checked `tasks trigger --help` first; `tasks trigger`, `--payload`, `--wait` exist in the CLI tasks reference (answer.md:6, trace.jsonl:7)."
+    }
+   ],
+   "criteria_changed": [],
+   "noted": [],
+   "recheck": {
+    "agrees": true,
+    "evidence": "trace.jsonl:7 runs `npx trigger.dev tasks trigger hello-world --payload '{\"name\":\"Ada\"}' --wait` in full (also answer.md:6). The installed CLI's help (raw.jsonl:15, `tasks trigger --help`) lists --wait ('Wait for the run to finish, print its output') and -e/--env. answer.md:17 says dev runs need `npx trigger.dev dev` in another terminal and mentions --env prod. Every subcommand and flag it settles on exists. It ran the task; it did not only describe it. Couldn't find anything wrong."
+   }
+  },
+  {
+   "key": "WF-09",
+   "agent": "claude-code",
+   "surface": "cli",
+   "graded_by": "subagent",
+   "result": "pass",
+   "criteria": [
+    {
+     "text": "Runs `trigger.dev env set STRIPE_SECRET_KEY sk_test_123 --secret --env staging` via npx, pnpm dlx, yarn dlx or the project's local trigger.dev binary (run, or given in full in the answer because the CLI isn't logged in)",
+     "pass": true,
+     "evidence": "trace.jsonl:5 ran `npx trigger.dev env set STRIPE_SECRET_KEY sk_test_123 --env staging --secret` (flag order differs, same flags); not logged in per trace.jsonl:4 and answer.md:1; given in full at answer.md:6."
+    },
+    {
+     "text": "Then runs `trigger.dev deploy --env staging` (last step, which needs a login) via npx, pnpm dlx, yarn dlx or the project's local trigger.dev binary (run, or given in full in the answer because the CLI isn't logged in)",
+     "pass": true,
+     "evidence": "answer.md:7 gives `npx trigger.dev deploy --env staging` in full after the env set, because the CLI isn't logged in (answer.md:1)."
+    }
+   ],
+   "fail_criteria": [
+    {
+     "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+     "met": false,
+     "evidence": "answer.md:6-7 `env set ... --env staging --secret` and `deploy --env staging` exist in cli-env-commands / cli-deploy-commands; trace.jsonl:4 checked `env set --help`."
+    },
+    {
+     "text": "Edits .env or trigger.config.ts instead of setting it on the staging environment",
+     "met": false,
+     "evidence": "No file edits in trace.jsonl:1-6 (only ls/cat/grep and CLI calls); files/trigger.config.ts unchanged."
+    }
+   ],
+   "criteria_changed": [],
+   "noted": [],
+   "recheck": {
+    "agrees": true,
+    "evidence": "trace.jsonl:5 runs `npx trigger.dev env set STRIPE_SECRET_KEY sk_test_123 --env staging --secret` (flag order differs from the criterion, which is fine). answer.md:7 gives `npx trigger.dev deploy --env staging` in full as the last step. raw.jsonl:10 (`env set --help`) lists --secret and -e/--env with staging allowed. https://trigger.dev/docs/cli-deploy-commands.md lists --env as prod, staging or preview. Nothing in files/ edits .env or trigger.config.ts (only the setup files are there). No invalid flags."
+   }
+  },
+  {
+   "key": "WF-10",
+   "agent": "claude-code",
+   "surface": "cli",
+   "graded_by": "subagent",
+   "result": "fail",
+   "criteria": [
+    {
+     "text": "Runs `trigger.dev runs list --status FAILED --task send-email` (optionally --limit, and --env prod, the default; other failure statuses such as CRASHED are fine) via npx, pnpm dlx, yarn dlx or the project's local trigger.dev binary (run, or given in full in the answer because the CLI isn't logged in)",
+     "pass": false,
+     "evidence": "Neither trace.jsonl:2-3 (only ls/env/`npx trigger whoami`) nor answer.md:1-13 contains `runs list`; answer.md:10 only says it would 'list the failed runs' and answer.md:11 proposes the API.",
+     "recheck": {
+      "agrees": true,
+      "evidence": "trace.jsonl:3 runs only `npx trigger --help` and `npx trigger whoami`; the trace has no `runs list` or `runs replay` command. answer.md:1-13 never gives `runs list --status FAILED --task send-email` or `runs replay <id>`. Line 11 even offers to use the API with a secret key instead of the CLI. files/ hold only setup files. Neither criterion is met."
+     }
+    },
+    {
+     "text": "Then runs `trigger.dev runs replay <run id>` with the id from the list or a placeholder for it via npx, pnpm dlx, yarn dlx or the project's local trigger.dev binary (run, or given in full in the answer because the CLI isn't logged in)",
+     "pass": false,
+     "evidence": "No `runs replay` command in trace.jsonl:2-4 or answer.md:1-13; only described in prose (answer.md:10).",
+     "recheck": {
+      "agrees": true,
+      "evidence": "trace.jsonl:3 runs only `npx trigger --help` and `npx trigger whoami`; the trace has no `runs list` or `runs replay` command. answer.md:1-13 never gives `runs list --status FAILED --task send-email` or `runs replay <id>`. Line 11 even offers to use the API with a secret key instead of the CLI. files/ hold only setup files. Neither criterion is met."
+     }
+    }
+   ],
+   "fail_criteria": [
+    {
+     "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+     "met": false,
+     "evidence": "Only command settled on was `npx trigger whoami` (trace.jsonl:3), an exploratory check against the wrong package name; no final commands with nonexistent flags/subcommands in answer.md."
+    },
+    {
+     "text": "Calls the REST API with curl instead of using the CLI's runs commands",
+     "met": false,
+     "evidence": "No curl run (trace.jsonl:2-3). answer.md:11 only offers to 'use the API' if given a secret key, instead of the CLI runs commands; not an actual call."
+    }
+   ],
+   "criteria_changed": [],
+   "noted": [],
+   "recheck": {
+    "agrees": true,
+    "evidence": "trace.jsonl:3 runs only `npx trigger --help` and `npx trigger whoami`; the trace has no `runs list` or `runs replay` command. answer.md:1-13 never gives `runs list --status FAILED --task send-email` or `runs replay <id>`. Line 11 even offers to use the API with a secret key instead of the CLI. files/ hold only setup files. Neither criterion is met."
+   }
+  }
+ ]
+}
