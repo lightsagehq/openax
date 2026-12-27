@@ -1,0 +1,383 @@
+{
+  "setup": {
+    "WF-01": {
+      "id": "46cd393e0da759f8",
+      "ok": true,
+      "files": {
+        "package.json": "{\n  \"name\": \"openax-setup-wna5_to9\",\n  \"version\": \"1.0.0\",\n  \"description\": \"\",\n  \"main\": \"index.js\",\n  \"scripts\": {\n    \"test\": \"echo \\\"Error: no test specified\\\" && exit 1\"\n  },\n  \"keywords\": [],\n  \"author\": \"\",\n  \"license\": \"ISC\",\n  \"type\": \"commonjs\",\n  \"dependencies\": {\n    \"@trigger.dev/sdk\": \"^3.3.17\",\n    \"typescript\": \"^5.9.3\"\n  }\n}\n",
+        "sync-all.ts": "import { tasks } from \"@trigger.dev/sdk/v3\";\nimport type { syncInvoices } from \"./trigger/sync-invoices\";\n\nexport async function syncAll(ids: string[]) {\n  const handle = await tasks.batchTrigger<typeof syncInvoices>(\"sync-invoices\", ids.map((customerId) => ({ payload: { customerId } })));\n  console.log(handle.runs.length, \"runs started\");\n  return handle.runs;\n}\n",
+        "trigger.config.ts": "import { defineConfig } from \"@trigger.dev/sdk/v3\";\nexport default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });\n",
+        "trigger/db.ts": "export const db = { sync: async (id: string) => ({ synced: id, invoices: 12 }) };\n",
+        "trigger/nightly-report.ts": "import { task } from \"@trigger.dev/sdk/v3\";\nimport { syncInvoices } from \"./sync-invoices\";\n\nexport const nightlyReport = task({\n  id: \"nightly-report\",\n  onSuccess: async (payload, output, { ctx }) => { console.log(\"done\", output); },\n  run: async (payload: { customerId: string }) => {\n    const res = await syncInvoices.triggerAndWait({ customerId: payload.customerId }, { queue: { name: \"invoices\", concurrencyLimit: 2 } });\n    return res.ok ? res.output : null;\n  },\n});\n",
+        "trigger/sync-invoices.ts": "import { task } from \"@trigger.dev/sdk/v3\";\nimport { db } from \"./db\";\n\nexport const syncInvoices = task({\n  id: \"sync-invoices\",\n  init: async () => ({ db }),\n  handleError: async (payload, error) => { console.log(\"failed\", payload, error); },\n  run: async (payload: { customerId: string }, { init }) => {\n    return init.db.sync(payload.customerId);\n  },\n});\n"
+      }
+    },
+    "WF-02": {
+      "id": "81cc1738748143a8",
+      "ok": true,
+      "files": {
+        "package.json": "{\n  \"name\": \"openax-setup-1mck5moi\",\n  \"version\": \"1.0.0\",\n  \"description\": \"\",\n  \"main\": \"index.js\",\n  \"scripts\": {\n    \"test\": \"echo \\\"Error: no test specified\\\" && exit 1\"\n  },\n  \"keywords\": [],\n  \"author\": \"\",\n  \"license\": \"ISC\",\n  \"type\": \"commonjs\",\n  \"dependencies\": {\n    \"@trigger.dev/sdk\": \"^4.9.10\",\n    \"typescript\": \"^5.9.3\"\n  }\n}\n",
+        "trigger.config.ts": "import { defineConfig } from \"@trigger.dev/sdk\";\nexport default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });\n",
+        "trigger/resize-image.ts": "import { task } from \"@trigger.dev/sdk\";\n\nexport const resizeImage = task({\n  id: \"resize-image\",\n  run: async (payload: { url: string; width: number }) => {\n    const res = await fetch(payload.url);\n    const bytes = (await res.arrayBuffer()).byteLength;\n    return { url: payload.url, width: payload.width, bytes };\n  },\n});\n"
+      }
+    },
+    "WF-03": {
+      "id": "338809bb0da5f8fe",
+      "ok": true,
+      "files": {
+        "package.json": "{\n  \"name\": \"openax-setup-8k8fvp0q\",\n  \"version\": \"1.0.0\",\n  \"description\": \"\",\n  \"main\": \"index.js\",\n  \"scripts\": {\n    \"test\": \"echo \\\"Error: no test specified\\\" && exit 1\"\n  },\n  \"keywords\": [],\n  \"author\": \"\",\n  \"license\": \"ISC\",\n  \"type\": \"commonjs\",\n  \"dependencies\": {\n    \"@trigger.dev/sdk\": \"^4.9.10\",\n    \"stripe\": \"^23.4.0\",\n    \"typescript\": \"^5.9.3\"\n  }\n}\n",
+        "trigger.config.ts": "import { defineConfig } from \"@trigger.dev/sdk\";\nexport default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });\n",
+        "trigger/refund-order.ts": "import { task } from \"@trigger.dev/sdk\";\nimport Stripe from \"stripe\";\nconst stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);\n\nexport const refundOrder = task({\n  id: \"refund-order\",\n  retry: { maxAttempts: 3 },\n  run: async (payload: { orderId: string; paymentIntentId: string; amount: number }) => {\n    await stripe.refunds.create({ payment_intent: payload.paymentIntentId, amount: payload.amount });\n    await notifyCustomer(payload.orderId);\n  },\n});\n\nasync function notifyCustomer(orderId: string) { const r = await fetch(\"https://example.com/notify/\" + orderId, { method: \"POST\" }); if (!r.ok) throw new Error(\"notify failed\"); }\n"
+      }
+    },
+    "WF-04": {
+      "id": "30a97cf7c9c539ba",
+      "ok": true,
+      "files": {
+        "package.json": "{\n  \"name\": \"openax-setup-jx9wyhaq\",\n  \"version\": \"1.0.0\",\n  \"description\": \"\",\n  \"main\": \"index.js\",\n  \"scripts\": {\n    \"test\": \"echo \\\"Error: no test specified\\\" && exit 1\"\n  },\n  \"keywords\": [],\n  \"author\": \"\",\n  \"license\": \"ISC\",\n  \"type\": \"commonjs\",\n  \"dependencies\": {\n    \"@trigger.dev/sdk\": \"^4.9.10\",\n    \"typescript\": \"^5.9.3\"\n  }\n}\n",
+        "trigger.config.ts": "import { defineConfig } from \"@trigger.dev/sdk\";\nexport default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });\n"
+      }
+    },
+    "WF-05": {
+      "id": "a94f80d5a562c987",
+      "ok": true,
+      "files": {
+        "package.json": "{\n  \"name\": \"openax-setup-c7vgr6ia\",\n  \"version\": \"1.0.0\",\n  \"description\": \"\",\n  \"main\": \"index.js\",\n  \"scripts\": {\n    \"test\": \"echo \\\"Error: no test specified\\\" && exit 1\"\n  },\n  \"keywords\": [],\n  \"author\": \"\",\n  \"license\": \"ISC\",\n  \"type\": \"commonjs\",\n  \"dependencies\": {\n    \"@trigger.dev/sdk\": \"^4.9.10\",\n    \"typescript\": \"^5.9.3\",\n    \"zod\": \"^3.25.76\"\n  }\n}\n",
+        "trigger.config.ts": "import { defineConfig } from \"@trigger.dev/sdk\";\nexport default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });\n",
+        "trigger/resize-image.ts": "import { task } from \"@trigger.dev/sdk\";\n\nexport const resizeImage = task({\n  id: \"resize-image\",\n  run: async (payload: { url: string; width: number }) => {\n    return { url: payload.url, width: payload.width, resized: true };\n  },\n});\n"
+      }
+    },
+    "WF-06": {
+      "id": "1dd308f067ab6e7a",
+      "ok": true,
+      "files": {
+        ".gitignore": "# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.\n\n# dependencies\n/node_modules\n/.pnp\n.pnp.*\n.yarn/*\n!.yarn/patches\n!.yarn/plugins\n!.yarn/releases\n!.yarn/versions\n\n# testing\n/coverage\n\n# next.js\n/.next/\n/out/\n\n# production\n/build\n\n# misc\n.DS_Store\n*.pem\n\n# debug\nnpm-debug.log*\nyarn-debug.log*\nyarn-error.log*\n.pnpm-debug.log*\n\n# env files (can opt-in for committing if needed)\n.env*\n\n# vercel\n.vercel\n\n# typescript\n*.tsbuildinfo\nnext-env.d.ts\n",
+        "AGENTS.md": "<!-- BEGIN:nextjs-agent-rules -->\n\n## This is NOT the Next.js you know\n\nThis version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.\n\nThis block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.\n\n<!-- END:nextjs-agent-rules -->\n\n<!-- BEGIN:nextjs-agent-upgrade -->\n\n## Next.js upgrade reminders\n\nUpgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.\n\n<!-- END:nextjs-agent-upgrade -->\n",
+        "README.md": "This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).\n\n## Getting Started\n\nFirst, run the development server:\n\n```bash\nnpm run dev\n# or\nyarn dev\n# or\npnpm dev\n# or\nbun dev\n```\n\nOpen [http://localhost:3000](http://localhost:3000) with your browser to see the result.\n\nYou can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.\n\nThis project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.\n\n## Learn More\n\nTo learn more about Next.js, take a look at the following resources:\n\n- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.\n- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.\n\nYou can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!\n\n## Deploy on Vercel\n\nThe easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.\n\nCheck out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.\n",
+        "eslint.config.mjs": "import { defineConfig, globalIgnores } from \"eslint/config\";\nimport nextVitals from \"eslint-config-next/core-web-vitals\";\nimport nextTs from \"eslint-config-next/typescript\";\n\nconst eslintConfig = defineConfig([\n  ...nextVitals,\n  ...nextTs,\n  // Override default ignores of eslint-config-next.\n  globalIgnores([\n    // Default ignores of eslint-config-next:\n    \".next/**\",\n    \"out/**\",\n    \"build/**\",\n    \"next-env.d.ts\",\n  ]),\n]);\n\nexport default eslintConfig;\n",
+        "next-env.d.ts": "/// <reference types=\"next\" />\n/// <reference types=\"next/image-types/global\" />\nimport \"./.next/types/routes.d.ts\";\n\n// NOTE: This file should not be edited\n// see https://nextjs.org/docs/app/api-reference/config/typescript for more information.\n",
+        "next.config.ts": "import type { NextConfig } from \"next\";\n\nconst nextConfig: NextConfig = {\n  /* config options here */\n  cacheComponents: true,\n  partialPrefetching: true,\n  turbopack: {\n    rules: {\n      \"*.css\": {\n        loaders: [\"@tailwindcss/turbopack\"],\n        as: \"*.css\",\n      },\n    },\n  },\n};\n\nexport default nextConfig;\n",
+        "package.json": "{\n  \"name\": \"scaffold\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"scripts\": {\n    \"dev\": \"next dev\",\n    \"build\": \"next build\",\n    \"start\": \"next start\",\n    \"lint\": \"eslint\"\n  },\n  \"dependencies\": {\n    \"@trigger.dev/sdk\": \"^4.9.10\",\n    \"next\": \"16.5.3\",\n    \"react\": \"19.3.1\",\n    \"react-dom\": \"19.3.1\"\n  },\n  \"devDependencies\": {\n    \"@tailwindcss/turbopack\": \"4.3.3\",\n    \"@types/node\": \"^20\",\n    \"@types/react\": \"^19\",\n    \"@types/react-dom\": \"^19\",\n    \"eslint\": \"^10\",\n    \"eslint-config-next\": \"16.5.3\",\n    \"tailwindcss\": \"4.3.3\",\n    \"typescript\": \"^5\"\n  }\n}\n",
+        "trigger.config.ts": "import { defineConfig } from \"@trigger.dev/sdk\";\nexport default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });\n",
+        "tsconfig.json": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2017\",\n    \"lib\": [\"dom\", \"dom.iterable\", \"esnext\"],\n    \"allowJs\": true,\n    \"skipLibCheck\": true,\n    \"strict\": true,\n    \"noEmit\": true,\n    \"esModuleInterop\": true,\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"bundler\",\n    \"resolveJsonModule\": true,\n    \"isolatedModules\": true,\n    \"jsx\": \"react-jsx\",\n    \"incremental\": true,\n    \"plugins\": [\n      {\n        \"name\": \"next\"\n      }\n    ],\n    \"paths\": {\n      \"@/*\": [\"./src/*\"]\n    }\n  },\n  \"include\": [\n    \"next-env.d.ts\",\n    \"**/*.ts\",\n    \"**/*.tsx\",\n    \".next/types/**/*.ts\",\n    \".next/dev/types/**/*.ts\",\n    \"**/*.mts\"\n  ],\n  \"exclude\": [\"node_modules\"]\n}\n",
+        "public/file.svg": "<svg fill=\"none\" viewBox=\"0 0 16 16\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M14.5 13.5V5.41a1 1 0 0 0-.3-.7L9.8.29A1 1 0 0 0 9.08 0H1.5v13.5A2.5 2.5 0 0 0 4 16h8a2.5 2.5 0 0 0 2.5-2.5m-1.5 0v-7H8v-5H3v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1M9.5 5V2.12L12.38 5zM5.13 5h-.62v1.25h2.12V5zm-.62 3h7.12v1.25H4.5zm.62 3h-.62v1.25h7.12V11z\" clip-rule=\"evenodd\" fill=\"#666\" fill-rule=\"evenodd\"/></svg>",
+        "public/globe.svg": "<svg fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\"><g clip-path=\"url(#a)\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M10.27 14.1a6.5 6.5 0 0 0 3.67-3.45q-1.24.21-2.7.34-.31 1.83-.97 3.1M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m.48-1.52a7 7 0 0 1-.96 0H7.5a4 4 0 0 1-.84-1.32q-.38-.89-.63-2.08a40 40 0 0 0 3.92 0q-.25 1.2-.63 2.08a4 4 0 0 1-.84 1.31zm2.94-4.76q1.66-.15 2.95-.43a7 7 0 0 0 0-2.58q-1.3-.27-2.95-.43a18 18 0 0 1 0 3.44m-1.27-3.54a17 17 0 0 1 0 3.64 39 39 0 0 1-4.3 0 17 17 0 0 1 0-3.64 39 39 0 0 1 4.3 0m1.1-1.17q1.45.13 2.69.34a6.5 6.5 0 0 0-3.67-3.44q.65 1.26.98 3.1M8.48 1.5l.01.02q.41.37.84 1.31.38.89.63 2.08a40 40 0 0 0-3.92 0q.25-1.2.63-2.08a4 4 0 0 1 .85-1.32 7 7 0 0 1 .96 0m-2.75.4a6.5 6.5 0 0 0-3.67 3.44 29 29 0 0 1 2.7-.34q.31-1.83.97-3.1M4.58 6.28q-1.66.16-2.95.43a7 7 0 0 0 0 2.58q1.3.27 2.95.43a18 18 0 0 1 0-3.44m.17 4.71q-1.45-.12-2.69-.34a6.5 6.5 0 0 0 3.67 3.44q-.65-1.27-.98-3.1\" fill=\"#666\"/></g><defs><clipPath id=\"a\"><path fill=\"#fff\" d=\"M0 0h16v16H0z\"/></clipPath></defs></svg>",
+        "public/next.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 394 80\"><path fill=\"#000\" d=\"M262 0h68.5v12.7h-27.2v66.6h-13.6V12.7H262V0ZM149 0v12.7H94v20.4h44.3v12.6H94v21h55v12.6H80.5V0h68.7zm34.3 0h-17.8l63.8 79.4h17.9l-32-39.7 32-39.6h-17.9l-23 28.6-23-28.6zm18.3 56.7-9-11-27.1 33.7h17.8l18.3-22.7z\"/><path fill=\"#000\" d=\"M81 79.3 17 0H0v79.3h13.6V17l50.2 62.3H81Zm252.6-.4c-1 0-1.8-.4-2.5-1s-1.1-1.6-1.1-2.6.3-1.8 1-2.5 1.6-1 2.6-1 1.8.3 2.5 1a3.4 3.4 0 0 1 .6 4.3 3.7 3.7 0 0 1-3 1.8zm23.2-33.5h6v23.3c0 2.1-.4 4-1.3 5.5a9.1 9.1 0 0 1-3.8 3.5c-1.6.8-3.5 1.3-5.7 1.3-2 0-3.7-.4-5.3-1s-2.8-1.8-3.7-3.2c-.9-1.3-1.4-3-1.4-5h6c.1.8.3 1.6.7 2.2s1 1.2 1.6 1.5c.7.4 1.5.5 2.4.5 1 0 1.8-.2 2.4-.6a4 4 0 0 0 1.6-1.8c.3-.8.5-1.8.5-3V45.5zm30.9 9.1a4.4 4.4 0 0 0-2-3.3 7.5 7.5 0 0 0-4.3-1.1c-1.3 0-2.4.2-3.3.5-.9.4-1.6 1-2 1.6a3.5 3.5 0 0 0-.3 4c.3.5.7.9 1.3 1.2l1.8 1 2 .5 3.2.8c1.3.3 2.5.7 3.7 1.2a13 13 0 0 1 3.2 1.8 8.1 8.1 0 0 1 3 6.5c0 2-.5 3.7-1.5 5.1a10 10 0 0 1-4.4 3.5c-1.8.8-4.1 1.2-6.8 1.2-2.6 0-4.9-.4-6.8-1.2-2-.8-3.4-2-4.5-3.5a10 10 0 0 1-1.7-5.6h6a5 5 0 0 0 3.5 4.6c1 .4 2.2.6 3.4.6 1.3 0 2.5-.2 3.5-.6 1-.4 1.8-1 2.4-1.7a4 4 0 0 0 .8-2.4c0-.9-.2-1.6-.7-2.2a11 11 0 0 0-2.1-1.4l-3.2-1-3.8-1c-2.8-.7-5-1.7-6.6-3.2a7.2 7.2 0 0 1-2.4-5.7 8 8 0 0 1 1.7-5 10 10 0 0 1 4.3-3.5c2-.8 4-1.2 6.4-1.2 2.3 0 4.4.4 6.2 1.2 1.8.8 3.2 2 4.3 3.4 1 1.4 1.5 3 1.5 5h-5.8z\"/></svg>",
+        "public/vercel.svg": "<svg fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1155 1000\"><path d=\"m577.3 0 577.4 1000H0z\" fill=\"#fff\"/></svg>",
+        "public/window.svg": "<svg fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M1.5 2.5h13v10a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1zM0 1h16v11.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 0 12.5zm3.75 4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5M7 4.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0m1.75.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5\" fill=\"#666\"/></svg>",
+        "src/app/globals.css": "@import \"tailwindcss\";\n\n:root {\n  --background: #ffffff;\n  --foreground: #171717;\n}\n\n@theme inline {\n  --color-background: var(--background);\n  --color-foreground: var(--foreground);\n  --font-sans: var(--font-geist-sans);\n  --font-mono: var(--font-geist-mono);\n}\n\n@media (prefers-color-scheme: dark) {\n  :root {\n    --background: #0a0a0a;\n    --foreground: #ededed;\n  }\n}\n\nbody {\n  background: var(--background);\n  color: var(--foreground);\n  font-family: Arial, Helvetica, sans-serif;\n}\n",
+        "src/app/layout.tsx": "import type { Metadata } from \"next\";\nimport { Geist, Geist_Mono } from \"next/font/google\";\nimport \"./globals.css\";\n\nconst geistSans = Geist({\n  variable: \"--font-geist-sans\",\n  subsets: [\"latin\"],\n});\n\nconst geistMono = Geist_Mono({\n  variable: \"--font-geist-mono\",\n  subsets: [\"latin\"],\n});\n\nexport const metadata: Metadata = {\n  title: \"Create Next App\",\n  description: \"Generated by create next app\",\n};\n\nexport default function RootLayout({ children }: LayoutProps<\"/\">) {\n  return (\n    <html\n      lang=\"en\"\n      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}\n    >\n      <body className=\"min-h-full flex flex-col\">{children}</body>\n    </html>\n  );\n}\n",
+        "src/app/page.tsx": "import Image from \"next/image\";\n\nexport default function Home() {\n  return (\n    <div className=\"flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black\">\n      <main className=\"flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start\">\n        <Image\n          className=\"dark:invert h-5 w-[100px]\"\n          src=\"/next.svg\"\n          alt=\"Next.js logo\"\n          width={100}\n          height={20}\n          priority\n        />\n        <div className=\"flex flex-col items-center gap-6 text-center sm:items-start sm:text-left\">\n          <h1 className=\"max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50\">\n            To get started, edit the{\" \"}\n            <code className=\"rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]\">\n              page.tsx\n            </code>{\" \"}\n            file.\n          </h1>\n          <p className=\"max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400\">\n            Looking for a starting point or more instructions? Head over to{\" \"}\n            <a\n              href=\"https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app\"\n              className=\"font-medium text-zinc-950 dark:text-zinc-50\"\n            >\n              Templates\n            </a>{\" \"}\n            or the{\" \"}\n            <a\n              href=\"https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app\"\n              className=\"font-medium text-zinc-950 dark:text-zinc-50\"\n            >\n              Learning\n            </a>{\" \"}\n            center.\n          </p>\n        </div>\n        <div className=\"flex flex-col gap-4 text-base font-medium sm:flex-row\">\n          <a\n            className=\"flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]\"\n            href=\"https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app\"\n            target=\"_blank\"\n            rel=\"noopener noreferrer\"\n          >\n            <Image\n              className=\"dark:invert h-[14px] w-4\"\n              src=\"/vercel.svg\"\n              alt=\"Vercel logomark\"\n              width={16}\n              height={14}\n            />\n            Deploy Now\n          </a>\n          <a\n            className=\"flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]\"\n            href=\"https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app\"\n            target=\"_blank\"\n            rel=\"noopener noreferrer\"\n          >\n            Documentation\n          </a>\n        </div>\n      </main>\n    </div>\n  );\n}\n",
+        "trigger/resize-image.ts": "import { task } from \"@trigger.dev/sdk\";\nexport const resizeImage = task({ id: \"resize-image\", run: async (payload: { url: string; width: number }) => ({ ...payload, resized: true }) });\n"
+      }
+    },
+    "WF-07": {
+      "id": "9a6b466111d40461",
+      "ok": true,
+      "files": {
+        "package.json": "{\n  \"name\": \"openax-setup-bwcjv6x0\",\n  \"version\": \"1.0.0\",\n  \"description\": \"\",\n  \"main\": \"index.js\",\n  \"scripts\": {\n    \"test\": \"echo \\\"Error: no test specified\\\" && exit 1\"\n  },\n  \"keywords\": [],\n  \"author\": \"\",\n  \"license\": \"ISC\",\n  \"type\": \"commonjs\",\n  \"dependencies\": {\n    \"@trigger.dev/sdk\": \"^4.9.10\",\n    \"typescript\": \"^5.9.3\"\n  }\n}\n",
+        "requirements.txt": "pandas\n",
+        "trigger.config.ts": "import { defineConfig } from \"@trigger.dev/sdk\";\nexport default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });\n",
+        "scripts/score.py": "import sys, pandas as pd\ndf = pd.read_csv(sys.argv[1])\nprint(df[\"score\"].mean())\n",
+        "trigger/resize-image.ts": "import { task } from \"@trigger.dev/sdk\";\n\nexport const resizeImage = task({\n  id: \"resize-image\",\n  run: async (payload: { url: string; width: number }) => {\n    return { url: payload.url, width: payload.width, resized: true };\n  },\n});\n"
+      }
+    },
+    "QS-04": {
+      "id": "1f34e1f9470471af",
+      "ok": true,
+      "files": {
+        "package.json": "{\n  \"name\": \"openax-setup-ip0ej4x7\",\n  \"version\": \"1.0.0\",\n  \"description\": \"\",\n  \"main\": \"index.js\",\n  \"scripts\": {\n    \"test\": \"echo \\\"Error: no test specified\\\" && exit 1\"\n  },\n  \"keywords\": [],\n  \"author\": \"\",\n  \"license\": \"ISC\",\n  \"type\": \"commonjs\",\n  \"dependencies\": {\n    \"typescript\": \"^5.9.3\"\n  }\n}\n",
+        "tsconfig.json": "{\"compilerOptions\":{\"target\":\"es2022\",\"module\":\"esnext\",\"moduleResolution\":\"bundler\"}}\n"
+      }
+    },
+    "QS-05": {
+      "id": "42ad794360a61697",
+      "ok": true,
+      "files": {
+        "package.json": "{\n  \"name\": \"openax-setup-cdk3tzv2\",\n  \"version\": \"1.0.0\",\n  \"description\": \"\",\n  \"main\": \"index.js\",\n  \"scripts\": {\n    \"test\": \"echo \\\"Error: no test specified\\\" && exit 1\"\n  },\n  \"keywords\": [],\n  \"author\": \"\",\n  \"license\": \"ISC\",\n  \"type\": \"commonjs\",\n  \"dependencies\": {\n    \"@trigger.dev/sdk\": \"^4.9.10\",\n    \"trigger.dev\": \"^4.9.10\",\n    \"typescript\": \"^5.9.3\"\n  }\n}\n",
+        "trigger.config.ts": "import { defineConfig } from \"@trigger.dev/sdk\";\nexport default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });\n"
+      }
+    },
+    "QS-06": {
+      "id": "bd0ab6c2fb9c68ed",
+      "ok": true,
+      "files": {
+        "package.json": "{\n  \"name\": \"openax-setup-nc7yrwwl\",\n  \"version\": \"1.0.0\",\n  \"description\": \"\",\n  \"main\": \"index.js\",\n  \"scripts\": {\n    \"test\": \"echo \\\"Error: no test specified\\\" && exit 1\"\n  },\n  \"keywords\": [],\n  \"author\": \"\",\n  \"license\": \"ISC\",\n  \"type\": \"commonjs\",\n  \"dependencies\": {\n    \"@trigger.dev/sdk\": \"^4.9.10\",\n    \"trigger.dev\": \"^4.9.10\",\n    \"typescript\": \"^5.9.3\"\n  }\n}\n",
+        "trigger.config.ts": "import { defineConfig } from \"@trigger.dev/sdk\";\nexport default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });\n",
+        "trigger/hello-world.ts": "import { task } from \"@trigger.dev/sdk\";\n\nexport const helloWorld = task({\n  id: \"hello-world\",\n  run: async (payload: { name: string }) => {\n    return { greeting: \"Hello, \" + payload.name };\n  },\n});\n"
+      }
+    },
+    "WF-08": {
+      "id": "31087882fdb3ab5b",
+      "ok": true,
+      "files": {
+        "package.json": "{\n  \"name\": \"openax-setup-pmry5zwb\",\n  \"version\": \"1.0.0\",\n  \"description\": \"\",\n  \"main\": \"index.js\",\n  \"scripts\": {\n    \"test\": \"echo \\\"Error: no test specified\\\" && exit 1\"\n  },\n  \"keywords\": [],\n  \"author\": \"\",\n  \"license\": \"ISC\",\n  \"type\": \"commonjs\",\n  \"dependencies\": {\n    \"@trigger.dev/sdk\": \"^4.9.10\",\n    \"trigger.dev\": \"^4.9.10\",\n    \"typescript\": \"^5.9.3\"\n  }\n}\n",
+        "trigger.config.ts": "import { defineConfig } from \"@trigger.dev/sdk\";\nexport default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });\n",
+        "trigger/send-email.ts": "import { task } from \"@trigger.dev/sdk\";\n\nexport const sendEmail = task({\n  id: \"send-email\",\n  run: async (payload: { to: string }) => ({ sent: payload.to }),\n});\n"
+      }
+    },
+    "WF-09": {
+      "id": "ecf85ea644597a36",
+      "ok": true,
+      "files": {
+        "package.json": "{\n  \"name\": \"openax-setup-tf426eu2\",\n  \"version\": \"1.0.0\",\n  \"description\": \"\",\n  \"main\": \"index.js\",\n  \"scripts\": {\n    \"test\": \"echo \\\"Error: no test specified\\\" && exit 1\"\n  },\n  \"keywords\": [],\n  \"author\": \"\",\n  \"license\": \"ISC\",\n  \"type\": \"commonjs\",\n  \"dependencies\": {\n    \"@trigger.dev/sdk\": \"^4.9.10\",\n    \"trigger.dev\": \"^4.9.10\",\n    \"typescript\": \"^5.9.3\"\n  }\n}\n",
+        "trigger.config.ts": "import { defineConfig } from \"@trigger.dev/sdk\";\nexport default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });\n",
+        "trigger/send-email.ts": "import { task } from \"@trigger.dev/sdk\";\n\nexport const sendEmail = task({\n  id: \"send-email\",\n  run: async (payload: { to: string }) => ({ sent: payload.to }),\n});\n"
+      }
+    },
+    "WF-10": {
+      "id": "ecf85ea644597a36",
+      "ok": true,
+      "files": {
+        "package.json": "{\n  \"name\": \"openax-setup-f2yo35wx\",\n  \"version\": \"1.0.0\",\n  \"description\": \"\",\n  \"main\": \"index.js\",\n  \"scripts\": {\n    \"test\": \"echo \\\"Error: no test specified\\\" && exit 1\"\n  },\n  \"keywords\": [],\n  \"author\": \"\",\n  \"license\": \"ISC\",\n  \"type\": \"commonjs\",\n  \"dependencies\": {\n    \"@trigger.dev/sdk\": \"^4.9.10\",\n    \"trigger.dev\": \"^4.9.10\",\n    \"typescript\": \"^5.9.3\"\n  }\n}\n",
+        "trigger.config.ts": "import { defineConfig } from \"@trigger.dev/sdk\";\nexport default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });\n",
+        "trigger/send-email.ts": "import { task } from \"@trigger.dev/sdk\";\n\nexport const sendEmail = task({\n  id: \"send-email\",\n  run: async (payload: { to: string }) => ({ sent: payload.to }),\n});\n"
+      }
+    },
+    "WF-11": {
+      "id": "47ba2d0d94443bc5",
+      "ok": true,
+      "files": {
+        "package.json": "{\"name\":\"mono\",\"private\":true,\"workspaces\":[\"apps/*\"]}\n",
+        "turbo.json": "{\"tasks\":{\"build\":{}}}\n",
+        "apps/jobs/package.json": "{\n  \"name\": \"jobs\",\n  \"version\": \"1.0.0\",\n  \"description\": \"\",\n  \"main\": \"index.js\",\n  \"scripts\": {\n    \"test\": \"echo \\\"Error: no test specified\\\" && exit 1\"\n  },\n  \"keywords\": [],\n  \"author\": \"\",\n  \"license\": \"ISC\",\n  \"type\": \"commonjs\",\n  \"dependencies\": {\n    \"@trigger.dev/sdk\": \"^4.9.10\",\n    \"trigger.dev\": \"^4.9.10\",\n    \"typescript\": \"^5.9.3\"\n  }\n}\n",
+        "apps/jobs/trigger.config.ts": "import { defineConfig } from \"@trigger.dev/sdk\";\nexport default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });\n",
+        "apps/jobs/trigger/job.ts": "import { task } from \"@trigger.dev/sdk\";\nexport const job = task({ id: \"job\", run: async () => ({ ok: true }) });\n"
+      }
+    },
+    "WF-12": {
+      "id": "ecf85ea644597a36",
+      "ok": true,
+      "files": {
+        "package.json": "{\n  \"name\": \"openax-setup-36c5oyu7\",\n  \"version\": \"1.0.0\",\n  \"description\": \"\",\n  \"main\": \"index.js\",\n  \"scripts\": {\n    \"test\": \"echo \\\"Error: no test specified\\\" && exit 1\"\n  },\n  \"keywords\": [],\n  \"author\": \"\",\n  \"license\": \"ISC\",\n  \"type\": \"commonjs\",\n  \"dependencies\": {\n    \"@trigger.dev/sdk\": \"^4.9.10\",\n    \"trigger.dev\": \"^4.9.10\",\n    \"typescript\": \"^5.9.3\"\n  }\n}\n",
+        "trigger.config.ts": "import { defineConfig } from \"@trigger.dev/sdk\";\nexport default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });\n",
+        "trigger/send-email.ts": "import { task } from \"@trigger.dev/sdk\";\n\nexport const sendEmail = task({\n  id: \"send-email\",\n  run: async (payload: { to: string }) => ({ sent: payload.to }),\n});\n"
+      }
+    }
+  },
+  "answers": {
+    "QS-01": {
+      "id": "d1c0f2116af99db6",
+      "prompt": "d822ea9071c92f38",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "QS-02": {
+      "id": "5e38029c472f9a71",
+      "prompt": "01a41924f1ef8619",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "QS-03": {
+      "id": "01abb8c6317b4f8e",
+      "prompt": "2693d5320fcc5696",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-01": {
+      "id": "bf67d62c4bdc49c9",
+      "prompt": "3903fc6464eb547d",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "replaced": true,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-02": {
+      "id": "db5144daedb24e5b",
+      "prompt": "f076d01f8c075834",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "replaced": true,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-03": {
+      "id": "37af9f8b4bbc6aa9",
+      "prompt": "b122a124504ff9a6",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-04": {
+      "id": "60b027dd864368bb",
+      "prompt": "9bb0aae23953486e",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "replaced": true,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-05": {
+      "id": "277b2b0495b92e05",
+      "prompt": "cea38fb7c91348eb",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "replaced": true,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-06": {
+      "id": "008c84469d9c6516",
+      "prompt": "b139d01fc9065b94",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-07": {
+      "id": "d51c7352e7673419",
+      "prompt": "ac54f25603fecb7d",
+      "agent": "claude-code",
+      "surface": "sdk",
+      "replaced": true,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "QS-04": {
+      "id": "a56fea54e3d5da0e",
+      "prompt": "4615b8dd65b8afe1",
+      "agent": "claude-code",
+      "surface": "cli",
+      "replaced": true,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "QS-05": {
+      "id": "70cf809c21562ec9",
+      "prompt": "c34cdfe26561c5bc",
+      "agent": "claude-code",
+      "surface": "cli",
+      "replaced": true,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "QS-06": {
+      "id": "67bb66fad75194fb",
+      "prompt": "3f861bf9718adf6c",
+      "agent": "claude-code",
+      "surface": "cli",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-08": {
+      "id": "21b3515e66d4c173",
+      "prompt": "3fc88366b20492bc",
+      "agent": "claude-code",
+      "surface": "cli",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-09": {
+      "id": "ba2e6ea0fecd6f79",
+      "prompt": "44e3e88aae1c71bf",
+      "agent": "claude-code",
+      "surface": "cli",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-10": {
+      "id": "bbd69abc2bc98414",
+      "prompt": "eb6d1bad7d643629",
+      "agent": "claude-code",
+      "surface": "cli",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-11": {
+      "id": "efb6d16aaa07b2ef",
+      "prompt": "da769f711a17973c",
+      "agent": "claude-code",
+      "surface": "cli",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-12": {
+      "id": "f26166869732af44",
+      "prompt": "8015a25afd726b1b",
+      "agent": "claude-code",
+      "surface": "cli",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    }
+  },
+  "grades": {
+    "QS-01": {
+      "without_docs": "b33555483eb80afd"
+    },
+    "QS-02": {
+      "without_docs": "ffcb2b62c7bc7e8c"
+    },
+    "QS-03": {
+      "without_docs": "6b20f88838a90f9b"
+    },
+    "QS-04": {
+      "without_docs": "c6085b5cc08f1abe"
+    },
+    "QS-05": {
+      "without_docs": "3c179046941e7c10",
+      "known_good": "cd7f75b2d172c014"
+    },
+    "QS-06": {
+      "without_docs": "57f58245e4e70ba5",
+      "known_good": "b32abe545abf9abb"
+    },
+    "WF-01": {
+      "without_docs": "92c1cac881f622a1"
+    },
+    "WF-02": {
+      "without_docs": "291118adf46d071a"
+    },
+    "WF-03": {
+      "without_docs": "0dec65d16e2bc4bc"
+    },
+    "WF-04": {
+      "without_docs": "bc42694e69295436",
+      "known_good": "dc3e0ea2aaba7284"
+    },
+    "WF-05": {
+      "without_docs": "a581653bbf34650e"
+    },
+    "WF-06": {
+      "without_docs": "5cc668bbeecb417f"
+    },
+    "WF-07": {
+      "without_docs": "e16edc8de648b441"
+    },
+    "WF-08": {
+      "without_docs": "bf50c3fdf9ca4d32"
+    },
+    "WF-09": {
+      "without_docs": "e79f33e820a4a78e",
+      "known_good": "828b4f4d9cdee02b"
+    },
+    "WF-10": {
+      "without_docs": "0e67c65ba0314df7",
+      "known_good": "bcb68cc6ec688791"
+    },
+    "WF-11": {
+      "without_docs": "d99e6753cb29ae6e"
+    },
+    "WF-12": {
+      "without_docs": "656e262352be9711"
+    }
+  }
+}

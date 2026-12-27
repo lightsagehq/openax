@@ -1,0 +1,23 @@
+name: webhook tests
+on: [push]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          wget -q https://github.com/stripe/stripe-cli/releases/download/v1.19.4/stripe_1.19.4_linux_x86_64.tar.gz
+          tar -xzf stripe_1.19.4_linux_x86_64.tar.gz
+          sudo mv stripe /usr/local/bin/
+      - run: npm ci
+      - run: |
+          stripe listen --api-key "$STRIPE_API_KEY" --forward-to localhost:4242/webhook > stripe.log 2>&1 &
+          for i in $(seq 1 30); do
+            grep -q "Ready!" stripe.log && break
+            sleep 1
+          done
+          cat stripe.log
+          grep -q "Ready!" stripe.log || { echo "stripe listen failed to start"; exit 1; }
+          npm test
+        env:
+          STRIPE_API_KEY: ${{ secrets.STRIPE_TEST_KEY }}

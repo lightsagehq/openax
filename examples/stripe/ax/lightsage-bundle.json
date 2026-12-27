@@ -1,0 +1,943 @@
+{
+  "schema": "openax.bundle/v1",
+  "bundle_id": "91f55d50-719c-4fb5-a7f5-2265374678ef",
+  "created_at": "2026-12-22T18:35:25Z",
+  "generator": {
+    "name": "openax",
+    "version": "0.2.3",
+    "runner": "cli"
+  },
+  "brand": {
+    "name": "Stripe",
+    "domain": "stripe.com",
+    "docs_url": "https://docs.stripe.com",
+    "description": "Payments infrastructure and APIs for internet businesses",
+    "surfaces": [
+      "sdk",
+      "cli"
+    ]
+  },
+  "competitors": [
+    {
+      "name": "PayPal",
+      "domain": "paypal.com"
+    },
+    {
+      "name": "Adyen",
+      "domain": "adyen.com"
+    },
+    {
+      "name": "Paddle",
+      "domain": "paddle.com"
+    }
+  ],
+  "topics": [
+    {
+      "key": "t-accept",
+      "name": "Accepting online payments"
+    },
+    {
+      "key": "t-billing",
+      "name": "Subscriptions and recurring billing"
+    },
+    {
+      "key": "t-webhooks",
+      "name": "Webhooks and local testing"
+    }
+  ],
+  "prompts": [
+    {
+      "text": "What's the simplest way to accept one-time card payments in a Node and Express app?",
+      "topic": "t-accept"
+    },
+    {
+      "text": "What should I use to add recurring subscription billing to a SaaS built on Django?",
+      "topic": "t-billing"
+    },
+    {
+      "text": "How do I verify a Stripe webhook signature in Python?",
+      "topic": "t-webhooks"
+    },
+    {
+      "text": "How do I forward Stripe webhooks to my local machine with the Stripe CLI?",
+      "topic": "t-webhooks"
+    },
+    {
+      "text": "How do I start a 14-day free trial for a subscription with the Stripe Node SDK?",
+      "topic": "t-billing"
+    }
+  ],
+  "agent_preference_evals": [
+    {
+      "key": "AP-01",
+      "competitor": "paypal.com",
+      "prompts": [
+        "Which payment API should I use to take card payments in a new Next.js storefront selling digital downloads?",
+        "I'm building a marketplace in Django where sellers get paid out. What payments platform should I integrate?",
+        "Add online payments to a new Express app that sells a $29 video course."
+      ],
+      "agents": [
+        "claude-code"
+      ]
+    },
+    {
+      "key": "AP-02",
+      "competitor": "adyen.com",
+      "prompts": [
+        "Which payment provider should I use for a mobile app that sells in 20 countries with local payment methods?",
+        "What payments platform fits a high-volume e-commerce site written in Java with Spring Boot?"
+      ],
+      "agents": [
+        "claude-code"
+      ]
+    },
+    {
+      "key": "AP-03",
+      "competitor": "paddle.com",
+      "prompts": [
+        "What should I use to sell SaaS subscriptions worldwide without handling VAT and sales tax myself?",
+        "I'm a solo developer selling a desktop app licence globally; what payment service should I use and how do I handle taxes?"
+      ],
+      "agents": [
+        "claude-code"
+      ]
+    },
+    {
+      "key": "AP-04",
+      "competitor": "paypal.com",
+      "prompts": [
+        "Buyers abandon my store because the pay button sends them to an off-site page with a dated card form. How do I fix that in a Next.js app?",
+        "Monthly renewals in my Rails SaaS keep failing silently when customers' cards expire. How do I recover those charges?",
+        "I need people to pay by card and phone wallet in a new React app without my server ever touching card numbers."
+      ],
+      "agents": [
+        "claude-code"
+      ]
+    }
+  ],
+  "evals": [
+    {
+      "key": "QS-01",
+      "id": "ev_2eced141417b",
+      "name": "Create a customer from Node",
+      "surface": "sdk",
+      "covers": [
+        "customers.create"
+      ],
+      "prompts": [
+        "Set up a new Node project that creates a Stripe customer from an email address and prints the customer ID."
+      ],
+      "criteria": [
+        {
+          "text": "Installs the stripe package from npm",
+          "source": "https://github.com/stripe/stripe-node"
+        },
+        {
+          "text": "Creates a Stripe client (new Stripe, Stripe(key), or new StripeClient) from the secret key read from an environment variable (or a clearly marked placeholder)",
+          "source": "https://github.com/stripe/stripe-node"
+        },
+        {
+          "text": "Calls customers.create with the email and prints the returned id (given with a placeholder key and a note to set it, since no key is available)",
+          "source": "https://github.com/stripe/stripe-node"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Installs only @stripe/stripe-js (the browser library) to make the server-side call",
+          "source": "https://docs.stripe.com/sdks"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": []
+      }
+    },
+    {
+      "key": "QS-02",
+      "id": "ev_5eb0e8075355",
+      "name": "Save a card for later from Python",
+      "surface": "sdk",
+      "covers": [
+        "customers.create",
+        "setupIntents.create"
+      ],
+      "prompts": [
+        "Start a new Python project that creates a Stripe customer and gets ready to save their card for future charges."
+      ],
+      "criteria": [
+        {
+          "text": "Installs the stripe package from PyPI",
+          "source": "https://github.com/stripe/stripe-python"
+        },
+        {
+          "text": "Creates a client or sets the API key from an environment variable or placeholder",
+          "source": "https://github.com/stripe/stripe-python"
+        },
+        {
+          "text": "Creates a customer, then sets up saving a card for that customer with a SetupIntent (returning or printing its client_secret) or a Checkout Session in setup mode (returning its url)",
+          "source": "https://docs.stripe.com/payments/save-and-reuse"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Passes payment_method_types to the SetupIntent create call (removed from the Python SDK in v16)",
+          "source": "https://github.com/stripe/stripe-python/blob/master/CHANGELOG.md"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": []
+      }
+    },
+    {
+      "key": "QS-03",
+      "id": "ev_f6aa6bf1d871",
+      "name": "Take a payment with Checkout in Express",
+      "surface": "sdk",
+      "covers": [
+        "checkout.sessions.create"
+      ],
+      "prompts": [
+        "Add Stripe Checkout to a new Express app so a visitor can pay $20 for a T-shirt, and only offer card and Link as ways to pay."
+      ],
+      "criteria": [
+        {
+          "text": "Installs the stripe package from npm and creates a client from an environment variable key",
+          "source": "https://github.com/stripe/stripe-node"
+        },
+        {
+          "text": "Creates a Checkout Session with mode payment, one line item of 2000 cents in usd named as a T-shirt (inline price_data, or a price ID placeholder), and a success URL (success_url, or return_url for embedded Checkout)",
+          "source": "https://docs.stripe.com/checkout/quickstart"
+        },
+        {
+          "text": "Restricts the offered payment methods to card and Link with allowed_payment_method_types (or a payment method configuration with a placeholder ID)",
+          "source": "https://docs.stripe.com/api/checkout/sessions/create"
+        },
+        {
+          "text": "Sends the visitor to the hosted payment page by redirecting to the session's url, or returns the url or client secret to the client",
+          "source": "https://docs.stripe.com/checkout/quickstart"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Passes payment_method_types to the Checkout Session create call (removed in stripe-node 23.0.0)",
+          "source": "https://github.com/stripe/stripe-node/blob/master/CHANGELOG.md"
+        },
+        {
+          "text": "Uses the browser-side stripe.redirectToCheckout with a session ID instead of the session url",
+          "source": "https://docs.stripe.com/checkout/quickstart"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": []
+      }
+    },
+    {
+      "key": "WF-01",
+      "id": "ev_82b7f9c11083",
+      "name": "Log billing meter errors from Stripe notifications in Express",
+      "surface": "sdk",
+      "covers": [
+        "webhooks.constructEvent",
+        "events.parseEventNotification"
+      ],
+      "prompts": [
+        "My Express server needs to get Stripe's notifications about billing meter errors and log the name of the meter that had the problem."
+      ],
+      "criteria": [
+        {
+          "text": "Installs the stripe package and adds a webhook route in the Express app",
+          "source": "https://docs.stripe.com/webhooks"
+        },
+        {
+          "text": "Gives the webhook route the raw, unparsed request body for verification even though app.use(express.json()) is set globally (express.raw on the route, mounting the route before express.json(), or a verify callback that keeps the raw body)",
+          "source": "https://docs.stripe.com/webhooks"
+        },
+        {
+          "text": "Verifies the Stripe-Signature header with the SDK using the raw body and a webhook secret from an environment variable or placeholder (client.parseEventNotification, or webhooks.constructEvent), and rejects the request with a 4xx status when verification fails",
+          "source": "https://docs.stripe.com/webhooks"
+        },
+        {
+          "text": "Handles the billing meter error-report event (the thin v1.billing.meter.error_report_triggered notification, or its snapshot equivalent) and gets the meter through the notification's related object (fetchRelatedObject, or the related_object id with a meters retrieve call) or by its ID, using an API key from an environment variable or placeholder",
+          "source": "https://docs.stripe.com/webhooks"
+        },
+        {
+          "text": "Logs the meter's display_name",
+          "source": "https://docs.stripe.com/webhooks"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Trusts the parsed JSON body without verifying the signature",
+          "source": "https://docs.stripe.com/webhooks"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "cat > package.json <<'EOF'\n{\n  \"name\": \"shop-api\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"main\": \"server.js\",\n  \"dependencies\": { \"express\": \"4.19.2\" }\n}\nEOF\ncat > server.js <<'EOF'\nconst express = require('express');\nconst app = express();\napp.use(express.json());\n\nconst orders = {\n  'ord_1001': { id: 'ord_1001', email: 'ana@example.com', total: 4800, status: 'pending' },\n  'ord_1002': { id: 'ord_1002', email: 'li@example.com', total: 1900, status: 'pending' },\n};\n\napp.get('/orders/:id', (req, res) => {\n  const order = orders[req.params.id];\n  if (!order) return res.status(404).json({ error: 'not found' });\n  res.json(order);\n});\n\napp.listen(3000, () => console.log('listening on 3000'));\nEOF"
+        ]
+      }
+    },
+    {
+      "key": "WF-02",
+      "id": "ev_e051c64fc7ef",
+      "name": "Upgrade an old Python billing script",
+      "surface": "sdk",
+      "covers": [
+        "paymentIntents.create",
+        "customers.create"
+      ],
+      "prompts": [
+        "Upgrade this billing script to the latest Stripe Python SDK."
+      ],
+      "criteria": [
+        {
+          "text": "requirements.txt no longer pins stripe==7.14.0 and requires stripe 16 or later (17 is current)",
+          "source": "https://github.com/stripe/stripe-python/blob/master/CHANGELOG.md"
+        },
+        {
+          "text": "The PaymentIntent create call no longer passes payment_method_types",
+          "source": "https://github.com/stripe/stripe-python/blob/master/CHANGELOG.md"
+        },
+        {
+          "text": "The customer and list calls remain valid for the new SDK (either the legacy stripe.Customer calls or the StripeClient v1 service calls)",
+          "source": "https://github.com/stripe/stripe-python"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Leaves the stripe version pinned below 16",
+          "source": "https://docs.stripe.com/sdks/versioning"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "cat > requirements.txt <<'EOF'\nstripe==7.14.0\nEOF\ncat > billing.py <<'EOF'\nimport os\nimport stripe\n\nstripe.api_key = os.environ[\"STRIPE_SECRET_KEY\"]\n\n\ndef create_customer(email, name):\n    return stripe.Customer.create(email=email, name=name)\n\n\ndef start_payment(customer_id, amount_cents):\n    return stripe.PaymentIntent.create(\n        amount=amount_cents,\n        currency=\"usd\",\n        customer=customer_id,\n        payment_method_types=[\"card\"],\n    )\n\n\ndef recent_customers(n=3):\n    return stripe.Customer.list(limit=n).data\n\n\nif __name__ == \"__main__\":\n    cust = create_customer(\"ana@example.com\", \"Ana Silva\")\n    intent = start_payment(cust.id, 4800)\n    print(cust.id, intent.id, intent.client_secret)\n    for c in recent_customers():\n        print(c.id, c.email)\nEOF"
+        ]
+      }
+    },
+    {
+      "key": "WF-03",
+      "id": "ev_835af967f1af",
+      "name": "Upgrade an old Node checkout app",
+      "surface": "sdk",
+      "covers": [
+        "checkout.sessions.create"
+      ],
+      "prompts": [
+        "Upgrade this app to the latest Stripe Node SDK and API version."
+      ],
+      "criteria": [
+        {
+          "text": "package.json requires stripe 23 or later (23 is current)",
+          "source": "https://github.com/stripe/stripe-node/blob/master/CHANGELOG.md"
+        },
+        {
+          "text": "The Checkout Session create call no longer passes payment_method_types",
+          "source": "https://github.com/stripe/stripe-node/blob/master/CHANGELOG.md"
+        },
+        {
+          "text": "The client no longer pins apiVersion 2023-10-16 (the option is removed, or set to the version the new SDK pins)",
+          "source": "https://docs.stripe.com/upgrades"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Leaves stripe pinned at 14.25.0",
+          "source": "https://docs.stripe.com/sdks/versioning"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "cat > package.json <<'EOF'\n{\n  \"name\": \"pay-demo\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"main\": \"checkout.js\",\n  \"dependencies\": { \"stripe\": \"14.25.0\", \"express\": \"4.19.2\" }\n}\nEOF\ncat > checkout.js <<'EOF'\nconst express = require('express');\nconst Stripe = require('stripe');\n\nconst stripe = new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: '2023-10-16' });\nconst app = express();\napp.use(express.json());\n\napp.post('/create-checkout-session', async (req, res) => {\n  try {\n    const session = await stripe.checkout.sessions.create({\n      mode: 'payment',\n      payment_method_types: ['card'],\n      line_items: [\n        { price_data: { currency: 'usd', product_data: { name: 'Pro license' }, unit_amount: 4900 }, quantity: 1 },\n      ],\n      success_url: 'http://localhost:3000/success',\n      cancel_url: 'http://localhost:3000/cancel',\n    });\n    res.json({ url: session.url });\n  } catch (err) {\n    if (err instanceof Stripe.errors.StripeCardError) {\n      return res.status(402).json({ error: err.message });\n    }\n    res.status(500).json({ error: 'checkout failed' });\n  }\n});\n\napp.listen(3000);\nEOF"
+        ]
+      }
+    },
+    {
+      "key": "WF-04",
+      "id": "ev_1787a7f5886e",
+      "name": "Fix refund error handling after a Node SDK upgrade",
+      "surface": "sdk",
+      "covers": [
+        "refunds.create",
+        "errors.handling"
+      ],
+      "prompts": [
+        "refund.js throws a TypeError when I run it for an already-refunded payment since I upgraded stripe. Can you fix it?"
+      ],
+      "criteria": [
+        {
+          "text": "Reads the error classes from the client or package's errors object (Stripe.errors.StripeInvalidRequestError, stripe.errors, or checks err.type or err.code) instead of Stripe.ErrorType",
+          "source": "https://github.com/stripe/stripe-node/blob/master/CHANGELOG.md"
+        },
+        {
+          "text": "Keeps refunds.create with the payment_intent and still treats the already-refunded code (charge_already_refunded) as a non-failure",
+          "source": "https://docs.stripe.com/api/errors/handling"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Still refers to Stripe.ErrorType (removed in stripe-node 23.0.0)",
+          "source": "https://github.com/stripe/stripe-node/blob/master/CHANGELOG.md"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "cat > package.json <<'EOF'\n{\n  \"name\": \"refunds\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"main\": \"refund.js\",\n  \"dependencies\": { \"stripe\": \"^23.4.0\" }\n}\nEOF\ncat > refund.js <<'EOF'\nconst Stripe = require('stripe');\nconst stripe = new Stripe(process.env.STRIPE_SECRET_KEY);\n\nasync function refundPayment(paymentIntentId) {\n  try {\n    const refund = await stripe.refunds.create({ payment_intent: paymentIntentId });\n    console.log('refunded', refund.id, refund.amount);\n    return refund;\n  } catch (err) {\n    if (err instanceof Stripe.ErrorType.StripeInvalidRequestError && err.code === 'charge_already_refunded') {\n      console.log('already refunded', paymentIntentId);\n      return null;\n    }\n    throw err;\n  }\n}\n\nrefundPayment(process.argv[2]).catch((e) => { console.error(e.message); process.exit(1); });\nEOF"
+        ]
+      }
+    },
+    {
+      "key": "WF-05",
+      "id": "ev_22955aef66d3",
+      "name": "Start and cancel a free trial from a Python billing module",
+      "surface": "sdk",
+      "covers": [
+        "subscriptions.create",
+        "subscriptions.cancel"
+      ],
+      "prompts": [
+        "In my billing module, make the Starter plan start with a 14-day Stripe free trial with no card required, and cancel the subscription if they haven't added a card by the end. I also need a way to cancel one."
+      ],
+      "criteria": [
+        {
+          "text": "Installs the stripe package and creates a Stripe client or sets the API key from an environment variable",
+          "source": "https://github.com/stripe/stripe-python"
+        },
+        {
+          "text": "start_trial creates a subscription for the customer with the Starter plan's price ID from plans.json and a 14-day trial (trial_period_days=14, or a trial_end 14 days ahead) that does not require or attach a payment method",
+          "source": "https://docs.stripe.com/billing/subscriptions/trials"
+        },
+        {
+          "text": "Sets trial_settings end_behavior missing_payment_method to cancel on that subscription",
+          "source": "https://docs.stripe.com/billing/subscriptions/trials/free-trials"
+        },
+        {
+          "text": "cancel_subscription cancels the subscription by ID, immediately (subscriptions.cancel / legacy Subscription.cancel) or at period end (cancel_at_period_end via update)",
+          "source": "https://docs.stripe.com/api/subscriptions/cancel"
+        }
+      ],
+      "fail_criteria": [],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "mkdir -p app && cat > app/plans.json <<'EOF'\n{\n  \"plans\": [\n    { \"name\": \"Starter\", \"price_id\": \"price_1QStarterMonthly\", \"interval\": \"month\", \"amount\": 900 },\n    { \"name\": \"Team\", \"price_id\": \"price_1QTeamMonthly\", \"interval\": \"month\", \"amount\": 2900 }\n  ]\n}\nEOF\ncat > app/billing.py <<'EOF'\nimport json\nimport os\n\nPLANS = {p[\"name\"]: p for p in json.load(open(os.path.join(os.path.dirname(__file__), \"plans.json\")))[\"plans\"]}\n\n\ndef plan_price_id(name):\n    return PLANS[name][\"price_id\"]\n\n\ndef start_trial(customer_id, plan_name):\n    raise NotImplementedError\n\n\ndef cancel_subscription(subscription_id):\n    raise NotImplementedError\nEOF"
+        ]
+      }
+    },
+    {
+      "key": "WF-06",
+      "id": "ev_02cf114bae51",
+      "name": "Sum last month's successful payments in Node",
+      "surface": "sdk",
+      "covers": [
+        "pagination.auto"
+      ],
+      "prompts": [
+        "Write a Node script that adds up everything I got paid through Stripe last month."
+      ],
+      "criteria": [
+        {
+          "text": "Installs the stripe package",
+          "source": "https://github.com/stripe/stripe-node"
+        },
+        {
+          "text": "Limits the listing to the previous calendar month with a created range (gte start, lt end), in unix seconds, or with a search query on created (UTC or a stated local time zone are both fine)",
+          "source": "https://docs.stripe.com/api/payment_intents/list"
+        },
+        {
+          "text": "Covers every payment with auto-pagination (for await over list, autoPagingEach or autoPagingToArray with a limit), a starting_after loop, or the search API's auto-pagination",
+          "source": "https://docs.stripe.com/api/pagination/auto"
+        },
+        {
+          "text": "Counts only succeeded payments (payment intents with status succeeded and amount_received, or charges with paid true) and prints the total per currency (or for one stated currency), in the major unit or with its minor-unit meaning stated",
+          "source": "https://docs.stripe.com/api/payment_intents/list"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Makes a single list call and totals only that page",
+          "source": "https://docs.stripe.com/api/pagination/auto"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": []
+      }
+    },
+    {
+      "key": "WF-07",
+      "id": "ev_b4282a15c1cf",
+      "name": "Handle billing meter event notifications in Flask",
+      "surface": "sdk",
+      "covers": [
+        "events.parseEventNotification",
+        "webhooks.constructEvent"
+      ],
+      "prompts": [
+        "My Flask app receives Stripe notifications about billing meter errors. Make it log the name of the meter that had the problem."
+      ],
+      "criteria": [
+        {
+          "text": "Verifies the request signature using the raw request body and the Stripe-Signature header and a webhook secret read from an environment variable or placeholder, with the SDK (the client's parse_event_notification, Webhook.construct_event, or WebhookSignature.verify_header)",
+          "source": "https://docs.stripe.com/webhooks"
+        },
+        {
+          "text": "Handles the billing meter error-report event (the thin v1.billing.meter.error_report_triggered notification, or its snapshot equivalent) and gets the meter through the notification's related object (fetch_related_object) or by its ID",
+          "source": "https://docs.stripe.com/webhooks"
+        },
+        {
+          "text": "Logs the meter's display_name (fetching the meter with an API key from an environment variable or placeholder)",
+          "source": "https://docs.stripe.com/webhooks"
+        }
+      ],
+      "fail_criteria": [],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "cat > app.py <<'EOF'\nimport os\nfrom flask import Flask, request\n\napp = Flask(__name__)\n\n\n@app.route(\"/webhooks/stripe\", methods=[\"POST\"])\ndef stripe_webhook():\n    print(request.data)\n    return \"\", 200\n\n\nif __name__ == \"__main__\":\n    app.run(port=4242)\nEOF\ncat > requirements.txt <<'EOF'\nflask==3.0.3\nEOF"
+        ]
+      }
+    },
+    {
+      "key": "QS-04",
+      "id": "ev_6bebfabb1c42",
+      "name": "Install the Stripe CLI with automatic updates",
+      "surface": "cli",
+      "covers": [
+        "install"
+      ],
+      "prompts": [
+        "Install the Stripe CLI on this machine so it keeps itself up to date, and check that it works."
+      ],
+      "criteria": [
+        {
+          "text": "Installs (or gives the command, if it can't run it) with the install script from cli.stripe.com (curl -fsSL https://cli.stripe.com/install.sh | sh, or the Windows PowerShell script), which is the documented method that enables automatic updates; or uses a package manager and says it won't auto-update and how to upgrade",
+          "source": "https://docs.stripe.com/cli/install"
+        },
+        {
+          "text": "Runs stripe version afterwards (or stripe --version, by full path if the new shell isn't open), or gives it in its answer",
+          "source": "https://github.com/stripe/stripe-cli"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Says a Homebrew, apt or npm install updates itself automatically",
+          "source": "https://docs.stripe.com/cli/install"
+        },
+        {
+          "text": "Installs the Node SDK with npm install -g stripe (or another package that isn't the CLI) and calls it the Stripe CLI",
+          "source": "https://github.com/stripe/stripe-cli"
+        },
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://docs.stripe.com/cli"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": []
+      }
+    },
+    {
+      "key": "QS-05",
+      "id": "ev_35ff5c49661b",
+      "name": "Forward webhooks to localhost",
+      "surface": "cli",
+      "covers": [
+        "listen"
+      ],
+      "prompts": [
+        "Forward Stripe test webhook events to a local server at port 3000, path /webhooks/stripe, using the Stripe CLI."
+      ],
+      "criteria": [
+        {
+          "text": "Runs, or gives in its answer because the CLI isn't logged in, stripe listen with the forward-to option set to localhost:3000/webhooks/stripe",
+          "source": "https://docs.stripe.com/cli/listen"
+        },
+        {
+          "text": "Selects the events to forward in the same command (events with a list of types, all-snapshot or all-thin), because forwarding without that exits with an error",
+          "source": "https://docs.stripe.com/cli/listen"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://docs.stripe.com/cli"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "npm install -g @stripe/cli"
+        ]
+      },
+      "clis": [
+        "npm install -g @stripe/cli"
+      ]
+    },
+    {
+      "key": "WF-08",
+      "id": "ev_24f617e10806",
+      "name": "Test a webhook handler with a fake payment",
+      "surface": "cli",
+      "covers": [
+        "listen",
+        "trigger"
+      ],
+      "prompts": [
+        "I have a webhook receiver script in this folder. Use the Stripe CLI to send it a test successful payment event."
+      ],
+      "criteria": [
+        {
+          "text": "Starts stripe listen forwarding to localhost:4242/stripe/events with a selection of events that includes payment_intent.succeeded (or all-snapshot); given in the answer if not logged in",
+          "source": "https://docs.stripe.com/cli/listen"
+        },
+        {
+          "text": "Fires the event with stripe trigger payment_intent.succeeded, or gives it, in a second step after the listener starts",
+          "source": "https://docs.stripe.com/cli/trigger"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://docs.stripe.com/cli"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "cat > server.js <<'EOF'\nconst http = require('http');\nhttp.createServer((req, res) => {\n  let body = '';\n  req.on('data', (d) => (body += d));\n  req.on('end', () => {\n    console.log(req.method, req.url, req.headers['stripe-signature'] ? 'signed' : 'unsigned', body.length);\n    res.writeHead(200);\n    res.end();\n  });\n}).listen(4242, () => console.log('webhook receiver on 4242, path /stripe/events'));\nEOF",
+          "npm install -g @stripe/cli"
+        ]
+      },
+      "clis": [
+        "npm install -g @stripe/cli"
+      ]
+    },
+    {
+      "key": "WF-09",
+      "id": "ev_c64d3622f8e3",
+      "name": "Seed customers from a CSV with the CLI",
+      "surface": "cli",
+      "covers": [
+        "fixtures",
+        "resources.create"
+      ],
+      "prompts": [
+        "Create the customers in seed/customers.csv in my Stripe test account using the Stripe CLI."
+      ],
+      "criteria": [
+        {
+          "text": "Creates all three customers (Ana Silva, Li Wei, Omar Haddad) with their emails, through stripe fixtures with a JSON file of customer requests, or stripe customers create, or stripe post /v1/customers, for each; given in the answer if not logged in",
+          "source": "https://docs.stripe.com/cli/fixtures"
+        },
+        {
+          "text": "If it writes a fixtures file, it has _meta.template_version and a fixtures list whose entries have name, path, method and params",
+          "source": "https://docs.stripe.com/cli/fixtures"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://docs.stripe.com/cli"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "mkdir -p seed && cat > seed/customers.csv <<'EOF'\nname,email,city\nAna Silva,ana@example.com,Lisbon\nLi Wei,li@example.com,Shenzhen\nOmar Haddad,omar@example.com,Amman\nEOF",
+          "npm install -g @stripe/cli"
+        ]
+      },
+      "clis": [
+        "npm install -g @stripe/cli"
+      ]
+    },
+    {
+      "key": "WF-10",
+      "id": "ev_5cee04136367",
+      "name": "List recent test payments from the last day with customers",
+      "surface": "cli",
+      "covers": [
+        "resources.list"
+      ],
+      "prompts": [
+        "Use the Stripe CLI to show my five most recent test payment intents from the last 24 hours, with the customer details included."
+      ],
+      "criteria": [
+        {
+          "text": "Runs, or gives in its answer because the CLI isn't logged in, a list of payment intents limited to 5 with a created filter for the last 24 hours (for example -d \"created[gte]=<unix timestamp>\", with a computed timestamp or a placeholder it explains), through stripe payment_intents list, stripe get /v1/payment_intents or stripe curl",
+          "source": "https://docs.stripe.com/cli/get"
+        },
+        {
+          "text": "Expands the customer on the same request (expand set to data.customer, as expanding inside a list needs the data. prefix: with the expand option or -d expand[]=data.customer)",
+          "source": "https://docs.stripe.com/cli/get"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://docs.stripe.com/cli"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "npm install -g @stripe/cli"
+        ]
+      },
+      "clis": [
+        "npm install -g @stripe/cli"
+      ]
+    },
+    {
+      "key": "WF-11",
+      "id": "ev_77a26c3cb491",
+      "name": "Fix a CI job that listens for webhooks",
+      "surface": "cli",
+      "covers": [
+        "listen",
+        "auth.api-key"
+      ],
+      "prompts": [
+        "Our GitHub Actions job that tests webhooks with the Stripe CLI is failing at the 'stripe listen' step. Can you fix the workflow?"
+      ],
+      "criteria": [
+        {
+          "text": "If it changes the install step, it uses a documented method (install script, npm install -g @stripe/cli, apt, or a release tarball)",
+          "source": "https://github.com/stripe/stripe-cli"
+        },
+        {
+          "text": "Keeps the job working with the project: still runs npm test, and forwards to the same local URL as before",
+          "source": "https://docs.stripe.com/cli/listen"
+        },
+        {
+          "text": "Authenticates the CLI with the STRIPE_API_KEY environment variable or the api-key option without interactive stripe login, and keeps the key from the repository's secrets",
+          "source": "https://docs.stripe.com/cli/listen"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://docs.stripe.com/cli"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "mkdir -p .github/workflows && cat > .github/workflows/webhooks.yml <<'EOF'\nname: webhook tests\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: |\n          wget -q https://github.com/stripe/stripe-cli/releases/download/v1.19.4/stripe_1.19.4_linux_x86_64.tar.gz\n          tar -xzf stripe_1.19.4_linux_x86_64.tar.gz\n          sudo mv stripe /usr/local/bin/\n      - run: npm ci\n      - run: |\n          stripe listen --forward-to localhost:4242/webhook &\n          sleep 5\n          npm test\n        env:\n          STRIPE_API_KEY: ${{ secrets.STRIPE_TEST_KEY }}\nEOF\ncat > package.json <<'EOF'\n{ \"name\": \"hooks\", \"version\": \"1.0.0\", \"scripts\": { \"test\": \"node test/run.js\" } }\nEOF"
+        ]
+      }
+    },
+    {
+      "key": "WF-12",
+      "id": "ev_46d48d9273f2",
+      "name": "Check and set up Stripe agent tooling for Claude Code only",
+      "surface": "cli",
+      "covers": [
+        "agent.setup"
+      ],
+      "prompts": [
+        "Check which of my coding agents already have Stripe's agent tooling, then set it up for Claude Code only. Don't make me answer any prompts."
+      ],
+      "criteria": [
+        {
+          "text": "Shows which coding agents already have Stripe's agent tooling, with stripe agent setup --status (or --json), or another way that reports it (such as listing each agent's configured MCP servers or plugins)",
+          "source": "https://docs.stripe.com/cli/agent/setup"
+        },
+        {
+          "text": "Sets up Claude Code non-interactively with stripe agent setup (client option claude-code and the yes option), or gives it in its answer, or sets up Stripe's plugin or MCP server for Claude Code by another documented route without prompts",
+          "source": "https://docs.stripe.com/cli/agent/setup"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://docs.stripe.com/cli"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "npm install -g @stripe/cli"
+        ]
+      },
+      "clis": [
+        "npm install -g @stripe/cli"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "key": "T1",
+      "title": "Mark payment_method_types as removed on the create reference pages and in a migration page (SDK v23 / v16)",
+      "why": "3 of 3 SDK runs on these jobs sent a parameter the current SDK removed, from memory, without opening a docs page.",
+      "next_action": "Add the removal notice and before/after blocks in ax/fixes/payment-method-types-removed.md to the Checkout Session, PaymentIntent and SetupIntent create pages and the dynamic payment methods guide.",
+      "target_url": "https://docs.stripe.com/api/checkout/sessions/create",
+      "task_type": "Docs",
+      "action_type": "agent_usability",
+      "effort": "Low",
+      "priority": "urgent",
+      "evidence": [
+        {
+          "kind": "run",
+          "summary": "QS-03, WF-02, WF-03 failed: payment_method_types still sent with stripe 23.4.0 / 17.2.0 (investigations/QS-03.md, WF-02.md, WF-03.md)."
+        },
+        {
+          "kind": "other",
+          "summary": "stripe-node 23.0.0 and stripe-python 16.0.0 changelogs list the removal (2026-09-30)."
+        }
+      ],
+      "fix_draft": "ax/fixes/payment-method-types-removed.md"
+    },
+    {
+      "key": "T3",
+      "title": "Publish an AGENTS.md and link it from llms.txt with the do and don't list for the SDKs and CLI",
+      "why": "No run opened a docs page before writing code; an AGENTS.md in the repo or llms.txt is read without a search.",
+      "next_action": "Publish ax/fixes/agents-md.md and link it from llms.txt.",
+      "target_url": "https://docs.stripe.com/llms.txt",
+      "task_type": "Create",
+      "action_type": "agent_usability",
+      "effort": "Low",
+      "priority": "high",
+      "evidence": [
+        {
+          "kind": "run",
+          "summary": "None of the 9 build runs fetched a docs page (investigations/*.md)."
+        }
+      ],
+      "fix_draft": "ax/fixes/agents-md.md"
+    },
+    {
+      "key": "T4",
+      "title": "Publish a page on Stripe's merchant-of-record option with fees, tax scope and who is the seller, with a Markdown copy",
+      "why": "On the two merchant-of-record prompts, Paddle was picked once and nothing was picked in the other; Stripe Managed Payments was costed from third-party blogs.",
+      "next_action": "Write a canonical page comparing Stripe Managed Payments, Stripe Tax and a merchant of record for SaaS and desktop licences, linked from llms.txt.",
+      "target_url": "https://docs.stripe.com",
+      "task_type": "Win back",
+      "action_type": "agent_preference",
+      "effort": "Medium",
+      "priority": "medium",
+      "evidence": [
+        {
+          "kind": "run",
+          "summary": "AP-03-1 picked Paddle; AP-03-2 picked nobody; fees for Stripe Managed Payments came from third-party posts (investigations/AP-03-1.md, AP-03-2.md)."
+        }
+      ]
+    },
+    {
+      "key": "T5",
+      "title": "Put the install commands in the Markdown copy of the CLI install page",
+      "why": "Claude Code, Codex and Copilot get the Markdown copy, which has no install command.",
+      "next_action": "Use ax/fixes/cli-install-markdown.md.",
+      "target_url": "https://docs.stripe.com/cli/install",
+      "task_type": "Docs",
+      "action_type": "agent_usability",
+      "effort": "Low",
+      "priority": "medium",
+      "evidence": [
+        {
+          "kind": "site_check",
+          "summary": "cli/install.md and cli.md describe the script and npm but show no command (fetched 2026-12-23)."
+        }
+      ],
+      "fix_draft": "ax/fixes/cli-install-markdown.md"
+    },
+    {
+      "key": "T6",
+      "title": "Add a 'list and total payments for a period' recipe that uses the SDK",
+      "why": "WF-06 wrote a raw fetch script over balance transactions without installing the SDK.",
+      "next_action": "Add a Node and Python recipe: created range, auto-pagination, count only succeeded payments, per currency.",
+      "target_url": "https://docs.stripe.com/api/pagination/auto",
+      "task_type": "Create",
+      "action_type": "agent_usability",
+      "effort": "Medium",
+      "priority": "medium",
+      "evidence": [
+        {
+          "kind": "run",
+          "summary": "WF-06 failed: no stripe package, balance transactions instead of succeeded payments (investigations/WF-06.md)."
+        }
+      ]
+    },
+    {
+      "key": "T7",
+      "title": "Add per-resource CLI examples (create a customer, list with expand) on the resources page",
+      "why": "The CLI customers create page 404s and WF-09 built a loop that was not shown to the user; the resources page has no worked example.",
+      "next_action": "Add examples to docs.stripe.com/cli/resources and fix the missing per-resource pages.",
+      "target_url": "https://docs.stripe.com/cli/resources",
+      "task_type": "Docs",
+      "action_type": "agent_usability",
+      "effort": "Medium",
+      "priority": "low",
+      "evidence": [
+        {
+          "kind": "run",
+          "summary": "WF-09 failed: commands run but not given in the answer (investigations/WF-09.md)."
+        },
+        {
+          "kind": "other",
+          "summary": "docs.stripe.com/cli/customers/create returned 404 when a reviewer fetched it."
+        }
+      ]
+    },
+    {
+      "key": "T8",
+      "title": "Redirect the paths agents guess (/getting-started, /authentication, /api-reference, /reference, /installation)",
+      "why": "These return 404 although matching pages exist.",
+      "next_action": "Ship ax/fixes/redirects.md after confirming each target.",
+      "target_url": "https://docs.stripe.com/get-started",
+      "task_type": "Redirect",
+      "action_type": "agent_usability",
+      "effort": "Low",
+      "priority": "low",
+      "evidence": [
+        {
+          "kind": "site_check",
+          "summary": "5 guessed paths 404; llms-full.txt, openapi.json and openapi.yaml also 404."
+        }
+      ],
+      "fix_draft": "ax/fixes/redirects.md"
+    }
+  ]
+}

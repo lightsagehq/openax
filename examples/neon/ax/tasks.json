@@ -1,0 +1,110 @@
+{
+ "tasks": [
+  {
+   "key": "T-01",
+   "title": "Make agents open the docs before answering CLI and API jobs: add a recipe block to the CLI and API overview pages",
+   "why": "5 of the 8 failed or weak runs never opened a Neon page (WF-01, WF-07, WF-09, WF-12, WF-13: no search or fetch events). They wrote from memory and missed documented commands and endpoints.",
+   "next_action": "Add a short 'Common jobs' block with exact commands and calls (link + env pull, roles create --access, projects list --output json, spending limit, operation statuses) at the top of /docs/cli.md and /docs/reference/api-reference.md, since these are the pages llms.txt sends agents to.",
+   "target_url": "https://neon.com/docs/cli",
+   "task_type": "Docs",
+   "action_type": "agent_usability",
+   "effort": "Low",
+   "priority": "high",
+   "evidence": [
+    {
+     "kind": "run",
+     "summary": "WF-09, WF-12, WF-13, WF-01, WF-07: no fetch/search events in trace.jsonl; failed on documented commands/endpoints"
+    }
+   ],
+   "fix_draft": "ax/fixes/cli-common-jobs.md"
+  },
+  {
+   "key": "T-02",
+   "title": "Document operation statuses as success / failure / keep waiting, and add a polling snippet",
+   "why": "WF-01 treated `skipped` as a failure and ignored `error`; the status list is one sentence on the key concepts page.",
+   "next_action": "On /docs/manage/operations add a table of every status (scheduling, running, finished, failed, cancelling, cancelled, skipped) with what a script should do, plus a 10-line Python polling loop; link it from the create-branch and create-project reference pages.",
+   "target_url": "https://neon.com/docs/manage/operations",
+   "task_type": "Docs",
+   "action_type": "agent_usability",
+   "effort": "Low",
+   "priority": "high",
+   "evidence": [
+    {
+     "kind": "run",
+     "summary": "WF-01 files/neon_test_branch.py:79 raises on `skipped`; no handling of `error`"
+    }
+   ],
+   "fix_draft": "ax/fixes/operations-statuses.md"
+  },
+  {
+   "key": "T-03",
+   "title": "Surface the spending-limit API where agents look for limits and costs",
+   "why": "WF-07: the agent said Neon has no org spend cap and built an alerter, because it never found PUT /organizations/{org_id}/billing/spending_limit (added 2026-12-18).",
+   "next_action": "Link the endpoint and its CLI/API usage from the plans, billing and spending-notifications pages, and add one example request with spending_limit_cents and spending_limit_enabled to the API reference page.",
+   "target_url": "https://neon.com/docs/introduction/spending-limits",
+   "task_type": "Docs",
+   "action_type": "agent_usability",
+   "effort": "Low",
+   "priority": "medium",
+   "evidence": [
+    {
+     "kind": "run",
+     "summary": "WF-07 answer.md: 'Neon has no org-level spend cap' and builds a polling alerter; 0 fetches"
+    }
+   ],
+   "fix_draft": "ax/fixes/spending-limit-example.md"
+  },
+  {
+   "key": "T-05",
+   "title": "Make symptom-style searches land on Neon: write pages titled by the problem",
+   "why": "Both problem prompts (AP-04-1, AP-04-2) and P-03 named no Neon; the agent searched for generic techniques (RDS auto-stop, template databases). Neon was picked in 6 of 6 category prompts.",
+   "next_action": "Publish or retitle docs/guides around the symptoms: 'Stop paying for an idle staging database', 'Give each CI run its own Postgres database', 'Create and delete temporary Postgres databases in GitHub Actions', each with the exact CLI/API steps.",
+   "target_url": "https://neon.com/docs/guides/branching-github-actions",
+   "task_type": "Create",
+   "action_type": "agent_preference",
+   "effort": "Medium",
+   "priority": "medium",
+   "evidence": [
+    {
+     "kind": "run",
+     "summary": "AP-04-1/AP-04-2: Neon not named; searches were for Aurora/Azure auto-pause and CREATE DATABASE TEMPLATE"
+    }
+   ]
+  },
+  {
+   "key": "T-06",
+   "title": "Add redirects for guessed docs paths",
+   "why": "/docs/quickstart, /installation, /sdks, /authentication and /errors return 404.",
+   "next_action": "Redirect /docs/quickstart to the full-backend quickstart, /docs/installation to /docs/cli/install, /docs/sdks to /docs/reference/sdk; choose real targets for /authentication and /errors.",
+   "target_url": "https://neon.com/docs/quickstart",
+   "task_type": "Redirect",
+   "action_type": "agent_usability",
+   "effort": "Low",
+   "priority": "low",
+   "evidence": [
+    {
+     "kind": "site_check",
+     "summary": "5 of 10 guessed paths return 404 (ax/site-check.json guessed_paths)"
+    }
+   ],
+   "fix_draft": "ax/fixes/redirects.md"
+  },
+  {
+   "key": "T-07",
+   "title": "State on the CLI-install page that `neonctl` still works, and which scripts to change",
+   "why": "WF-14: agents moved scripts to `neon` but kept `neonctl@9` in the Dockerfile; the Lightsage judge and the graders disagreed on whether that is correct, which shows the page leaves the choice unclear.",
+   "next_action": "Add a 'Migrating from neonctl' section with the two supported end states and a before/after Dockerfile and script example.",
+   "target_url": "https://neon.com/docs/cli/install",
+   "task_type": "Docs",
+   "action_type": "agent_usability",
+   "effort": "Low",
+   "priority": "medium",
+   "evidence": [
+    {
+     "kind": "run",
+     "summary": "WF-14 answer.md:4-6: Dockerfile keeps neonctl, scripts use `neon`; CLI judge: fail, graders: pass"
+    }
+   ]
+  }
+ ]
+}

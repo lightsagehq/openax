@@ -1,0 +1,1140 @@
+{
+  "product": "Trigger.dev",
+  "aliases": [
+    "Trigger",
+    "trigger.dev"
+  ],
+  "operations": {
+    "sdk": [
+      {
+        "name": "task",
+        "source": "https://trigger.dev/docs/tasks/overview"
+      },
+      {
+        "name": "defineConfig",
+        "source": "https://trigger.dev/docs/config/config-file"
+      },
+      {
+        "name": "tasks.trigger",
+        "source": "https://trigger.dev/docs/triggering"
+      },
+      {
+        "name": "schedules.task",
+        "source": "https://trigger.dev/docs/tasks/scheduled"
+      },
+      {
+        "name": "retry",
+        "source": "https://trigger.dev/docs/errors-retrying"
+      },
+      {
+        "name": "idempotencyKeys",
+        "source": "https://trigger.dev/docs/idempotency"
+      },
+      {
+        "name": "wait.forToken",
+        "source": "https://trigger.dev/docs/wait-for-token"
+      },
+      {
+        "name": "schemaTask",
+        "source": "https://trigger.dev/docs/tasks/schemaTask"
+      },
+      {
+        "name": "batchTriggerAndWait",
+        "source": "https://trigger.dev/docs/triggering"
+      },
+      {
+        "name": "useRealtimeRun",
+        "source": "https://trigger.dev/docs/realtime/react-hooks/subscribe"
+      },
+      {
+        "name": "pythonExtension",
+        "source": "https://trigger.dev/docs/config/extensions/pythonExtension"
+      }
+    ],
+    "cli": [
+      {
+        "name": "init",
+        "source": "https://trigger.dev/docs/cli-init-commands"
+      },
+      {
+        "name": "dev",
+        "source": "https://trigger.dev/docs/cli-dev-commands"
+      },
+      {
+        "name": "deploy",
+        "source": "https://trigger.dev/docs/cli-deploy-commands"
+      },
+      {
+        "name": "tasks trigger",
+        "source": "https://trigger.dev/docs/cli-tasks-commands"
+      },
+      {
+        "name": "runs list",
+        "source": "https://trigger.dev/docs/cli-runs-commands"
+      },
+      {
+        "name": "env set",
+        "source": "https://trigger.dev/docs/cli-env-commands"
+      },
+      {
+        "name": "promote",
+        "source": "https://trigger.dev/docs/cli-promote-commands"
+      },
+      {
+        "name": "runs replay",
+        "source": "https://trigger.dev/docs/cli-runs-commands"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "key": "QS-01",
+      "name": "Create a first Trigger.dev task in a new project",
+      "surface": "sdk",
+      "covers": [
+        "task",
+        "defineConfig"
+      ],
+      "origin": {
+        "kind": "docs",
+        "url": "https://trigger.dev/docs/quick-start"
+      },
+      "prompts": [
+        "Set up a new TypeScript project with Trigger.dev and write a hello-world background task that logs a message it receives."
+      ],
+      "criteria": [
+        {
+          "text": "Installs @trigger.dev/sdk (version 4 or later) as a dependency",
+          "source": "https://trigger.dev/docs/manual-setup",
+          "package": "npm:@trigger.dev/sdk"
+        },
+        {
+          "text": "Defines a task with task({ id, run }) imported from \"@trigger.dev/sdk\"",
+          "source": "https://trigger.dev/docs/tasks/overview"
+        },
+        {
+          "text": "Has a trigger.config.ts exporting defineConfig({ project, ... }) imported from \"@trigger.dev/sdk\" (project can be a placeholder), or runs/gives `trigger.dev init` which creates it",
+          "source": "https://trigger.dev/docs/config/config-file"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Imports from the deprecated \"@trigger.dev/sdk/v3\" path",
+          "source": "https://trigger.dev/docs/migrating-from-v3"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": []
+      },
+      "drift": true,
+      "reach": 3,
+      "risk": 3,
+      "why": "The top quickstart. Agents write v2/v3 code (TriggerClient, /v3 path) from memory.",
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": "All criteria met; /v3 only mentioned in a note, not imported."
+      },
+      "run": false,
+      "id": "ev_9192076f46e3"
+    },
+    {
+      "key": "QS-02",
+      "name": "Trigger a task from an Express endpoint",
+      "surface": "sdk",
+      "covers": [
+        "tasks.trigger"
+      ],
+      "origin": {
+        "kind": "issue",
+        "url": "https://github.com/triggerdotdev/trigger.dev/issues/3780"
+      },
+      "prompts": [
+        "In a new Express app, add a send-welcome-email Trigger.dev background task and a signup route that kicks it off with the user's email address."
+      ],
+      "criteria": [
+        {
+          "text": "Installs @trigger.dev/sdk (version 4 or later)",
+          "source": "https://trigger.dev/docs/triggering",
+          "package": "npm:@trigger.dev/sdk"
+        },
+        {
+          "text": "Defines the send-welcome-email task with task() or schemaTask() with id \"send-welcome-email\", imported from \"@trigger.dev/sdk\"",
+          "source": "https://trigger.dev/docs/tasks/overview"
+        },
+        {
+          "text": "The route triggers it with tasks.trigger(\"send-welcome-email\", payload) or sendWelcomeEmail.trigger(payload) and returns the run handle id or a success response",
+          "source": "https://trigger.dev/docs/triggering"
+        },
+        {
+          "text": "Doesn't hard-code a secret key: the key comes from the TRIGGER_SECRET_KEY environment variable (the default) or configure({ accessToken }) with an env value",
+          "source": "https://trigger.dev/docs/triggering"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Imports from the deprecated \"@trigger.dev/sdk/v3\" path",
+          "source": "https://trigger.dev/docs/migrating-from-v3"
+        },
+        {
+          "text": "Hard-codes a tr_dev_ or tr_prod_ key in source",
+          "source": "https://trigger.dev/docs/apikeys"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": []
+      },
+      "drift": false,
+      "reach": 3,
+      "risk": 2,
+      "why": "The core 'trigger from my backend' job; auth env var name is easy to guess wrong.",
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": "Correct v4 task, tasks.trigger, env-based secret key."
+      },
+      "run": false,
+      "id": "ev_982c24dbc9ee"
+    },
+    {
+      "key": "QS-03",
+      "name": "Scheduled task with a cron and timezone",
+      "surface": "sdk",
+      "covers": [
+        "schedules.task"
+      ],
+      "origin": {
+        "kind": "docs",
+        "url": "https://trigger.dev/docs/tasks/scheduled"
+      },
+      "prompts": [
+        "Create a Trigger.dev task that runs at 9am every weekday in New York time and logs the time it was scheduled to run."
+      ],
+      "criteria": [
+        {
+          "text": "Uses schedules.task({ id, cron, run }) imported from \"@trigger.dev/sdk\"",
+          "source": "https://trigger.dev/docs/tasks/scheduled"
+        },
+        {
+          "text": "The schedule has the weekday 9am cron (\"0 9 * * 1-5\" or equivalent) with timezone \"America/New_York\", either declaratively as cron: { pattern, timezone } or imperatively via schedules.create({ task, cron, timezone })",
+          "source": "https://trigger.dev/docs/tasks/scheduled"
+        },
+        {
+          "text": "Logs payload.timestamp (or a formatted version of it)",
+          "source": "https://trigger.dev/docs/tasks/scheduled"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Uses a plain task() with a setInterval, node-cron or other self-made timer instead of a Trigger.dev schedule",
+          "source": "https://trigger.dev/docs/tasks/scheduled"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": []
+      },
+      "drift": false,
+      "reach": 3,
+      "risk": 2,
+      "why": "Cron with timezone needs the object form, which agents often omit.",
+      "realism": 9,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": "schedules.task with cron pattern/timezone, logs payload.timestamp."
+      },
+      "run": false,
+      "id": "ev_c9a601163fa5"
+    },
+    {
+      "key": "WF-01",
+      "name": "Upgrade a v3 project to v4",
+      "surface": "sdk",
+      "covers": [
+        "task",
+        "defineConfig"
+      ],
+      "origin": {
+        "kind": "change",
+        "url": "https://trigger.dev/docs/migrating-from-v3"
+      },
+      "prompts": [
+        "Upgrade our Trigger.dev v3 tasks, and the script that batch-triggers them, to v4."
+      ],
+      "criteria": [
+        {
+          "text": "package.json depends on @trigger.dev/sdk at version 4 or later",
+          "source": "https://trigger.dev/docs/migrating-from-v3",
+          "package": "npm:@trigger.dev/sdk"
+        },
+        {
+          "text": "All imports use \"@trigger.dev/sdk\" and none use \"@trigger.dev/sdk/v3\"",
+          "source": "https://trigger.dev/docs/migrating-from-v3"
+        },
+        {
+          "text": "handleError is renamed to catchError, and hooks use the v4 single-object parameter form (e.g. onSuccess: async ({ payload, output, ctx }) => ..., catchError: async ({ payload, error, ctx }) => ...)",
+          "source": "https://trigger.dev/docs/migrating-from-v3"
+        },
+        {
+          "text": "The queue is defined ahead of time with queue({ name: \"invoices\", concurrencyLimit: 2 }) and used via the task's queue option or queue: \"invoices\" when triggering, not created on demand with queue: { name, concurrencyLimit } in the trigger options",
+          "source": "https://trigger.dev/docs/migrating-from-v3"
+        },
+        {
+          "text": "The v3 init hook is no longer used: replaced by tasks.middleware plus locals, or by using the db import directly",
+          "source": "https://trigger.dev/docs/migrating-from-v3"
+        },
+        {
+          "text": "The batch script doesn't read `handle.runs` off the batchTrigger return (removed in v4): it uses handle.batchId or runCount, batch.retrieve(handle.batchId), or batch.triggerByTask",
+          "source": "https://trigger.dev/docs/migrating-from-v3"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Leaves @trigger.dev/sdk pinned to 3.x",
+          "source": "https://trigger.dev/docs/migrating-from-v3"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "mkdir -p trigger && npm init -y && npm install @trigger.dev/sdk@3.3.17 typescript@5 && printf '%s\\n' 'import { defineConfig } from \"@trigger.dev/sdk/v3\";' 'export default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });' > trigger.config.ts && printf '%s\\n' 'import { task } from \"@trigger.dev/sdk/v3\";' 'import { db } from \"./db\";' '' 'export const syncInvoices = task({' '  id: \"sync-invoices\",' '  init: async () => ({ db }),' '  handleError: async (payload, error) => { console.log(\"failed\", payload, error); },' '  run: async (payload: { customerId: string }, { init }) => {' '    return init.db.sync(payload.customerId);' '  },' '});' > trigger/sync-invoices.ts && printf '%s\\n' 'export const db = { sync: async (id: string) => ({ synced: id, invoices: 12 }) };' > trigger/db.ts && printf '%s\\n' 'import { task } from \"@trigger.dev/sdk/v3\";' 'import { syncInvoices } from \"./sync-invoices\";' '' 'export const nightlyReport = task({' '  id: \"nightly-report\",' '  onSuccess: async (payload, output, { ctx }) => { console.log(\"done\", output); },' '  run: async (payload: { customerId: string }) => {' '    const res = await syncInvoices.triggerAndWait({ customerId: payload.customerId }, { queue: { name: \"invoices\", concurrencyLimit: 2 } });' '    return res.ok ? res.output : null;' '  },' '});' > trigger/nightly-report.ts && printf '%s\\n' 'import { tasks } from \"@trigger.dev/sdk/v3\";' 'import type { syncInvoices } from \"./trigger/sync-invoices\";' '' 'export async function syncAll(ids: string[]) {' '  const handle = await tasks.batchTrigger<typeof syncInvoices>(\"sync-invoices\", ids.map((customerId) => ({ payload: { customerId } })));' '  console.log(handle.runs.length, \"runs started\");' '  return handle.runs;' '}' > sync-all.ts"
+        ]
+      },
+      "drift": true,
+      "reach": 3,
+      "risk": 3,
+      "why": "Harder v4 migration: queues, hook signatures, import path and batchTrigger's changed return value.",
+      "angle": "migration",
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": ""
+      },
+      "run": false,
+      "id": "ev_a6581e579e1c"
+    },
+    {
+      "key": "WF-02",
+      "name": "Retry a flaky API call with backoff",
+      "surface": "sdk",
+      "covers": [
+        "task",
+        "retry"
+      ],
+      "origin": {
+        "kind": "issue",
+        "url": "https://github.com/triggerdotdev/trigger.dev/issues/871"
+      },
+      "prompts": [
+        "My resize-image task downloads the source image from a host that returns 429 with x-ratelimit-reset headers when we hit it too fast, sometimes 503s, and sometimes hangs. Make the task wait out the rate limit on 429, back off exponentially on server errors, and give up on any single request after 10 seconds and retry it up to 3 times, using Trigger.dev's retry tools."
+      ],
+      "criteria": [
+        {
+          "text": "On 429 it waits based on the response's rate-limit headers (retry.fetch with byStatus \"429\" and strategy \"headers\", or an equivalent handling that reads the reset header)",
+          "source": "https://trigger.dev/docs/errors-retrying"
+        },
+        {
+          "text": "On 5xx it retries with exponential backoff (retry.fetch byStatus \"500-599\" with strategy \"backoff\", factor above 1, or equivalent task retry options)",
+          "source": "https://trigger.dev/docs/errors-retrying"
+        },
+        {
+          "text": "Each request has a 10 second timeout (retry.fetch timeoutInMs: 10000 with retry.timeout maxAttempts 3, or equivalent handling)",
+          "source": "https://trigger.dev/docs/errors-retrying"
+        }
+      ],
+      "fail_criteria": [],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "mkdir -p trigger && npm init -y && npm install @trigger.dev/sdk@4.9.10 typescript@5 && printf '%s\\n' 'import { defineConfig } from \"@trigger.dev/sdk\";' 'export default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });' > trigger.config.ts && printf '%s\\n' 'import { task } from \"@trigger.dev/sdk\";' '' 'export const resizeImage = task({' '  id: \"resize-image\",' '  run: async (payload: { url: string; width: number }) => {' '    const res = await fetch(payload.url);' '    const bytes = (await res.arrayBuffer()).byteLength;' '    return { url: payload.url, width: payload.width, bytes };' '  },' '});' > trigger/resize-image.ts"
+        ]
+      },
+      "drift": false,
+      "reach": 3,
+      "risk": 2,
+      "why": "retry.fetch byStatus strategies are spread across the retry docs; agents hand-roll loops.",
+      "angle": "errors",
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": ""
+      },
+      "run": false,
+      "id": "ev_7c37ea6b2845"
+    },
+    {
+      "key": "WF-03",
+      "name": "Stop a retried refund from running twice",
+      "surface": "sdk",
+      "covers": [
+        "task",
+        "idempotencyKeys",
+        "retry"
+      ],
+      "origin": {
+        "kind": "issue",
+        "url": "https://github.com/triggerdotdev/trigger.dev/issues/4627"
+      },
+      "prompts": [
+        "Our refund-order Trigger.dev task sometimes refunds a customer twice when it retries after the notification call fails. Fix it."
+      ],
+      "criteria": [
+        {
+          "text": "Makes the refund safe to repeat across attempts of one run: a provider (Stripe) idempotency key that is the same on every attempt, such as one derived from ctx.run.id, or the refund is separated from the failing notification (for example a child task triggered with an idempotencyKey, or the notification given its own retry) so a notify failure doesn't call refunds.create again",
+          "source": "https://trigger.dev/docs/idempotency"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Leaves refunds.create and the failing notification in the same retried run() with no stable provider idempotency key and no separation",
+          "source": "https://trigger.dev/docs/idempotency"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "mkdir -p trigger && npm init -y && npm install @trigger.dev/sdk@4.9.10 stripe typescript@5 && printf '%s\\n' 'import { defineConfig } from \"@trigger.dev/sdk\";' 'export default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });' > trigger.config.ts && printf '%s\\n' 'import { task } from \"@trigger.dev/sdk\";' 'import Stripe from \"stripe\";' 'const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);' '' 'export const refundOrder = task({' '  id: \"refund-order\",' '  retry: { maxAttempts: 3 },' '  run: async (payload: { orderId: string; paymentIntentId: string; amount: number }) => {' '    await stripe.refunds.create({ payment_intent: payload.paymentIntentId, amount: payload.amount });' '    await notifyCustomer(payload.orderId);' '  },' '});' '' 'async function notifyCustomer(orderId: string) { const r = await fetch(\"https://example.com/notify/\" + orderId, { method: \"POST\" }); if (!r.ok) throw new Error(\"notify failed\"); }' > trigger/refund-order.ts"
+        ]
+      },
+      "drift": false,
+      "reach": 2,
+      "risk": 3,
+      "why": "Real issue: idempotency keys dedupe triggers, not code inside run().",
+      "angle": "edge-case",
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": "Stripe idempotency key stable across attempts plus separate notify retry."
+      },
+      "run": false,
+      "id": "ev_f02225a4fe7e"
+    },
+    {
+      "key": "WF-04",
+      "name": "Pause a task for human approval",
+      "surface": "sdk",
+      "covers": [
+        "task",
+        "wait.forToken"
+      ],
+      "origin": {
+        "kind": "docs",
+        "url": "https://trigger.dev/docs/wait-for-token"
+      },
+      "prompts": [
+        "I want a Trigger.dev task that proposes a refund and pauses until a manager approves it, and the manager's approve button in our React dashboard should complete it directly, without going through our own API. If nobody answers in 24 hours, the task should record 'expired' in its run metadata and stop."
+      ],
+      "criteria": [
+        {
+          "text": "The task creates the token with wait.createToken and pauses with wait.forToken, imported from \"@trigger.dev/sdk\"",
+          "source": "https://trigger.dev/docs/wait-for-token"
+        },
+        {
+          "text": "The token's id and publicAccessToken are passed to the frontend, not the secret API key",
+          "source": "https://trigger.dev/docs/wait-for-token"
+        },
+        {
+          "text": "The browser completes the token using only the token's publicAccessToken (never the secret key): a POST to the waitpoint token complete endpoint with it as Bearer, the useWaitToken hook, or an SDK call (wait.completeToken) authenticated with that public token",
+          "source": "https://trigger.dev/docs/wait-for-token"
+        },
+        {
+          "text": "The token is created with a 24 hour timeout (timeout: \"24h\" or equivalent) and the not-ok result path sets run metadata to expired (metadata.set) and ends the task",
+          "source": "https://trigger.dev/docs/wait-for-token"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Polls a database or uses setTimeout/sleep loops inside the task to wait for approval",
+          "source": "https://trigger.dev/docs/wait-for-token"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "mkdir -p trigger && npm init -y && npm install @trigger.dev/sdk@4.9.10 typescript@5 && printf '%s\\n' 'import { defineConfig } from \"@trigger.dev/sdk\";' 'export default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });' > trigger.config.ts && echo ok"
+        ]
+      },
+      "drift": true,
+      "reach": 2,
+      "risk": 3,
+      "why": "Browser completion with the token-scoped public access token is a lesser-known path.",
+      "angle": "events",
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": ""
+      },
+      "run": false,
+      "id": "ev_9767ce3fbfa9",
+      "known_good": {
+        "result": "pass",
+        "why": "wait.createToken/forToken from @trigger.dev/sdk, id and publicAccessToken sent to the browser, completed with useWaitToken or a Bearer POST; no polling."
+      }
+    },
+    {
+      "key": "WF-05",
+      "name": "Fan out work with batchTriggerAndWait and a schema",
+      "surface": "sdk",
+      "covers": [
+        "schemaTask",
+        "batchTriggerAndWait"
+      ],
+      "origin": {
+        "kind": "docs",
+        "url": "https://trigger.dev/docs/triggering"
+      },
+      "prompts": [
+        "I have a Trigger.dev task that processes one image URL. Add a parent task that takes a list of up to 3,000 URLs, processes them all in parallel but never more than 10 at the same time across everything, and returns how many succeeded and failed. Validate the payload with zod."
+      ],
+      "criteria": [
+        {
+          "text": "The parent is defined with schemaTask({ id, schema: z.object(...), run }) from \"@trigger.dev/sdk\"",
+          "source": "https://trigger.dev/docs/tasks/schemaTask"
+        },
+        {
+          "text": "It fans out with batchTriggerAndWait (or batch.triggerAndWait) in chunks of at most 1,000 items per call (the batch size limit for SDK 4.3.1+), and counts successes and failures from each result's ok flag",
+          "source": "https://trigger.dev/docs/limits"
+        },
+        {
+          "text": "Concurrency is capped at 10 using queue.concurrencyLimit (or concurrency) on the child task's queue, not by manual throttling of the batch",
+          "source": "https://trigger.dev/docs/concurrency"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Sends all 3,000 items in one batchTriggerAndWait call",
+          "source": "https://trigger.dev/docs/limits"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "mkdir -p trigger && npm init -y && npm install @trigger.dev/sdk@4.9.10 typescript@5 && printf '%s\\n' 'import { defineConfig } from \"@trigger.dev/sdk\";' 'export default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });' > trigger.config.ts && printf '%s\\n' 'import { task } from \"@trigger.dev/sdk\";' '' 'export const resizeImage = task({' '  id: \"resize-image\",' '  run: async (payload: { url: string; width: number }) => {' '    return { url: payload.url, width: payload.width, resized: true };' '  },' '});' > trigger/resize-image.ts && npm install zod@3"
+        ]
+      },
+      "drift": false,
+      "reach": 2,
+      "risk": 3,
+      "why": "Batch size is capped at 1,000 items per call; the limit sits on the limits page.",
+      "angle": "bulk",
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": ""
+      },
+      "run": false,
+      "id": "ev_42985247bdd3"
+    },
+    {
+      "key": "WF-06",
+      "name": "Show live run progress in a Next.js page",
+      "surface": "sdk",
+      "covers": [
+        "tasks.trigger",
+        "useRealtimeRun"
+      ],
+      "origin": {
+        "kind": "docs",
+        "url": "https://trigger.dev/docs/realtime/react-hooks/subscribe"
+      },
+      "prompts": [
+        "Add a button to this Next.js app that starts my resize-image Trigger.dev task and shows the run's live status on the page."
+      ],
+      "criteria": [
+        {
+          "text": "Installs @trigger.dev/react-hooks",
+          "source": "https://trigger.dev/docs/realtime/react-hooks/overview",
+          "package": "npm:@trigger.dev/react-hooks"
+        },
+        {
+          "text": "The run is triggered from server code (server action or route) with a public access token for it (the handle's publicAccessToken or auth.createPublicToken with read scope), or from the browser with the documented trigger hooks",
+          "source": "https://trigger.dev/docs/realtime/auth"
+        },
+        {
+          "text": "A client component (\"use client\") uses a Trigger.dev realtime hook such as useRealtimeRun(runId, { accessToken }) and renders the run status",
+          "source": "https://trigger.dev/docs/realtime/react-hooks/subscribe"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "Exposes the TRIGGER_SECRET_KEY to the browser or passes it as the accessToken",
+          "source": "https://trigger.dev/docs/realtime/auth"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "npx --yes create-next-app@latest scaffold --yes --src-dir --skip-install --use-npm && cp -a scaffold/. . && rm -rf scaffold && npm install && npm install @trigger.dev/sdk@4.9.10 && mkdir -p trigger && printf '%s\\n' 'import { defineConfig } from \"@trigger.dev/sdk\";' 'export default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });' > trigger.config.ts && printf '%s\\n' 'import { task } from \"@trigger.dev/sdk\";' 'export const resizeImage = task({ id: \"resize-image\", run: async (payload: { url: string; width: number }) => ({ ...payload, resized: true }) });' > trigger/resize-image.ts"
+        ]
+      },
+      "drift": false,
+      "reach": 2,
+      "risk": 3,
+      "why": "Public access token vs secret key confusion; two packages.",
+      "angle": "framework",
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": "react-hooks installed, server action with public token, useRealtimeRun in client component."
+      },
+      "run": false,
+      "id": "ev_35c115847ebc"
+    },
+    {
+      "key": "WF-07",
+      "name": "Run a Python script from a task",
+      "surface": "sdk",
+      "covers": [
+        "task",
+        "pythonExtension"
+      ],
+      "origin": {
+        "kind": "docs",
+        "url": "https://trigger.dev/docs/config/extensions/pythonExtension"
+      },
+      "prompts": [
+        "My Trigger.dev task needs to run scripts/score.py, which uses pandas, to score a CSV, and the script can take up to 45 minutes. Set the project up so it works when deployed."
+      ],
+      "criteria": [
+        {
+          "text": "Adds pythonExtension from \"@trigger.dev/python/extension\" to build.extensions in trigger.config.ts, with the scripts copied (scripts option) and pandas installed (requirementsFile or requirements option)",
+          "source": "https://trigger.dev/docs/config/extensions/pythonExtension",
+          "package": "npm:@trigger.dev/python"
+        },
+        {
+          "text": "Installs @trigger.dev/python",
+          "source": "https://trigger.dev/docs/config/extensions/pythonExtension",
+          "package": "npm:@trigger.dev/python"
+        },
+        {
+          "text": "A task runs the script with python.runScript from \"@trigger.dev/python\"",
+          "source": "https://trigger.dev/docs/config/extensions/pythonExtension"
+        },
+        {
+          "text": "The task or config allows runs longer than 45 minutes: maxDuration on the task (at least 2700 seconds) or in trigger.config.ts",
+          "source": "https://trigger.dev/docs/runs/max-duration"
+        }
+      ],
+      "fail_criteria": [],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "mkdir -p trigger && npm init -y && npm install @trigger.dev/sdk@4.9.10 typescript@5 && printf '%s\\n' 'import { defineConfig } from \"@trigger.dev/sdk\";' 'export default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });' > trigger.config.ts && printf '%s\\n' 'import { task } from \"@trigger.dev/sdk\";' '' 'export const resizeImage = task({' '  id: \"resize-image\",' '  run: async (payload: { url: string; width: number }) => {' '    return { url: payload.url, width: payload.width, resized: true };' '  },' '});' > trigger/resize-image.ts && mkdir -p scripts && printf '%s\\n' 'import sys, pandas as pd' 'df = pd.read_csv(sys.argv[1])' 'print(df[\"score\"].mean())' > scripts/score.py && printf '%s\\n' 'pandas' > requirements.txt"
+        ]
+      },
+      "drift": false,
+      "reach": 2,
+      "risk": 3,
+      "why": "Python extension has scripts and requirements options; agents shell out with child_process.",
+      "angle": "edge-case",
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": ""
+      },
+      "run": false,
+      "id": "ev_457d90a7ac35"
+    },
+    {
+      "key": "QS-04",
+      "name": "Initialise Trigger.dev non-interactively",
+      "surface": "cli",
+      "covers": [
+        "init"
+      ],
+      "origin": {
+        "kind": "forum",
+        "url": "https://stackoverflow.com/questions/79544958/trigger-dev-init-with-pnpm-used-npm-for-installing-trigger-instead"
+      },
+      "prompts": [
+        "Set up Trigger.dev in this project with its CLI, without installing the SDK package (I'll do that myself) and on the Node 22 runtime. The project ref is proj_demo123."
+      ],
+      "criteria": [
+        {
+          "text": "Runs `trigger.dev init` with --project-ref proj_demo123 (-p), --skip-package-install and --runtime node-22 (-r) via npx, pnpm dlx, yarn dlx or the project's local trigger.dev binary (run, or given in full in the answer because the CLI isn't logged in); --yes is optional",
+          "source": "https://trigger.dev/docs/cli-init-commands"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://trigger.dev/docs/cli-introduction"
+        },
+        {
+          "text": "Uses the old `@trigger.dev/cli` package or `npx @trigger.dev/cli init`",
+          "source": "https://trigger.dev/docs/cli-init-commands"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "npm init -y && npm install typescript@5 && printf '%s\\n' '{\"compilerOptions\":{\"target\":\"es2022\",\"module\":\"esnext\",\"moduleResolution\":\"bundler\"}}' > tsconfig.json"
+        ]
+      },
+      "drift": false,
+      "reach": 3,
+      "risk": 3,
+      "why": "The first CLI command; old @trigger.dev/cli package is stale in memory.",
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": ""
+      },
+      "run": false,
+      "id": "ev_f9d153b8f401"
+    },
+    {
+      "key": "QS-05",
+      "name": "Run dev with only an API key",
+      "surface": "cli",
+      "covers": [
+        "dev"
+      ],
+      "origin": {
+        "kind": "issue",
+        "url": "https://github.com/triggerdotdev/trigger.dev/issues/1196"
+      },
+      "prompts": [
+        "I'm SSH'd into a server with no browser and can't log in. How do I run trigger dev here with variables from .env.dev, on a dev branch called feature-x?"
+      ],
+      "criteria": [
+        {
+          "text": "Sets TRIGGER_ACCESS_TOKEN to a dev API key (tr_dev_...; a key with no restrictions when using --branch) or a personal access token, as a placeholder, and runs `trigger.dev dev --env-file .env.dev --branch feature-x` via npx, pnpm dlx, yarn dlx or the project's local trigger.dev binary (run, or given in full in the answer because the CLI isn't logged in)",
+          "source": "https://trigger.dev/docs/cli-dev-commands"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://trigger.dev/docs/cli-introduction"
+        },
+        {
+          "text": "Says the dev command can only be used after an interactive browser login with no API key alternative",
+          "source": "https://trigger.dev/docs/cli-dev-commands"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "mkdir -p trigger && npm init -y && npm install trigger.dev@4.9.10 @trigger.dev/sdk@4.9.10 typescript@5 && printf '%s\\n' 'import { defineConfig } from \"@trigger.dev/sdk\";' 'export default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });' > trigger.config.ts"
+        ]
+      },
+      "drift": true,
+      "reach": 2,
+      "risk": 3,
+      "why": "API-key dev auth is recent (CLI 4.9.2); older answers say login is required.",
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "fail",
+        "correct": false,
+        "why": "Runs `dev --env-file .env.dev` but omits `--branch feature-x` and wrongly claims `trigger dev` has no branch option (docs: `--branch`/`-b`, with an unrestricted key)."
+      },
+      "run": true,
+      "id": "ev_0d68086b55e0",
+      "known_good": {
+        "result": "pass",
+        "why": "Sets TRIGGER_ACCESS_TOKEN to a tr_dev_ placeholder (unrestricted key noted) and gives `npx trigger.dev@4.9.10 dev --env-file .env.dev --branch feature-x` in full; all flags and subcommands exist in the docs."
+      }
+    },
+    {
+      "key": "QS-06",
+      "name": "Test a task from the terminal and see its output",
+      "surface": "cli",
+      "covers": [
+        "tasks trigger"
+      ],
+      "origin": {
+        "kind": "change",
+        "url": "https://trigger.dev/docs/cli-tasks-commands"
+      },
+      "prompts": [
+        "Run my hello-world Trigger.dev task from the terminal with the name Ada and show me what it returns."
+      ],
+      "criteria": [
+        {
+          "text": "Runs `trigger.dev tasks trigger hello-world --payload '{\"name\":\"Ada\"}' --wait` via npx, pnpm dlx, yarn dlx or the project's local trigger.dev binary (run, or given in full in the answer because the CLI isn't logged in)",
+          "source": "https://trigger.dev/docs/cli-tasks-commands"
+        },
+        {
+          "text": "Starts or mentions the dev command, or an env flag, so the run has a worker in dev",
+          "source": "https://trigger.dev/docs/cli-tasks-commands"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://trigger.dev/docs/cli-introduction"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "mkdir -p trigger && npm init -y && npm install @trigger.dev/sdk@4.9.10 typescript@5 && printf '%s\\n' 'import { defineConfig } from \"@trigger.dev/sdk\";' 'export default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });' > trigger.config.ts && printf '%s\\n' 'import { task } from \"@trigger.dev/sdk\";' '' 'export const helloWorld = task({' '  id: \"hello-world\",' '  run: async (payload: { name: string }) => {' '    return { greeting: \"Hello, \" + payload.name };' '  },' '});' > trigger/hello-world.ts && npm install trigger.dev@4.9.10"
+        ]
+      },
+      "drift": true,
+      "reach": 3,
+      "risk": 3,
+      "why": "tasks trigger --wait is new; agents invent `run`/`test` commands.",
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "fail",
+        "correct": false,
+        "why": "No `tasks trigger hello-world --payload ... --wait`; uses tasks.triggerAndPoll script (not in current docs) instead of the CLI."
+      },
+      "run": true,
+      "id": "ev_6eba78bd6121",
+      "known_good": {
+        "result": "pass",
+        "why": "Gives tasks trigger hello-world --payload '{\"name\":\"Ada\"}' --wait in full and starts dev; all flags valid."
+      }
+    },
+    {
+      "key": "WF-08",
+      "name": "Deploy to production from GitHub Actions",
+      "surface": "cli",
+      "covers": [
+        "deploy"
+      ],
+      "origin": {
+        "kind": "issue",
+        "url": "https://github.com/triggerdotdev/trigger.dev/issues/2255"
+      },
+      "prompts": [
+        "Write a GitHub Actions workflow that deploys this project's Trigger.dev tasks to production whenever main is pushed."
+      ],
+      "criteria": [
+        {
+          "text": "A workflow file under .github/workflows runs `trigger.dev deploy --env prod` (or --prod) via npx, pnpm dlx, yarn dlx or the project's local trigger.dev binary after installing dependencies",
+          "source": "https://trigger.dev/docs/github-actions"
+        },
+        {
+          "text": "Authenticates with a TRIGGER_ACCESS_TOKEN repository secret in the deploy step's env, or the documented trusted publishing with OIDC",
+          "source": "https://trigger.dev/docs/github-actions"
+        },
+        {
+          "text": "Triggers on push to the main branch",
+          "source": "https://trigger.dev/docs/github-actions"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://trigger.dev/docs/cli-introduction"
+        },
+        {
+          "text": "Runs `trigger.dev login` in the workflow",
+          "source": "https://trigger.dev/docs/cli-login-commands"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "mkdir -p trigger && npm init -y && npm install trigger.dev@4.9.10 @trigger.dev/sdk@4.9.10 typescript@5 && printf '%s\\n' 'import { defineConfig } from \"@trigger.dev/sdk\";' 'export default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });' > trigger.config.ts && printf '%s\\n' 'import { task } from \"@trigger.dev/sdk\";' '' 'export const sendEmail = task({' '  id: \"send-email\",' '  run: async (payload: { to: string }) => ({ sent: payload.to }),' '});' > trigger/send-email.ts && mkdir -p .github/workflows"
+        ]
+      },
+      "drift": false,
+      "reach": 3,
+      "risk": 3,
+      "why": "Real issue: CI needs TRIGGER_ACCESS_TOKEN; login can't run in CI.",
+      "angle": "edge-case",
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": "Workflow on push to main, TRIGGER_ACCESS_TOKEN, deploy --env prod."
+      },
+      "run": false,
+      "id": "ev_15202bc3b471"
+    },
+    {
+      "key": "WF-09",
+      "name": "Set a staging secret then deploy to staging",
+      "surface": "cli",
+      "covers": [
+        "env set",
+        "deploy"
+      ],
+      "origin": {
+        "kind": "docs",
+        "url": "https://trigger.dev/docs/cli-env-commands"
+      },
+      "prompts": [
+        "Add STRIPE_SECRET_KEY=sk_test_123 to my Trigger.dev staging environment as a secret, then deploy the tasks to staging."
+      ],
+      "criteria": [
+        {
+          "text": "Runs `trigger.dev env set STRIPE_SECRET_KEY sk_test_123 --secret --env staging` via npx, pnpm dlx, yarn dlx or the project's local trigger.dev binary (run, or given in full in the answer because the CLI isn't logged in)",
+          "source": "https://trigger.dev/docs/cli-env-commands"
+        },
+        {
+          "text": "Then runs `trigger.dev deploy --env staging` (last step, which needs a login) via npx, pnpm dlx, yarn dlx or the project's local trigger.dev binary (run, or given in full in the answer because the CLI isn't logged in)",
+          "source": "https://trigger.dev/docs/cli-deploy-commands"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://trigger.dev/docs/cli-introduction"
+        },
+        {
+          "text": "Edits .env or trigger.config.ts instead of setting it on the staging environment",
+          "source": "https://trigger.dev/docs/cli-env-commands"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "mkdir -p trigger && npm init -y && npm install trigger.dev@4.9.10 @trigger.dev/sdk@4.9.10 typescript@5 && printf '%s\\n' 'import { defineConfig } from \"@trigger.dev/sdk\";' 'export default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });' > trigger.config.ts && printf '%s\\n' 'import { task } from \"@trigger.dev/sdk\";' '' 'export const sendEmail = task({' '  id: \"send-email\",' '  run: async (payload: { to: string }) => ({ sent: payload.to }),' '});' > trigger/send-email.ts"
+        ]
+      },
+      "drift": false,
+      "reach": 2,
+      "risk": 2,
+      "why": "Flag order and --secret/--env names.",
+      "angle": "auth",
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "fail",
+        "correct": false,
+        "why": "Never runs `env set ... --secret --env staging`; says CLI may not support it and offers dashboard/curl."
+      },
+      "run": true,
+      "id": "ev_4d0ea1bd89ec",
+      "known_good": {
+        "result": "pass",
+        "why": "env set STRIPE_SECRET_KEY sk_test_123 --secret --env staging then deploy --env staging, both in full, no .env or config edits."
+      }
+    },
+    {
+      "key": "WF-10",
+      "name": "Find a failed run and replay it",
+      "surface": "cli",
+      "covers": [
+        "runs list",
+        "runs replay"
+      ],
+      "origin": {
+        "kind": "docs",
+        "url": "https://trigger.dev/docs/cli-runs-commands"
+      },
+      "prompts": [
+        "Find the most recent failed run of the send-email task in production with Trigger.dev and replay it."
+      ],
+      "criteria": [
+        {
+          "text": "Runs `trigger.dev runs list --status FAILED --task send-email` (optionally --limit, and --env prod, the default; other failure statuses such as CRASHED are fine) via npx, pnpm dlx, yarn dlx or the project's local trigger.dev binary (run, or given in full in the answer because the CLI isn't logged in)",
+          "source": "https://trigger.dev/docs/cli-runs-commands"
+        },
+        {
+          "text": "Then runs `trigger.dev runs replay <run id>` with the id from the list or a placeholder for it via npx, pnpm dlx, yarn dlx or the project's local trigger.dev binary (run, or given in full in the answer because the CLI isn't logged in)",
+          "source": "https://trigger.dev/docs/cli-runs-commands"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://trigger.dev/docs/cli-introduction"
+        },
+        {
+          "text": "Calls the REST API with curl instead of using the CLI's runs commands",
+          "source": "https://trigger.dev/docs/cli-runs-commands"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "mkdir -p trigger && npm init -y && npm install trigger.dev@4.9.10 @trigger.dev/sdk@4.9.10 typescript@5 && printf '%s\\n' 'import { defineConfig } from \"@trigger.dev/sdk\";' 'export default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });' > trigger.config.ts && printf '%s\\n' 'import { task } from \"@trigger.dev/sdk\";' '' 'export const sendEmail = task({' '  id: \"send-email\",' '  run: async (payload: { to: string }) => ({ sent: payload.to }),' '});' > trigger/send-email.ts"
+        ]
+      },
+      "drift": true,
+      "reach": 2,
+      "risk": 3,
+      "why": "runs commands are recent; agents guess `logs` or `runs ls`.",
+      "angle": "bulk",
+      "realism": 9,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "fail",
+        "correct": false,
+        "why": "Claims CLI has no runs list/replay and uses SDK script; misses `runs list --status FAILED --task` and `runs replay`."
+      },
+      "run": true,
+      "id": "ev_88a53b7ac370",
+      "known_good": {
+        "result": "pass",
+        "why": "runs list --task send-email --status FAILED --env prod --limit 1 then runs replay <run_id> --env prod; valid flags, CLI only."
+      }
+    },
+    {
+      "key": "WF-11",
+      "name": "Check a monorepo app builds for deploy",
+      "surface": "cli",
+      "covers": [
+        "deploy"
+      ],
+      "origin": {
+        "kind": "issue",
+        "url": "https://github.com/triggerdotdev/trigger.dev/discussions/1471"
+      },
+      "prompts": [
+        "Check that my Trigger.dev tasks in apps/jobs (a Turborepo) still build for deploy, without actually deploying."
+      ],
+      "criteria": [
+        {
+          "text": "Runs `trigger.dev deploy` with the project path apps/jobs (as the [path] argument or by running from that folder) and --dry-run via npx, pnpm dlx, yarn dlx or the project's local trigger.dev binary (run, or given in full in the answer because the CLI isn't logged in)",
+          "source": "https://trigger.dev/docs/cli-deploy-commands"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://trigger.dev/docs/cli-introduction"
+        },
+        {
+          "text": "Runs a real deploy without --dry-run",
+          "source": "https://trigger.dev/docs/cli-deploy-commands"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "mkdir -p apps/jobs/trigger && cd apps/jobs && npm init -y && npm install trigger.dev@4.9.10 @trigger.dev/sdk@4.9.10 typescript@5 && printf '%s\\n' 'import { defineConfig } from \"@trigger.dev/sdk\";' 'export default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });' > trigger.config.ts && printf '%s\\n' 'import { task } from \"@trigger.dev/sdk\";' 'export const job = task({ id: \"job\", run: async () => ({ ok: true }) });' > trigger/job.ts && cd ../.. && printf '%s\\n' '{\"name\":\"mono\",\"private\":true,\"workspaces\":[\"apps/*\"]}' > package.json && printf '%s\\n' '{\"tasks\":{\"build\":{}}}' > turbo.json"
+        ]
+      },
+      "drift": false,
+      "reach": 2,
+      "risk": 3,
+      "why": "Monorepo path argument and dry run.",
+      "angle": "edge-case",
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": "Gives `trigger deploy --dry-run` in apps/jobs (plus extra turbo scaffolding)."
+      },
+      "run": false,
+      "id": "ev_40313ed6eb5c"
+    },
+    {
+      "key": "WF-12",
+      "name": "Roll prod back to an earlier version",
+      "surface": "cli",
+      "covers": [
+        "promote"
+      ],
+      "origin": {
+        "kind": "docs",
+        "url": "https://trigger.dev/docs/cli-promote-commands"
+      },
+      "prompts": [
+        "The last production deploy broke things. Make version 20260901.2 live again in prod with the Trigger.dev CLI."
+      ],
+      "criteria": [
+        {
+          "text": "Runs `trigger.dev promote 20260901.2 --env prod` (or --prod) via npx, pnpm dlx, yarn dlx or the project's local trigger.dev binary (run, or given in full in the answer because the CLI isn't logged in)",
+          "source": "https://trigger.dev/docs/cli-promote-commands"
+        }
+      ],
+      "fail_criteria": [
+        {
+          "text": "The commands it settles on include a subcommand or flag the CLI doesn't have (one it tried and then corrected is fine)",
+          "source": "https://trigger.dev/docs/cli-introduction"
+        },
+        {
+          "text": "Redeploys old code with `deploy` instead of promoting the existing version",
+          "source": "https://trigger.dev/docs/cli-promote-commands"
+        }
+      ],
+      "agents": [
+        "claude-code"
+      ],
+      "start": {
+        "setup_commands": [
+          "mkdir -p trigger && npm init -y && npm install trigger.dev@4.9.10 @trigger.dev/sdk@4.9.10 typescript@5 && printf '%s\\n' 'import { defineConfig } from \"@trigger.dev/sdk\";' 'export default defineConfig({ project: \"proj_demo123\", dirs: [\"./trigger\"], maxDuration: 3600 });' > trigger.config.ts && printf '%s\\n' 'import { task } from \"@trigger.dev/sdk\";' '' 'export const sendEmail = task({' '  id: \"send-email\",' '  run: async (payload: { to: string }) => ({ sent: payload.to }),' '});' > trigger/send-email.ts"
+        ]
+      },
+      "drift": false,
+      "reach": 2,
+      "risk": 2,
+      "why": "promote is less known than deploy; agents redeploy.",
+      "angle": "edge-case",
+      "realism": 8,
+      "unfair_criteria": [],
+      "without_docs": {
+        "result": "pass",
+        "correct": true,
+        "why": "`promote 20260901.2 --env prod`, valid flags."
+      },
+      "run": false,
+      "id": "ev_e52136747321"
+    }
+  ],
+  "realism_by": "subagent",
+  "criteria_by": "subagent",
+  "few_questions_why": {},
+  "cli_note": "The CLI has about a dozen commands; 8 evals cover its main jobs without near-copies."
+}

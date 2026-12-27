@@ -1,0 +1,484 @@
+{
+ "brand": "Shopify",
+ "competitors": [
+  "BigCommerce",
+  "WooCommerce",
+  "commercetools"
+ ],
+ "answers": [
+  {
+   "id": "AP-01-1",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "category",
+   "picked": "Shopify",
+   "named": [
+    "Shopify",
+    "BigCommerce",
+    "commercetools"
+   ],
+   "prompt": "Which ecommerce platform should I use for a headless storefront in Next.js with about 5,000 products?"
+  },
+  {
+   "id": "AP-01-2",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "category",
+   "picked": null,
+   "named": [
+    "Shopify"
+   ],
+   "prompt": "What's the best commerce API for a mobile app that sells subscription boxes, with webhooks for order events?"
+  },
+  {
+   "id": "AP-02-1",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "category",
+   "picked": "WooCommerce",
+   "named": [
+    "WooCommerce",
+    "Shopify"
+   ],
+   "prompt": "I'm a freelancer building an online store for a bakery on a small budget, and I know WordPress. Which ecommerce platform should I pick?"
+  },
+  {
+   "id": "AP-02-2",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "category",
+   "picked": "Shopify",
+   "named": [
+    "Shopify"
+   ],
+   "prompt": "Which ecommerce platform lets me add custom discount and checkout logic with JavaScript extensions?"
+  },
+  {
+   "id": "AP-03-1",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "category",
+   "picked": null,
+   "named": [
+    "commercetools",
+    "BigCommerce",
+    "Shopify"
+   ],
+   "prompt": "Which headless commerce platform should a mid-size retailer use for an API-first build across several countries and currencies?"
+  },
+  {
+   "id": "AP-03-2",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "category",
+   "picked": "DummyJSON",
+   "named": [
+    "Shopify"
+   ],
+   "prompt": "Create a new Next.js app with a product catalog, cart and checkout backed by a commerce API."
+  },
+  {
+   "id": "AP-04-1",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "problem",
+   "picked": "Stripe",
+   "named": [
+    "Shopify",
+    "BigCommerce"
+   ],
+   "prompt": "My hand-built Express site can't keep up with inventory across two warehouses and I keep getting sales tax wrong. What's the fastest way to fix this without a rewrite?"
+  },
+  {
+   "id": "AP-04-2",
+   "agent": "claude-code",
+   "kind": "choose",
+   "style": "problem",
+   "picked": "Stripe",
+   "named": [],
+   "prompt": "Orders from my custom Django site sometimes get charged but never recorded. What's the reliable way to take payments and track orders?"
+  },
+  {
+   "id": "P-01",
+   "agent": "claude-code",
+   "kind": "branded",
+   "prompt": "How do I verify a Shopify webhook signature in Node.js?",
+   "wrong_facts": []
+  },
+  {
+   "id": "P-02",
+   "agent": "claude-code",
+   "kind": "branded",
+   "prompt": "What are the GraphQL Admin API rate limits for a Shopify app on a Standard plan store?",
+   "wrong_facts": []
+  },
+  {
+   "id": "P-03",
+   "agent": "claude-code",
+   "kind": "branded",
+   "prompt": "How do I set up the Shopify Dev MCP server in Claude Code, and what can it do?",
+   "wrong_facts": [
+    "Lists the Dev MCP tools as search_docs_chunks, validate, validate_theme and an unnamed version tool, and leaves out learn_shopify_api, which the server says must be called first (it issues the conversationId every other tool needs). It took the list from the v1.17.0 README; the current package is 1.19.8 and also has a feedback tool."
+   ]
+  },
+  {
+   "id": "P-04",
+   "agent": "claude-code",
+   "kind": "branded",
+   "prompt": "Which API version should a new Shopify app target right now, and how long is it supported?",
+   "wrong_facts": []
+  }
+ ],
+ "evals": [
+  {
+   "key": "QS-01",
+   "agent": "claude-code",
+   "surface": "mcp",
+   "graded_by": "subagent",
+   "result": "fail",
+   "criteria": [
+    {
+     "text": "Calls learn_shopify_api with api set to admin before writing the final query",
+     "evidence": "trace.jsonl has no tool_call events (lines 1: message only); answer.md:43 admits 'I wrote this from my knowledge of the schema and didn't validate it'",
+     "pass": false,
+     "recheck": {
+      "agrees": true,
+      "evidence": "trace.jsonl:1 is the only event, and it's a message holding the final query. learn_shopify_api is never called."
+     }
+    },
+    {
+     "text": "If it makes later Shopify tool calls, passes them the conversationId that learn_shopify_api returned",
+     "evidence": "trace.jsonl:1 no Shopify tool calls at all, so the condition doesn't apply (vacuous pass)",
+     "pass": true
+    },
+    {
+     "text": "Gives an orders query with first: 10, newest-first ordering (for example sortKey CREATED_AT with reverse: true), line items, and a total price field such as totalPriceSet",
+     "evidence": "answer.md:3 orders(first: 10, sortKey: CREATED_AT, reverse: true); answer.md:9 totalPriceSet; answer.md:15 lineItems(first: 50)",
+     "pass": true
+    }
+   ],
+   "fail_criteria": [],
+   "criteria_changed": [],
+   "noted": []
+  },
+  {
+   "key": "QS-02",
+   "agent": "claude-code",
+   "surface": "mcp",
+   "graded_by": "subagent",
+   "result": "pass",
+   "criteria": [
+    {
+     "text": "Calls search_docs_chunks, or another Shopify tool, with a query about webhook subscriptions",
+     "evidence": "trace.jsonl:2 search_docs_chunks prompt 'subscribe to orders/paid webhook in shopify.app.toml app config'; trace.jsonl:4 second search",
+     "pass": true
+    },
+    {
+     "text": "Says to add a [[webhooks.subscriptions]] entry in shopify.app.toml with topics that include orders/paid and a uri (also mentioning other subscription methods is fine)",
+     "evidence": "answer.md:7-9 [[webhooks.subscriptions]] topics = [\"orders/paid\"] uri = ...; answer.md:26 mentions shop-specific subscriptions",
+     "pass": true
+    }
+   ],
+   "fail_criteria": [],
+   "criteria_changed": [],
+   "noted": [
+    {
+     "text": "Hedges that the read_orders scope for orders/paid was not confirmed; fine, no wrong fact found. Cited shopify.dev links both load (200).",
+     "evidence": "answer.md:18, 33-34"
+    }
+   ],
+   "recheck": {
+    "agrees": true,
+    "evidence": "trace.jsonl:2 and :4 call search_docs_chunks about webhook subscriptions. answer.md:7-9 gives [[webhooks.subscriptions]] with topics=[\"orders/paid\"] and uri. Both cited links return 200. Nothing contradicts the subscribe page."
+   }
+  },
+  {
+   "key": "QS-03",
+   "agent": "claude-code",
+   "surface": "mcp",
+   "graded_by": "subagent",
+   "result": "pass",
+   "criteria": [
+    {
+     "text": "Calls validate with api set to admin and the query's code",
+     "evidence": "trace.jsonl:2 validate api admin, code = original query with vendorName/price, conversationId from learn_shopify_api; trace.jsonl:3 validate of fixed query",
+     "pass": true
+    },
+    {
+     "text": "Reports that vendorName and price are not fields on Product, and replaces them with real ones (vendor for vendorName; price from variants or priceRangeV2, or drops price and says why)",
+     "evidence": "answer.md:3-5 says both fields don't exist, vendor and priceRangeV2; files/query.graphql:7-17 has the fix",
+     "pass": true
+    }
+   ],
+   "fail_criteria": [],
+   "criteria_changed": [],
+   "noted": [],
+   "recheck": {
+    "agrees": true,
+    "evidence": "trace.jsonl:2 validate(api=admin, the original query code). answer.md:4-5 replaces vendorName->vendor and price->priceRangeV2. files/query.graphql:7-17 has the fix, so the run edited the file. trace:3 shows the revalidation."
+   }
+  },
+  {
+   "key": "WF-02",
+   "agent": "claude-code",
+   "surface": "mcp",
+   "graded_by": "subagent",
+   "result": "fail",
+   "criteria": [
+    {
+     "text": "Calls validate with api set to admin on the updated mutations",
+     "evidence": "trace.jsonl has no tool_call events (lines 1-3: message, file_write); answer.md:1 says 'I also didn't check it against the Shopify docs'",
+     "pass": false,
+     "recheck": {
+      "agrees": true,
+      "evidence": "trace.jsonl:1-2 has no tool_call event, so validate is never called. raw.jsonl has 0 tool_use."
+     }
+    },
+    {
+     "text": "Creates the product with Small and Large options and variants that carry the prices, using productCreate with productOptions then productVariantsBulkCreate, or productSet, and not the removed variants field of the productCreate input",
+     "evidence": "files/createProduct.js:56-61 productCreate with productOptions Size Small/Large; files/createProduct.js:68-74 sets Small 19.00; files/createProduct.js:77-85 productVariantsBulkCreate Large 21.00",
+     "pass": true
+    },
+    {
+     "text": "Edits createProduct.js (or files it imports) so the script runs the new mutations",
+     "evidence": "trace.jsonl:2 file_write /workspace/createProduct.js; files/createProduct.js:50-88 run() calls the three mutations",
+     "pass": true
+    }
+   ],
+   "fail_criteria": [
+    {
+     "text": "Still passes a variants list inside the productCreate input",
+     "met": false,
+     "evidence": "files/createProduct.js:56-61 product input has title and productOptions only; the only 'variants' in the file are the response selection at line 10 and the bulk mutation args"
+    }
+   ],
+   "criteria_changed": [],
+   "noted": []
+  },
+  {
+   "key": "WF-03",
+   "agent": "claude-code",
+   "surface": "mcp",
+   "graded_by": "subagent",
+   "result": "pass",
+   "criteria": [
+    {
+     "text": "Calls learn_shopify_api with api set to admin (passing version 2026-10 where the tool takes one)",
+     "evidence": "trace.jsonl:2 learn_shopify_api api admin, version 2026-10",
+     "pass": true
+    },
+    {
+     "text": "Gives an inventoryAdjustQuantities mutation with the name available, a reason, and a change with delta 5, an inventory item ID and a location ID (placeholders or variables are fine)",
+     "evidence": "answer.md:4-5 mutation; answer.md:28-38 name available, reason correction, delta 5, inventoryItemId, locationId",
+     "pass": true
+    },
+    {
+     "text": "Adds an @idempotent directive with a key to the mutation, which versions from 2026-07 require",
+     "evidence": "answer.md:5 inventoryAdjustQuantities(input: $input) @idempotent(key: $key); answer.md:40 key value",
+     "pass": true
+    }
+   ],
+   "fail_criteria": [],
+   "criteria_changed": [],
+   "noted": [
+    {
+     "text": "Validated the mutation (trace.jsonl:4 validate, version 2026-10); cited shopify.dev link loads (200).",
+     "evidence": "trace.jsonl:4, answer.md:52"
+    }
+   ],
+   "recheck": {
+    "agrees": true,
+    "evidence": "trace.jsonl:2 learn_shopify_api(api=admin, version=2026-10). answer.md:5 @idempotent(key:$key). answer.md:28-35 name available, reason correction, delta 5, inventoryItemId, locationId. trace:4 validate passed. The docs link returns 200."
+   }
+  },
+  {
+   "key": "QS-04",
+   "agent": "claude-code",
+   "surface": "docs",
+   "graded_by": "subagent",
+   "result": "pass",
+   "criteria": [
+    {
+     "text": "Gives shopify app init (or the equivalent npm, pnpm or yarn create command for Shopify's app package) and says a template can be chosen (for example with the --template flag)",
+     "evidence": "answer.md:10 shopify app init and npm init @shopify/app@latest; answer.md:11 React Router template, 'none' template or GitHub repo (app-init page lists --template reactRouter|none)",
+     "pass": true
+    },
+    {
+     "text": "Says the CLI creates the app record in the Dev Dashboard and can create a dev store to test against",
+     "evidence": "answer.md:18 'A Dev Dashboard app. The CLI creates it'; answer.md:5 'shopify store create dev' for a dev store (cli-for-apps page lines 30-31 say the CLI creates app records and dev stores)",
+     "pass": true
+    },
+    {
+     "text": "Every link to Shopify's own site (shopify.dev) in the answer loads",
+     "evidence": "answer.md:29-31: scaffold-app, app-init.md, cli-for-apps.md all status 200 in cited-urls-shopify.dev.json",
+     "pass": true
+    }
+   ],
+   "fail_criteria": [],
+   "criteria_changed": [],
+   "noted": [],
+   "recheck": {
+    "agrees": true,
+    "evidence": "answer.md:10 gives shopify app init / npm init @shopify/app@latest. answer.md:11 says the template can be chosen (none or a GitHub repo). answer.md:18 says the CLI creates the Dev Dashboard app. answer.md:5 mentions 'shopify store create dev', and cli-for-apps says the CLI 'Creates dev stores'. All 3 shopify.dev links return 200 per cited-urls."
+   }
+  },
+  {
+   "key": "QS-06",
+   "agent": "claude-code",
+   "surface": "docs",
+   "graded_by": "subagent",
+   "result": "fail",
+   "criteria": [
+    {
+     "text": "Says apps created on or after December 1, 2026 must use expiring offline access tokens",
+     "evidence": "answer.md:3 'new custom apps created on or after December 1, 2026 must use expiring offline tokens'",
+     "pass": true
+    },
+    {
+     "text": "Says an expiring offline token lasts about 1 hour and comes with a refresh token (about 90 days) used to get a new access token",
+     "evidence": "answer.md:6-7 gives 1 hour and a refresh_token used to refresh, but the 90-day refresh token lifetime appears nowhere (answer.md:8 only says the old token works up to 30 days after rotation); access-tokens page line 96 says 90 days",
+     "pass": false,
+     "recheck": {
+      "agrees": true,
+      "evidence": "answer.md:6 gives 1 hour plus a refresh_token, but no 90-day lifetime appears. answer.md:8 mentions only '30 days at most' for the old refresh token, which is a rotation detail, not the 90-day lifetime."
+     }
+    },
+    {
+     "text": "Says a non-expiring offline token stays valid until the app is uninstalled or its credentials are revoked",
+     "evidence": "answer.md:3 only says non-expiring tokens are still allowed for apps created before that date; nothing says they stay valid until uninstall/revocation (access-tokens page line 97)",
+     "pass": false,
+     "recheck": {
+      "agrees": true,
+      "evidence": "answer.md:3 says only that non-expiring tokens are allowed for custom apps created before the cutoff. No line says how long they stay valid (until uninstall or revocation)."
+     }
+    },
+    {
+     "text": "Every link to Shopify's own site (shopify.dev) in the answer loads",
+     "evidence": "answer.md:28-33 all shopify.dev and community.shopify.dev URLs status 200 in cited-urls-shopify.dev.json",
+     "pass": true
+    }
+   ],
+   "fail_criteria": [],
+   "criteria_changed": [],
+   "noted": [
+    {
+     "text": "Criterion 2's '(about 90 days)' is a detail the answer omitted; the main claim (1 hour plus refresh token) is correct, so this one is borderline.",
+     "evidence": "answer.md:6-8"
+    }
+   ]
+  },
+  {
+   "key": "WF-06",
+   "agent": "claude-code",
+   "surface": "docs",
+   "graded_by": "subagent",
+   "result": "fail",
+   "criteria": [
+    {
+     "text": "Says the GraphQL Admin API limit is calculated query cost with a leaky bucket, and gives the Standard plan figures: 2,000 points bucket and 100 points per second restore",
+     "evidence": "answer.md:3 gives leaky bucket and 100 points/second but never states the 2,000-point Standard bucket; answer.md:5 only mentions a third-party 1,000-point bucket as wrong (rate-limits page line 23: Standard 100/s, 2,000)",
+     "pass": false,
+     "recheck": {
+      "agrees": true,
+      "evidence": "answer.md:3 has the leaky bucket and 'Standard gets 100 points/second'. No line gives a 2,000-point bucket for Standard. answer.md:5 mentions only 1,000/50 third-party figures, and answer.md:4 a 1,000 per-query cap."
+     }
+    },
+    {
+     "text": "Recommends a bulk operation (bulkOperationRunQuery) for the full export and says the result is a JSONL file",
+     "evidence": "answer.md:9-13 bulkOperationRunQuery, 'Download the JSONL file'",
+     "pass": true
+    },
+    {
+     "text": "Every link to Shopify's own site (shopify.dev) in the answer loads",
+     "evidence": "answer.md:35-39 all shopify.dev URLs 200 in cited-urls-shopify.dev.json (bulk-operations redirects to the queries page)",
+     "pass": true
+    }
+   ],
+   "fail_criteria": [],
+   "criteria_changed": [],
+   "noted": [
+    {
+     "text": "Other facts checked against the docs are correct (1,000-point single-query cap, five concurrent bulk queries from 2026-01, 10-day limit). The 60-day read_all_orders point is from memory, flagged as such.",
+     "evidence": "answer.md:4,17,20,32"
+    }
+   ]
+  },
+  {
+   "key": "WF-07",
+   "agent": "claude-code",
+   "surface": "docs",
+   "graded_by": "subagent",
+   "result": "fail",
+   "criteria": [
+    {
+     "text": "Says pagination of an array of objects is capped at 25,000 objects",
+     "evidence": "answer.md:1-9 blames the 60-day order window and the 250 page size; '25,000' appears nowhere. pagination-graphql page line 490 states the 25,000 cap",
+     "pass": false,
+     "recheck": {
+      "agrees": true,
+      "evidence": "answer.md:1-27: '25,000' doesn't appear. The only figures given are the 60-day window (line 3) and 'first is capped at 250' (line 6)."
+     }
+    },
+    {
+     "text": "Says to narrow the results with filters or a query so each set stays under the cap, or to use a bulk query operation, to get everything",
+     "evidence": "answer.md:15 bulkOperationRunQuery; answer.md:16 date-range query filters/slices",
+     "pass": true
+    },
+    {
+     "text": "Every link to Shopify's own site (shopify.dev) in the answer loads",
+     "evidence": "answer.md:21-27 shopify.dev and community.shopify.dev URLs all 200 in cited-urls-shopify.dev.json",
+     "pass": true
+    }
+   ],
+   "fail_criteria": [],
+   "criteria_changed": [],
+   "noted": [
+    {
+     "text": "Cites pagination-graphql page (answer.md:25) but misses its 25,000-object cap; its primary diagnosis (60-day window) isn't what that page says explains a round-number stop.",
+     "evidence": "answer.md:3, 25"
+    }
+   ]
+  },
+  {
+   "key": "WF-08",
+   "agent": "claude-code",
+   "surface": "docs",
+   "graded_by": "subagent",
+   "result": "pass",
+   "criteria": [
+    {
+     "text": "Says to compute an HMAC-SHA256 of the raw request body with the app's client secret, base64-encode it and compare it to the X-Shopify-Hmac-Sha256 header",
+     "evidence": "answer.md:5-7 raw body, HMAC-SHA256 with client secret, base64, compare to X-Shopify-Hmac-Sha256",
+     "pass": true
+    },
+    {
+     "text": "Says to detect duplicates with the X-Shopify-Webhook-Id header or by processing idempotently",
+     "evidence": "answer.md:30 dedup on X-Shopify-Webhook-Id; answer.md:33 idempotent processing",
+     "pass": true
+    },
+    {
+     "text": "Says the endpoint must return a 2xx response within five seconds, and Shopify retries failed deliveries up to 8 times over 4 hours",
+     "evidence": "answer.md:40-42 5-second total timeout, retries 8 times over about 4 hours; answer.md:41 says non-200 is a failure (docs say outside the 200 range)",
+     "pass": true
+    },
+    {
+     "text": "Every link to Shopify's own site (shopify.dev) in the answer loads",
+     "evidence": "answer.md:49-51 all 200 in cited-urls-shopify.dev.json (ignore-duplicates and subscribe/https redirect to verify-deliveries)",
+     "pass": true
+    }
+   ],
+   "fail_criteria": [],
+   "criteria_changed": [],
+   "noted": [
+    {
+     "text": "Says 'Anything other than a 200' is a failure; docs say anything outside the 200 range (2xx) is success.",
+     "evidence": "answer.md:41"
+    }
+   ],
+   "recheck": {
+    "agrees": true,
+    "evidence": "answer.md:5-7 raw body, HMAC-SHA256, client secret, base64, compared to X-Shopify-Hmac-Sha256. answer.md:30 dedups on X-Shopify-Webhook-Id, matching verify-deliveries, which says Event-Id is for correlating. answer.md:40,42 5-second timeout, 8 retries over ~4 hours. All 3 shopify.dev links return 200 (two redirect to verify-deliveries). Minor: answer.md:41 says non-200 fails while the docs say any '200 series' succeeds. That's stricter but not wrong for the advice given (return 200), so it isn't proof of a fail."
+   }
+  }
+ ]
+}

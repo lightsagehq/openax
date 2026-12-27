@@ -1,0 +1,1578 @@
+{
+  "docs_url": "https://trigger.dev/docs/introduction",
+  "requested_url": "https://trigger.dev/docs",
+  "checked_at": "2026-12-22T19:07:06+00:00",
+  "discovery": {
+    "method": "sitemap",
+    "sitemaps": [
+      "https://trigger.dev/sitemap.xml",
+      "https://trigger.dev/docs/sitemap.xml",
+      "https://trigger.dev/blog/rss.xml",
+      "https://trigger.dev/changelog/rss.xml",
+      "https://trigger.dev/for-ai-crawlers/rss.xml",
+      "https://trigger.dev/docs/introduction/sitemap.xml"
+    ],
+    "docs_pages_found": 457
+  },
+  "profiles": [
+    {
+      "id": "browser",
+      "label": "Browser (baseline)",
+      "agents": "a person in Chrome",
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+    },
+    {
+      "id": "claude-code",
+      "label": "Claude Code (WebFetch)",
+      "agents": "Claude Code",
+      "ua": "Claude-User (claude-code/2.1.296; +https://support.anthropic.com/)",
+      "accept": "text/markdown, text/html, */*"
+    },
+    {
+      "id": "chatgpt-user",
+      "label": "Codex and ChatGPT (ChatGPT-User)",
+      "agents": "Codex, ChatGPT",
+      "ua": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+      "accept": "text/markdown, text/html, */*"
+    },
+    {
+      "id": "curl",
+      "label": "Terminal (curl)",
+      "agents": "Cursor, Gemini CLI, OpenCode, and any agent reading docs from its shell",
+      "ua": "curl/8.14.1",
+      "accept": "*/*"
+    },
+    {
+      "id": "cursor-fetch",
+      "label": "Cursor (server-side fetch)",
+      "agents": "Cursor",
+      "ua": "got (https://github.com/sindresorhus/got)",
+      "accept": "*/*"
+    },
+    {
+      "id": "vscode",
+      "label": "GitHub Copilot (VS Code fetch)",
+      "agents": "GitHub Copilot in VS Code",
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Code/1.109.5 Chrome/142.0.7444.175 Electron/39.3.0 Safari/537.36",
+      "accept": "text/markdown, text/html;q=0.9, application/xhtml+xml;q=0.9, application/xml;q=0.8, */*;q=0.7"
+    }
+  ],
+  "pages": [
+    {
+      "url": "https://trigger.dev/docs/introduction",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1391,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1391,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1295,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Trigger.dev docs - Trigger.dev"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1295,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Trigger.dev docs - Trigger.dev"
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1391,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1295,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Trigger.dev docs - Trigger.dev"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://trigger.dev/docs/introduction.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://trigger.dev/docs/quick-start",
+      "by_profile": {
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1182,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Quick start: add Trigger.dev to your project - Trigger.dev"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1182,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Quick start: add Trigger.dev to your project - Trigger.dev"
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1182,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Quick start: add Trigger.dev to your project - Trigger.dev"
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1015,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1015,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1015,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://trigger.dev/docs/quick-start.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://trigger.dev/docs/realtime/auth",
+      "by_profile": {
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1667,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Realtime authentication - Trigger.dev"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1667,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Realtime authentication - Trigger.dev"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1667,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Realtime authentication - Trigger.dev"
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1376,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1376,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1376,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://trigger.dev/docs/realtime/auth.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://trigger.dev/docs/errors-retrying",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1864,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1864,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1864,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2271,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Errors & Retrying - Trigger.dev"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2271,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Errors & Retrying - Trigger.dev"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2271,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Errors & Retrying - Trigger.dev"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://trigger.dev/docs/errors-retrying.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://trigger.dev/docs/ai-chat/reference",
+      "by_profile": {
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 11308,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 11308,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 11308,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 9996,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "API Reference - Trigger.dev"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 9996,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "API Reference - Trigger.dev"
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 9996,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "API Reference - Trigger.dev"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://trigger.dev/docs/ai-chat/reference.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://trigger.dev/docs/ai-chat/quick-start",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 941,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 941,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1330,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Quick Start - Trigger.dev"
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 941,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1330,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Quick Start - Trigger.dev"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1330,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Quick Start - Trigger.dev"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://trigger.dev/docs/ai-chat/quick-start.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://trigger.dev/docs/webhooks/quick-start",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1117,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1117,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1117,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1277,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Webhooks quick start - Trigger.dev"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1277,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Webhooks quick start - Trigger.dev"
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1277,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Webhooks quick start - Trigger.dev"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://trigger.dev/docs/webhooks/quick-start.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://trigger.dev/docs/management/errors/list",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1050,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1050,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1050,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 909,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "List errors - Trigger.dev"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 909,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "List errors - Trigger.dev"
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 909,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "List errors - Trigger.dev"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://trigger.dev/docs/management/errors/list.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://trigger.dev/docs/ai-chat/error-handling",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2315,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2953,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Error handling - Trigger.dev"
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2315,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2315,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2953,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Error handling - Trigger.dev"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2953,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Error handling - Trigger.dev"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://trigger.dev/docs/ai-chat/error-handling.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://trigger.dev/docs/management/errors/ignore",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 745,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 745,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 745,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1119,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Ignore an error - Trigger.dev"
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1119,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Ignore an error - Trigger.dev"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1119,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Ignore an error - Trigger.dev"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://trigger.dev/docs/management/errors/ignore.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://trigger.dev/docs/management/errors/resolve",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 676,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 676,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 676,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1055,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Resolve an error - Trigger.dev"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1055,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Resolve an error - Trigger.dev"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1055,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Resolve an error - Trigger.dev"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://trigger.dev/docs/management/errors/resolve.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://trigger.dev/docs/management/authentication",
+      "by_profile": {
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2272,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Authentication - Trigger.dev"
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1899,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1899,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1899,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2272,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Authentication - Trigger.dev"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2272,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Authentication - Trigger.dev"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://trigger.dev/docs/management/authentication.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://trigger.dev/docs/management/errors/retrieve",
+      "by_profile": {
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 617,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 617,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 617,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1003,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Retrieve an error - Trigger.dev"
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1003,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Retrieve an error - Trigger.dev"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1003,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Retrieve an error - Trigger.dev"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://trigger.dev/docs/management/errors/retrieve.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://trigger.dev/docs/management/errors/unresolve",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 608,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 999,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Unresolve an error - Trigger.dev"
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 608,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 999,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Unresolve an error - Trigger.dev"
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 608,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 999,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Unresolve an error - Trigger.dev"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://trigger.dev/docs/management/errors/unresolve.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://trigger.dev/docs/management/errors-and-retries",
+      "by_profile": {
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 321,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 772,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Errors and retries - Trigger.dev"
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 321,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 321,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 772,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Errors and retries - Trigger.dev"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 772,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Errors and retries - Trigger.dev"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://trigger.dev/docs/management/errors-and-retries.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    }
+  ],
+  "llms": {
+    "llms.txt": [
+      {
+        "url": "https://trigger.dev/llms.txt",
+        "status": 200,
+        "ok": true
+      },
+      {
+        "url": "https://trigger.dev/docs/llms.txt",
+        "status": 200,
+        "ok": true
+      }
+    ],
+    "llms-full.txt": [
+      {
+        "url": "https://trigger.dev/llms-full.txt",
+        "status": 200,
+        "ok": true
+      },
+      {
+        "url": "https://trigger.dev/docs/llms-full.txt",
+        "status": 200,
+        "ok": true
+      }
+    ]
+  },
+  "llms_txt_broken_links": [],
+  "llms_txt_links_checked": 25,
+  "robots": {
+    "found": true,
+    "Claude-User": true,
+    "ChatGPT-User": true,
+    "*": true
+  },
+  "guessed_paths": [
+    {
+      "url": "https://trigger.dev/docs/quickstart",
+      "status": 404,
+      "nearest_page": "https://trigger.dev/docs/quick-start"
+    },
+    {
+      "url": "https://trigger.dev/docs/getting-started",
+      "status": 404,
+      "nearest_page": "https://trigger.dev/docs/quick-start"
+    },
+    {
+      "url": "https://trigger.dev/docs/installation",
+      "status": 404
+    },
+    {
+      "url": "https://trigger.dev/docs/authentication",
+      "status": 404,
+      "nearest_page": "https://trigger.dev/docs/management/authentication"
+    },
+    {
+      "url": "https://trigger.dev/docs/errors",
+      "status": 404,
+      "nearest_page": "https://trigger.dev/docs/troubleshooting"
+    },
+    {
+      "url": "https://trigger.dev/docs/api-reference",
+      "status": 404,
+      "nearest_page": "https://trigger.dev/docs/ai-chat/reference"
+    },
+    {
+      "url": "https://trigger.dev/docs/reference",
+      "status": 404,
+      "nearest_page": "https://trigger.dev/docs/ai-chat/reference"
+    },
+    {
+      "url": "https://trigger.dev/docs/sdks",
+      "status": 404
+    },
+    {
+      "url": "https://trigger.dev/docs/changelog",
+      "status": 200,
+      "redirects_to": "https://trigger.dev/changelog"
+    },
+    {
+      "url": "https://trigger.dev/openapi.json",
+      "status": 404
+    },
+    {
+      "url": "https://trigger.dev/openapi.yaml",
+      "status": 404
+    }
+  ],
+  "summary": {
+    "by_profile": {
+      "browser": {
+        "label": "Browser (baseline)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 0
+      },
+      "claude-code": {
+        "label": "Claude Code (WebFetch)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 15
+      },
+      "chatgpt-user": {
+        "label": "Codex and ChatGPT (ChatGPT-User)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 15
+      },
+      "curl": {
+        "label": "Terminal (curl)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 0
+      },
+      "cursor-fetch": {
+        "label": "Cursor (server-side fetch)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 0
+      },
+      "vscode": {
+        "label": "GitHub Copilot (VS Code fetch)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 15
+      }
+    },
+    "blocked_for_agents_but_not_browsers": [],
+    "blocked_for_every_profile": [],
+    "markdown_copies": 15,
+    "pages": 15,
+    "llms_txt": true,
+    "llms_full_txt": true,
+    "llms_txt_broken_links": 0,
+    "robots_blocks": [],
+    "guessed_404": [
+      "https://trigger.dev/docs/quickstart",
+      "https://trigger.dev/docs/getting-started",
+      "https://trigger.dev/docs/installation",
+      "https://trigger.dev/docs/authentication",
+      "https://trigger.dev/docs/errors",
+      "https://trigger.dev/docs/api-reference",
+      "https://trigger.dev/docs/reference",
+      "https://trigger.dev/docs/sdks",
+      "https://trigger.dev/openapi.json",
+      "https://trigger.dev/openapi.yaml"
+    ]
+  }
+}

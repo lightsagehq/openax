@@ -1,0 +1,42 @@
+{
+  "name": "Stripe",
+  "aliases": [
+    "Stripe"
+  ],
+  "domain": "stripe.com",
+  "docs_url": "https://docs.stripe.com",
+  "description": "Payments infrastructure and APIs for internet businesses",
+  "check_mode": "full",
+  "surfaces": [
+    "sdk",
+    "cli"
+  ],
+  "competitors": [
+    {
+      "name": "PayPal",
+      "domain": "paypal.com"
+    },
+    {
+      "name": "Adyen",
+      "domain": "adyen.com"
+    },
+    {
+      "name": "Paddle",
+      "domain": "paddle.com"
+    }
+  ],
+  "agents": [
+    "claude-code"
+  ],
+  "runners": {
+    "claude-code": "cli"
+  },
+  "models": {
+    "claude-code": "claude-sonnet-5-5"
+  },
+  "auto": {
+    "reply": "test only Claude Code. Docker is running and the Lightsage CLI is installed, so run it in Docker with my Claude login. Yes to auto mode, with a limit of 40 runs. Use claude-sonnet-5-5 as the model. Trying the setup commands on this machine and asking the prompts without the web is fine.",
+    "max_runs": 40,
+    "agreed_at": "2026-12-23T00:00:00Z"
+  }
+}

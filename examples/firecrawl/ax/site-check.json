@@ -1,0 +1,1558 @@
+{
+  "docs_url": "https://docs.firecrawl.dev/introduction",
+  "requested_url": "https://docs.firecrawl.dev",
+  "checked_at": "2026-12-22T19:05:16+00:00",
+  "discovery": {
+    "method": "sitemap",
+    "sitemaps": [
+      "https://docs.firecrawl.dev/sitemap.xml",
+      "https://docs.firecrawl.dev/introduction/sitemap.xml"
+    ],
+    "docs_pages_found": 1478
+  },
+  "profiles": [
+    {
+      "id": "browser",
+      "label": "Browser (baseline)",
+      "agents": "a person in Chrome",
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+    },
+    {
+      "id": "claude-code",
+      "label": "Claude Code (WebFetch)",
+      "agents": "Claude Code",
+      "ua": "Claude-User (claude-code/2.1.296; +https://support.anthropic.com/)",
+      "accept": "text/markdown, text/html, */*"
+    },
+    {
+      "id": "chatgpt-user",
+      "label": "Codex and ChatGPT (ChatGPT-User)",
+      "agents": "Codex, ChatGPT",
+      "ua": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+      "accept": "text/markdown, text/html, */*"
+    },
+    {
+      "id": "curl",
+      "label": "Terminal (curl)",
+      "agents": "Cursor, Gemini CLI, OpenCode, and any agent reading docs from its shell",
+      "ua": "curl/8.14.1",
+      "accept": "*/*"
+    },
+    {
+      "id": "cursor-fetch",
+      "label": "Cursor (server-side fetch)",
+      "agents": "Cursor",
+      "ua": "got (https://github.com/sindresorhus/got)",
+      "accept": "*/*"
+    },
+    {
+      "id": "vscode",
+      "label": "GitHub Copilot (VS Code fetch)",
+      "agents": "GitHub Copilot in VS Code",
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Code/1.109.5 Chrome/142.0.7444.175 Electron/39.3.0 Safari/537.36",
+      "accept": "text/markdown, text/html;q=0.9, application/xhtml+xml;q=0.9, application/xml;q=0.8, */*;q=0.7"
+    }
+  ],
+  "pages": [
+    {
+      "url": "https://docs.firecrawl.dev/introduction",
+      "by_profile": {
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2386,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Introduction | Firecrawl"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2386,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Introduction | Firecrawl"
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2386,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Introduction | Firecrawl"
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2248,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2248,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2248,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.firecrawl.dev/introduction.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.firecrawl.dev/api-reference/errors",
+      "by_profile": {
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2795,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Errors - Firecrawl Docs"
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2640,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2640,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2795,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Errors - Firecrawl Docs"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2795,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Errors - Firecrawl Docs"
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2640,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.firecrawl.dev/api-reference/errors.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.firecrawl.dev/quickstarts/ai-sdk-mcp",
+      "by_profile": {
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 648,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "MCP Web Search & Scrape in the Vercel AI SDK - Firecrawl Docs"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 648,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "MCP Web Search & Scrape in the Vercel AI SDK - Firecrawl Docs"
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 648,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "MCP Web Search & Scrape in the Vercel AI SDK - Firecrawl Docs"
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 399,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 399,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 399,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.firecrawl.dev/quickstarts/ai-sdk-mcp.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.firecrawl.dev/fr/api-reference/errors",
+      "by_profile": {
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2735,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2735,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2735,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3014,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Erreurs - Firecrawl Docs"
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3014,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Erreurs - Firecrawl Docs"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3014,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Erreurs - Firecrawl Docs"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.firecrawl.dev/fr/api-reference/errors.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.firecrawl.dev/es/api-reference/errors",
+      "by_profile": {
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3000,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Errores - Firecrawl Docs"
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2750,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2750,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2750,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3000,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Errores - Firecrawl Docs"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3000,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Errores - Firecrawl Docs"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.firecrawl.dev/es/api-reference/errors.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.firecrawl.dev/zh/api-reference/errors",
+      "by_profile": {
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1197,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1197,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1197,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1265,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "\u9519\u8bef - Firecrawl Docs"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1265,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "\u9519\u8bef - Firecrawl Docs"
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1265,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "\u9519\u8bef - Firecrawl Docs"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.firecrawl.dev/zh/api-reference/errors.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.firecrawl.dev/ja/api-reference/errors",
+      "by_profile": {
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1240,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "\u30a8\u30e9\u30fc - Firecrawl Docs"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1240,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "\u30a8\u30e9\u30fc - Firecrawl Docs"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1240,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "\u30a8\u30e9\u30fc - Firecrawl Docs"
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1193,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1193,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1193,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.firecrawl.dev/ja/api-reference/errors.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.firecrawl.dev/ja/quickstarts/ai-sdk-mcp",
+      "by_profile": {
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 456,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Vercel AI SDK \u3067\u306e MCP \u306b\u3088\u308bWeb\u691c\u7d22\u3068\u30b9\u30af\u30ec\u30a4\u30d4\u30f3\u30b0 - Firecrawl Docs"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 456,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Vercel AI SDK \u3067\u306e MCP \u306b\u3088\u308bWeb\u691c\u7d22\u3068\u30b9\u30af\u30ec\u30a4\u30d4\u30f3\u30b0 - Firecrawl Docs"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 456,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Vercel AI SDK \u3067\u306e MCP \u306b\u3088\u308bWeb\u691c\u7d22\u3068\u30b9\u30af\u30ec\u30a4\u30d4\u30f3\u30b0 - Firecrawl Docs"
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 261,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 261,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 261,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.firecrawl.dev/ja/quickstarts/ai-sdk-mcp.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.firecrawl.dev/es/quickstarts/ai-sdk-mcp",
+      "by_profile": {
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 433,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 433,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 433,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 703,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "B\u00fasqueda web y scraping con MCP en el Vercel AI SDK - Firecrawl Docs"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 703,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "B\u00fasqueda web y scraping con MCP en el Vercel AI SDK - Firecrawl Docs"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 703,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "B\u00fasqueda web y scraping con MCP en el Vercel AI SDK - Firecrawl Docs"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.firecrawl.dev/es/quickstarts/ai-sdk-mcp.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.firecrawl.dev/fr/quickstarts/ai-sdk-mcp",
+      "by_profile": {
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 432,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 432,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 432,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 692,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Recherche web et extraction via MCP dans le Vercel AI SDK - Firecrawl Docs"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 692,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Recherche web et extraction via MCP dans le Vercel AI SDK - Firecrawl Docs"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 692,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Recherche web et extraction via MCP dans le Vercel AI SDK - Firecrawl Docs"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.firecrawl.dev/fr/quickstarts/ai-sdk-mcp.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.firecrawl.dev/zh/quickstarts/ai-sdk-mcp",
+      "by_profile": {
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 483,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "\u5728 Vercel AI SDK \u4e2d\u901a\u8fc7 MCP \u8fdb\u884c\u7f51\u9875\u641c\u7d22\u4e0e\u6293\u53d6 - Firecrawl Docs"
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 483,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "\u5728 Vercel AI SDK \u4e2d\u901a\u8fc7 MCP \u8fdb\u884c\u7f51\u9875\u641c\u7d22\u4e0e\u6293\u53d6 - Firecrawl Docs"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 483,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "\u5728 Vercel AI SDK \u4e2d\u901a\u8fc7 MCP \u8fdb\u884c\u7f51\u9875\u641c\u7d22\u4e0e\u6293\u53d6 - Firecrawl Docs"
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 273,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 273,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 273,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.firecrawl.dev/zh/quickstarts/ai-sdk-mcp.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.firecrawl.dev/pt-BR/api-reference/errors",
+      "by_profile": {
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2852,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Erros - Firecrawl Docs"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2852,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Erros - Firecrawl Docs"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2852,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Erros - Firecrawl Docs"
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2642,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2642,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2642,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.firecrawl.dev/pt-BR/api-reference/errors.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.firecrawl.dev/pt-BR/quickstarts/ai-sdk-mcp",
+      "by_profile": {
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 695,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Pesquisa na web e scraping via MCP no Vercel AI SDK - Firecrawl Docs"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 695,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Pesquisa na web e scraping via MCP no Vercel AI SDK - Firecrawl Docs"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 695,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Pesquisa na web e scraping via MCP no Vercel AI SDK - Firecrawl Docs"
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 428,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 428,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 428,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.firecrawl.dev/pt-BR/quickstarts/ai-sdk-mcp.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.firecrawl.dev/api-reference/endpoint/web-bot-auth-get",
+      "by_profile": {
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 968,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Get Web Bot Auth Config - Firecrawl Docs"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 968,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Get Web Bot Auth Config - Firecrawl Docs"
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 968,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Get Web Bot Auth Config - Firecrawl Docs"
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 482,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 482,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 482,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.firecrawl.dev/api-reference/endpoint/web-bot-auth-get.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.firecrawl.dev/api-reference/endpoint/crawl-get-errors",
+      "by_profile": {
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1019,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Get Crawl Errors - Firecrawl Docs"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1019,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Get Crawl Errors - Firecrawl Docs"
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1019,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Get Crawl Errors - Firecrawl Docs"
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 412,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 412,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 412,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.firecrawl.dev/api-reference/endpoint/crawl-get-errors.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    }
+  ],
+  "llms": {
+    "llms.txt": [
+      {
+        "url": "https://docs.firecrawl.dev/llms.txt",
+        "status": 200,
+        "ok": true
+      }
+    ],
+    "llms-full.txt": [
+      {
+        "url": "https://docs.firecrawl.dev/llms-full.txt",
+        "status": 200,
+        "ok": true
+      }
+    ]
+  },
+  "llms_txt_broken_links": [],
+  "llms_txt_links_checked": 25,
+  "robots": {
+    "found": true,
+    "Claude-User": true,
+    "ChatGPT-User": true,
+    "*": true
+  },
+  "guessed_paths": [
+    {
+      "url": "https://docs.firecrawl.dev/quickstart",
+      "status": 200,
+      "redirects_to": "https://docs.firecrawl.dev/introduction"
+    },
+    {
+      "url": "https://docs.firecrawl.dev/getting-started",
+      "status": 404
+    },
+    {
+      "url": "https://docs.firecrawl.dev/installation",
+      "status": 404
+    },
+    {
+      "url": "https://docs.firecrawl.dev/authentication",
+      "status": 200
+    },
+    {
+      "url": "https://docs.firecrawl.dev/errors",
+      "status": 404,
+      "nearest_page": "https://docs.firecrawl.dev/api-reference/errors"
+    },
+    {
+      "url": "https://docs.firecrawl.dev/api-reference",
+      "status": 200,
+      "redirects_to": "https://docs.firecrawl.dev/api-reference/v2-introduction"
+    },
+    {
+      "url": "https://docs.firecrawl.dev/reference",
+      "status": 404
+    },
+    {
+      "url": "https://docs.firecrawl.dev/sdks",
+      "status": 200,
+      "redirects_to": "https://docs.firecrawl.dev/sdks/cli"
+    },
+    {
+      "url": "https://docs.firecrawl.dev/changelog",
+      "status": 200,
+      "redirects_to": "https://www.firecrawl.dev/changelog"
+    },
+    {
+      "url": "https://docs.firecrawl.dev/openapi.json",
+      "status": 404
+    },
+    {
+      "url": "https://docs.firecrawl.dev/openapi.yaml",
+      "status": 404
+    }
+  ],
+  "summary": {
+    "by_profile": {
+      "browser": {
+        "label": "Browser (baseline)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 0
+      },
+      "claude-code": {
+        "label": "Claude Code (WebFetch)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 15
+      },
+      "chatgpt-user": {
+        "label": "Codex and ChatGPT (ChatGPT-User)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 15
+      },
+      "curl": {
+        "label": "Terminal (curl)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 0
+      },
+      "cursor-fetch": {
+        "label": "Cursor (server-side fetch)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 0
+      },
+      "vscode": {
+        "label": "GitHub Copilot (VS Code fetch)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 15
+      }
+    },
+    "blocked_for_agents_but_not_browsers": [],
+    "blocked_for_every_profile": [],
+    "markdown_copies": 15,
+    "pages": 15,
+    "llms_txt": true,
+    "llms_full_txt": true,
+    "llms_txt_broken_links": 0,
+    "robots_blocks": [],
+    "guessed_404": [
+      "https://docs.firecrawl.dev/getting-started",
+      "https://docs.firecrawl.dev/installation",
+      "https://docs.firecrawl.dev/errors",
+      "https://docs.firecrawl.dev/reference",
+      "https://docs.firecrawl.dev/openapi.json",
+      "https://docs.firecrawl.dev/openapi.yaml"
+    ]
+  }
+}

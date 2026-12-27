@@ -1,0 +1,23 @@
+{
+  "name": "Firecrawl",
+  "aliases": ["Firecrawl"],
+  "domain": "firecrawl.dev",
+  "docs_url": "https://docs.firecrawl.dev",
+  "description": "Web scraping, crawling and search API that returns clean Markdown or structured data for AI agents",
+  "check_mode": "full",
+  "surfaces": ["api", "sdk"],
+  "competitors": [
+    {"name": "Apify", "domain": "apify.com"},
+    {"name": "ScrapingBee", "domain": "scrapingbee.com"},
+    {"name": "Jina Reader", "domain": "jina.ai"},
+    {"name": "Bright Data", "domain": "brightdata.com"}
+  ],
+  "agents": ["claude-code"],
+  "models": {"claude-code": "claude-sonnet-5-5"},
+  "runners": {"claude-code": "cli"},
+  "auto": {
+    "reply": "Yes to auto mode, with a limit of 40 runs. Test only Claude Code, in Docker with my Claude login, model claude-sonnet-5-5. Trying the setup commands on this machine and asking the prompts without the web is fine.",
+    "max_runs": 40,
+    "agreed_at": "2026-12-23T03:10:00Z"
+  }
+}

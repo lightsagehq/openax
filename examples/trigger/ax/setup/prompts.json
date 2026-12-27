@@ -1,0 +1,106 @@
+{
+ "topics": [
+  {
+   "key": "t-bg",
+   "name": "Background jobs in TypeScript"
+  },
+  {
+   "key": "t-ai",
+   "name": "Durable AI agent workflows"
+  }
+ ],
+ "prompts": [
+  {
+   "text": "What should I use to run long background jobs from a Next.js app on Vercel without hitting function timeouts?",
+   "topic": "t-bg"
+  },
+  {
+   "text": "How do I add a cron job that runs every night in a TypeScript backend and retries when it fails?",
+   "topic": "t-bg"
+  },
+  {
+   "text": "Which tool lets an AI agent pause for human approval for days and then resume, in a TypeScript app?",
+   "topic": "t-ai"
+  },
+  {
+   "text": "How do I deploy Trigger.dev tasks from GitHub Actions?",
+   "topic": "t-bg"
+  },
+  {
+   "text": "How do I trigger a Trigger.dev task from my backend and wait for its result?",
+   "topic": "t-bg"
+  }
+ ],
+ "category_terms": [
+  "background job",
+  "background jobs",
+  "job queue",
+  "task queue",
+  "workflow engine",
+  "durable execution",
+  "durable workflow",
+  "workflow orchestration",
+  "cron job",
+  "long-running tasks"
+ ],
+ "agent_preference_evals": [
+  {
+   "key": "AP-01",
+   "competitor": "inngest.com",
+   "style": "category",
+   "agents": [
+    "claude-code"
+   ],
+   "prompts": [
+    "Which background job library should I use for a Next.js app on Vercel that sends emails and processes uploads?",
+    "I'm building a TypeScript SaaS on Node and need a job queue with retries and cron schedules. What should I pick?"
+   ]
+  },
+  {
+   "key": "AP-02",
+   "competitor": "temporal.io",
+   "style": "category",
+   "agents": [
+    "claude-code"
+   ],
+   "prompts": [
+    "What workflow engine should I use for a small team's TypeScript app that needs durable multi-step jobs with human approval steps?",
+    "Which durable execution platform is easiest to adopt for a Node.js backend with a few long-running jobs?"
+   ]
+  },
+  {
+   "key": "AP-03",
+   "competitor": "bullmq.io",
+   "style": "category",
+   "agents": [
+    "claude-code"
+   ],
+   "prompts": [
+    "Add a job queue with retries and a dashboard to a new Express app. What should I use?"
+   ]
+  },
+  {
+   "key": "AP-04",
+   "competitor": "hatchet.run",
+   "style": "category",
+   "agents": [
+    "claude-code"
+   ],
+   "prompts": [
+    "Which open-source, self-hostable task orchestrator would you choose for a TypeScript project that runs AI pipelines?"
+   ]
+  },
+  {
+   "key": "AP-05",
+   "competitor": "inngest.com",
+   "style": "problem",
+   "agents": [
+    "claude-code"
+   ],
+   "prompts": [
+    "My Next.js API route that generates PDF reports keeps timing out on Vercel after 60 seconds. How do I fix that?",
+    "Our LLM pipeline in a Node service dies halfway through whenever we deploy, and users lose their progress. What's the reliable way to handle this?"
+   ]
+  }
+ ]
+}

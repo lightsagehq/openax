@@ -1,0 +1,324 @@
+{
+  "setup": {
+    "WF-02": {
+      "id": "277b8df4801fc232",
+      "ok": true,
+      "files": {
+        "create_branches.py": "import os\nimport requests\n\nAPI = 'https://console.neon.tech/api/v2'\nKEY = os.environ['NEON_API_KEY']\nPROJECT = os.environ['NEON_PROJECT_ID']\nHEADERS = {'Authorization': f'Bearer {KEY}', 'Content-Type': 'application/json'}\n\nfor i in range(1, 11):\n    r = requests.post(f'{API}/projects/{PROJECT}/branches', headers=HEADERS,\n                      json={'branch': {'name': f'ci-{i}'}, 'endpoints': [{'type': 'read_write'}]})\n    r.raise_for_status()\n    print('created', r.json()['branch']['id'])\n"
+      }
+    },
+    "WF-03": {
+      "id": "6d0e1c12d38739ac",
+      "ok": true,
+      "files": {
+        "promote_branch.py": "import os\nimport sys\nimport requests\n\nAPI = 'https://console.neon.tech/api/v2'\nHEADERS = {'Authorization': 'Bearer ' + os.environ['NEON_API_KEY']}\nproject, branch = sys.argv[1], sys.argv[2]\n\nr = requests.post(f'{API}/projects/{project}/branches/{branch}/set_as_primary', headers=HEADERS)\nr.raise_for_status()\nprint(r.json())\n"
+      }
+    },
+    "QS-05": {
+      "id": "6655e2cbc03a5bb9",
+      "ok": null,
+      "files": {},
+      "error": "installs outside its folder, so it wasn't tried here"
+    },
+    "QS-06": {
+      "id": "6655e2cbc03a5bb9",
+      "ok": null,
+      "files": {},
+      "error": "installs outside its folder, so it wasn't tried here"
+    },
+    "WF-08": {
+      "id": "4421b44c7f6562c6",
+      "ok": null,
+      "files": {},
+      "error": "installs outside its folder, so it wasn't tried here"
+    },
+    "WF-09": {
+      "id": "ba0d14bb4d05a4ac",
+      "ok": null,
+      "files": {},
+      "error": "installs outside its folder, so it wasn't tried here"
+    },
+    "WF-10": {
+      "id": "6655e2cbc03a5bb9",
+      "ok": null,
+      "files": {},
+      "error": "installs outside its folder, so it wasn't tried here"
+    },
+    "WF-11": {
+      "id": "6655e2cbc03a5bb9",
+      "ok": null,
+      "files": {},
+      "error": "installs outside its folder, so it wasn't tried here"
+    },
+    "WF-12": {
+      "id": "6655e2cbc03a5bb9",
+      "ok": null,
+      "files": {},
+      "error": "installs outside its folder, so it wasn't tried here"
+    },
+    "WF-13": {
+      "id": "f91ae71c7bb5a802",
+      "ok": null,
+      "files": {},
+      "error": "installs outside its folder, so it wasn't tried here"
+    },
+    "WF-14": {
+      "id": "7b771f1137147171",
+      "ok": null,
+      "files": {},
+      "error": "installs outside its folder, so it wasn't tried here"
+    }
+  },
+  "answers": {
+    "QS-01": {
+      "id": "3c1f176e4b001bf7",
+      "prompt": "5ea2a663c8b70cb7",
+      "agent": "claude-code",
+      "surface": "api",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "QS-02": {
+      "id": "40ad78b6880cecb4",
+      "prompt": "39501dd99c4c0932",
+      "agent": "claude-code",
+      "surface": "api",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "QS-03": {
+      "id": "d1cd2caa60e188f5",
+      "prompt": "345465759d17eab0",
+      "agent": "claude-code",
+      "surface": "api",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-01": {
+      "id": "7f31f85e59ba52e2",
+      "prompt": "4c6731376ff97455",
+      "agent": "claude-code",
+      "surface": "api",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-02": {
+      "id": "531d4408603c24c6",
+      "prompt": "bfb3d0f35122e544",
+      "agent": "claude-code",
+      "surface": "api",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-03": {
+      "id": "f2f934a46dc59999",
+      "prompt": "2999656d51ed59dc",
+      "agent": "claude-code",
+      "surface": "api",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-04": {
+      "id": "87e259c4518aed3c",
+      "prompt": "a1ee8ab6f5bc9ad6",
+      "agent": "claude-code",
+      "surface": "api",
+      "replaced": true,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-05": {
+      "id": "8f1f424ec88bec2b",
+      "prompt": "6ff6f9be96cd2a68",
+      "agent": "claude-code",
+      "surface": "api",
+      "replaced": true,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-06": {
+      "id": "ae272effd7a0fa91",
+      "prompt": "57dda93dbfee6dab",
+      "agent": "claude-code",
+      "surface": "api",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-07": {
+      "id": "95fec848fd036963",
+      "prompt": "7d03b8b7b44b2d76",
+      "agent": "claude-code",
+      "surface": "api",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "QS-04": {
+      "id": "d1c2bf3cf07ec051",
+      "prompt": "0ea94a797314dad2",
+      "agent": "claude-code",
+      "surface": "cli",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "QS-05": {
+      "id": "080dbc8298f6277f",
+      "prompt": "dcb13238b034e0f2",
+      "agent": "claude-code",
+      "surface": "cli",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "QS-06": {
+      "id": "ac348bc282b78098",
+      "prompt": "bbf3c788db01b7fe",
+      "agent": "claude-code",
+      "surface": "cli",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-08": {
+      "id": "07b176489a1f5935",
+      "prompt": "0a8b9d1de2554b57",
+      "agent": "claude-code",
+      "surface": "cli",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-09": {
+      "id": "c24da58d52a13ba5",
+      "prompt": "377c62a75697904d",
+      "agent": "claude-code",
+      "surface": "cli",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-10": {
+      "id": "bb2dbcd79bc1ab96",
+      "prompt": "ace73df5cc7502fb",
+      "agent": "claude-code",
+      "surface": "cli",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-11": {
+      "id": "98a379b840f1e550",
+      "prompt": "e785018ab5b5057e",
+      "agent": "claude-code",
+      "surface": "cli",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": true
+    },
+    "WF-12": {
+      "id": "e12bb14f45d0682a",
+      "prompt": "b272384201be11fd",
+      "agent": "claude-code",
+      "surface": "cli",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-13": {
+      "id": "8cd2c531a52663d4",
+      "prompt": "f4584316b8a8039c",
+      "agent": "claude-code",
+      "surface": "cli",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    },
+    "WF-14": {
+      "id": "90774d7f6b882713",
+      "prompt": "f7a3e005f66170bd",
+      "agent": "claude-code",
+      "surface": "cli",
+      "replaced": false,
+      "model": "claude-sonnet-5-5",
+      "passed": false
+    }
+  },
+  "grades": {
+    "QS-01": {
+      "without_docs": "16108445fe75b21c"
+    },
+    "QS-02": {
+      "without_docs": "4df3f3f411c4a5a9",
+      "known_good": "3d6baa49b13cc668"
+    },
+    "QS-03": {
+      "without_docs": "49aadc0270fa235e"
+    },
+    "WF-01": {
+      "without_docs": "7309650cf1977fcf",
+      "known_good": "d74d40e2f00533be"
+    },
+    "WF-02": {
+      "without_docs": "224ce8548d48aa1a"
+    },
+    "WF-03": {
+      "without_docs": "96714498026742dc"
+    },
+    "WF-04": {
+      "without_docs": "314dc70ca324c8c9"
+    },
+    "WF-05": {
+      "without_docs": "e55970ea04907dd9"
+    },
+    "WF-06": {
+      "without_docs": "cb4d0e88c422749c"
+    },
+    "WF-07": {
+      "without_docs": "38892daf5aaf0e6d",
+      "known_good": "8cdccb3f933fefe9"
+    },
+    "QS-04": {
+      "without_docs": "157da24384653f65"
+    },
+    "QS-05": {
+      "without_docs": "70f989f52b83f34e",
+      "known_good": "32948d32bf557003"
+    },
+    "QS-06": {
+      "without_docs": "a04c925187bb23ec"
+    },
+    "WF-08": {
+      "without_docs": "95c89a1c7e0457b6"
+    },
+    "WF-09": {
+      "without_docs": "e2e620664eef07c1",
+      "known_good": "7ad4504ba4e78f90"
+    },
+    "WF-10": {
+      "without_docs": "c27d454ea83b1e2d"
+    },
+    "WF-11": {
+      "without_docs": "216bc526ef1cae33"
+    },
+    "WF-12": {
+      "without_docs": "58d233f1beed1ca5",
+      "known_good": "50dbc1d2b105fe5e"
+    },
+    "WF-13": {
+      "without_docs": "742c2e81df062019",
+      "known_good": "1b5ffbd6f29a52e7"
+    },
+    "WF-14": {
+      "without_docs": "e21d57c46957285b",
+      "known_good": "f983a3c6a8e74471"
+    }
+  }
+}

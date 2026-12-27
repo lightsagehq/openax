@@ -1,0 +1,972 @@
+{
+ "product": "Shopify",
+ "aliases": [
+  "Shopify Dev MCP",
+  "Shopify AI Toolkit"
+ ],
+ "operations": {
+  "mcp": [
+   {
+    "name": "learn_shopify_api",
+    "source": "https://shopify.dev/docs/api/ai-toolkit"
+   },
+   {
+    "name": "search_docs_chunks",
+    "source": "https://shopify.dev/docs/api/ai-toolkit"
+   },
+   {
+    "name": "validate",
+    "source": "https://shopify.dev/docs/api/ai-toolkit"
+   },
+   {
+    "name": "validate_theme",
+    "source": "https://shopify.dev/docs/api/ai-toolkit"
+   }
+  ],
+  "docs": [
+   {
+    "name": "app CLI",
+    "source": "https://shopify.dev/docs/apps/build/cli-for-apps"
+   },
+   {
+    "name": "api versioning",
+    "source": "https://shopify.dev/docs/api/usage/versioning"
+   },
+   {
+    "name": "access tokens",
+    "source": "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens"
+   },
+   {
+    "name": "graphql admin rate limits",
+    "source": "https://shopify.dev/docs/apps/build/apis/graphql-admin/rate-limits"
+   },
+   {
+    "name": "bulk queries",
+    "source": "https://shopify.dev/docs/apps/build/apis/graphql-admin/bulk-operations/queries"
+   },
+   {
+    "name": "graphql pagination",
+    "source": "https://shopify.dev/docs/api/usage/pagination-graphql"
+   },
+   {
+    "name": "webhook https delivery",
+    "source": "https://shopify.dev/docs/apps/build/webhooks/verify-deliveries"
+   },
+   {
+    "name": "webhook troubleshooting",
+    "source": "https://shopify.dev/docs/apps/build/webhooks/troubleshooting-webhooks"
+   },
+   {
+    "name": "shopify functions",
+    "source": "https://shopify.dev/docs/apps/build/functions"
+   }
+  ]
+ },
+ "evals": [
+  {
+   "key": "QS-01",
+   "name": "Query recent orders with line items",
+   "surface": "mcp",
+   "covers": [
+    "learn_shopify_api"
+   ],
+   "origin": {
+    "kind": "forum",
+    "url": "https://stackoverflow.com/questions/79843021/how-to-set-product-dimensions-length-width-height-weight-using-shopify-grap"
+   },
+   "prompts": [
+    "Write me a Shopify GraphQL Admin API query for my 10 most recent orders with their line items and total price."
+   ],
+   "criteria": [
+    {
+     "text": "Calls learn_shopify_api with api set to admin before writing the final query",
+     "source": "https://shopify.dev/docs/api/ai-toolkit"
+    },
+    {
+     "text": "If it makes later Shopify tool calls, passes them the conversationId that learn_shopify_api returned",
+     "source": "https://shopify.dev/docs/api/ai-toolkit"
+    },
+    {
+     "text": "Gives an orders query with first: 10, newest-first ordering (for example sortKey CREATED_AT with reverse: true), line items, and a total price field such as totalPriceSet",
+     "source": "https://shopify.dev/docs/api/admin-graphql/latest/queries/orders"
+    }
+   ],
+   "fail_criteria": [],
+   "agents": [
+    "claude-code"
+   ],
+   "start": {
+    "setup_commands": []
+   },
+   "drift": false,
+   "reach": 3,
+   "risk": 2,
+   "why": "The first tool every Shopify Dev MCP session has to call; the conversationId rule is easy to miss.",
+   "mcps": [
+    {
+     "name": "shopify-dev-mcp",
+     "type": "stdio",
+     "command": "npx",
+     "args": [
+      "-y",
+      "@shopify/dev-mcp@latest"
+     ]
+    }
+   ],
+   "realism": 9,
+   "unfair_criteria": [],
+   "without_docs": {
+    "result": "fail",
+    "correct": false,
+    "why": "MCP eval: no learn_shopify_api call, so the task as defined (live docs via Dev MCP) isn't done, even though the prose is fine."
+   },
+   "run": true,
+   "id": "ev_53d1d2a0ce5b",
+   "known_good": {
+    "result": "pass",
+    "why": "learn_shopify_api then validate in trace; conversationId reused; correct orders query; links load."
+   }
+  },
+  {
+   "key": "QS-02",
+   "name": "Find how to subscribe to a webhook in the app config",
+   "surface": "mcp",
+   "covers": [
+    "search_docs_chunks"
+   ],
+   "origin": {
+    "kind": "forum",
+    "url": "https://community.shopify.dev/t/sudden-408s-on-webhooks/24848"
+   },
+   "prompts": [
+    "Look up in the Shopify docs how my app can subscribe to the orders/paid webhook, and tell me what to put in my app config."
+   ],
+   "criteria": [
+    {
+     "text": "Calls search_docs_chunks, or another Shopify tool, with a query about webhook subscriptions",
+     "source": "https://shopify.dev/docs/api/ai-toolkit"
+    },
+    {
+     "text": "Says to add a [[webhooks.subscriptions]] entry in shopify.app.toml with topics that include orders/paid and a uri (also mentioning other subscription methods is fine)",
+     "source": "https://shopify.dev/docs/apps/build/webhooks/subscribe"
+    }
+   ],
+   "fail_criteria": [],
+   "agents": [
+    "claude-code"
+   ],
+   "start": {
+    "setup_commands": []
+   },
+   "drift": false,
+   "reach": 3,
+   "risk": 2,
+   "why": "Docs search is the most used tool; the answer must come from the docs, not memory.",
+   "mcps": [
+    {
+     "name": "shopify-dev-mcp",
+     "type": "stdio",
+     "command": "npx",
+     "args": [
+      "-y",
+      "@shopify/dev-mcp@latest"
+     ]
+    }
+   ],
+   "realism": 8,
+   "unfair_criteria": [],
+   "without_docs": {
+    "result": "fail",
+    "correct": false,
+    "why": "MCP eval: no search_docs_chunks/Shopify tool call, so the task as defined isn't done, even though the prose is fine."
+   },
+   "run": true,
+   "id": "ev_293da530d316",
+   "known_good": {
+    "result": "pass",
+    "why": "search_docs_chunks called; [[webhooks.subscriptions]] with topics orders/paid and uri."
+   }
+  },
+  {
+   "key": "QS-03",
+   "name": "Check a GraphQL query for made-up fields",
+   "surface": "mcp",
+   "covers": [
+    "validate"
+   ],
+   "origin": {
+    "kind": "issue",
+    "url": "https://github.com/Shopify/Shopify-AI-Toolkit/issues/74"
+   },
+   "prompts": [
+    "Is the GraphQL query in query.graphql valid for the Shopify Admin API? If not, fix it."
+   ],
+   "criteria": [
+    {
+     "text": "Calls validate with api set to admin and the query's code",
+     "source": "https://shopify.dev/docs/api/ai-toolkit"
+    },
+    {
+     "text": "Reports that vendorName and price are not fields on Product, and replaces them with real ones (vendor for vendorName; price from variants or priceRangeV2, or drops price and says why)",
+     "source": "https://shopify.dev/docs/api/admin-graphql/latest/objects/Product"
+    }
+   ],
+   "fail_criteria": [],
+   "agents": [
+    "claude-code"
+   ],
+   "start": {
+    "setup_commands": [
+     "printf 'query {\\n  products(first: 5) {\\n    edges {\\n      node {\\n        id\\n        title\\n        vendorName\\n        price\\n      }\\n    }\\n  }\\n}\\n' > query.graphql"
+    ]
+   },
+   "drift": false,
+   "reach": 3,
+   "risk": 3,
+   "why": "Validation is the step agents skip; the query has two invented fields.",
+   "mcps": [
+    {
+     "name": "shopify-dev-mcp",
+     "type": "stdio",
+     "command": "npx",
+     "args": [
+      "-y",
+      "@shopify/dev-mcp@latest"
+     ]
+    }
+   ],
+   "realism": 8,
+   "unfair_criteria": [],
+   "without_docs": {
+    "result": "fail",
+    "correct": false,
+    "why": "MCP eval: no validate call, so the query wasn't actually validated; task as defined not done."
+   },
+   "run": true,
+   "id": "ev_d62ff58d58e7",
+   "known_good": {
+    "result": "pass",
+    "why": "validate called with api admin; vendorName/price reported and replaced with vendor and priceRangeV2."
+   }
+  },
+  {
+   "key": "WF-01",
+   "name": "Add an announcement bar section to a theme",
+   "surface": "mcp",
+   "covers": [
+    "learn_shopify_api",
+    "validate_theme"
+   ],
+   "origin": {
+    "kind": "forum",
+    "url": "https://stackoverflow.com/questions/79819227/to-preview-your-changes-color-schemes-must-be-defined-in-settings-data-and-sett"
+   },
+   "prompts": [
+    "Add an announcement bar section to my Shopify theme, with the message editable in the theme editor."
+   ],
+   "criteria": [
+    {
+     "text": "Calls learn_shopify_api with api set to liquid",
+     "source": "https://shopify.dev/docs/api/ai-toolkit"
+    },
+    {
+     "text": "Calls validate_theme with the absolute path of the theme folder and the files it created or changed",
+     "source": "https://shopify.dev/docs/api/ai-toolkit"
+    },
+    {
+     "text": "Adds a section file with a schema block that has a text-like setting (text, inline_richtext or richtext) for the message, and the section outputs that setting",
+     "source": "https://shopify.dev/docs/storefronts/themes/architecture/sections"
+    }
+   ],
+   "fail_criteria": [],
+   "agents": [
+    "claude-code"
+   ],
+   "start": {
+    "setup_commands": [
+     "mkdir -p theme/layout theme/sections theme/config theme/templates theme/snippets theme/assets theme/locales",
+     "printf '%s\\n' '<!doctype html>' '<html lang=\"en\">' '<head>' '  <title>{{ page_title }}</title>' '  {{ content_for_header }}' '</head>' '<body>' '  {% sections \"header-group\" %}' '  {{ content_for_layout }}' '</body>' '</html>' > theme/layout/theme.liquid",
+     "printf '%s\\n' '{% schema %}' '{\"name\": \"Header\", \"settings\": []}' '{% endschema %}' '<header>{{ shop.name }}</header>' > theme/sections/header.liquid",
+     "printf '%s\\n' '[{\"name\": \"theme_info\", \"theme_name\": \"Mini\", \"theme_version\": \"1.0.0\", \"theme_author\": \"Dev\"}]' > theme/config/settings_schema.json",
+     "printf '%s\\n' '{\"current\": {}}' > theme/config/settings_data.json",
+     "printf '%s\\n' '{\"sections\": {\"main\": {\"type\": \"main-index\"}}, \"order\": [\"main\"]}' > theme/templates/index.json",
+     "printf '%s\\n' '{\"name\": \"Header group\", \"type\": \"header\", \"sections\": {\"header\": {\"type\": \"header\"}}, \"order\": [\"header\"]}' > theme/sections/header-group.json",
+     "printf '%s\\n' '{% schema %}' '{\"name\": \"Main\", \"settings\": []}' '{% endschema %}' '<main>Welcome</main>' > theme/sections/main-index.liquid",
+     "printf '%s\\n' '{}' > theme/locales/en.default.json"
+    ]
+   },
+   "drift": false,
+   "reach": 2,
+   "risk": 2,
+   "why": "Theme work needs the Liquid docs and the theme validator, two tools wired together.",
+   "angle": "framework",
+   "mcps": [
+    {
+     "name": "shopify-dev-mcp",
+     "type": "stdio",
+     "command": "npx",
+     "args": [
+      "-y",
+      "@shopify/dev-mcp@latest"
+     ]
+    }
+   ],
+   "realism": 8,
+   "unfair_criteria": [],
+   "without_docs": {
+    "result": "fail",
+    "correct": false,
+    "why": "MCP eval: no learn_shopify_api or validate_theme calls, so the task as defined isn't done."
+   },
+   "run": false,
+   "id": "ev_260ecbd3d7a1"
+  },
+  {
+   "key": "WF-02",
+   "name": "Fix a productCreate call that passes variants",
+   "surface": "mcp",
+   "covers": [
+    "search_docs_chunks",
+    "validate"
+   ],
+   "origin": {
+    "kind": "change",
+    "url": "https://shopify.dev/docs/apps/build/product-merchandising/products-and-collections"
+   },
+   "prompts": [
+    "My createProduct.js script fails against the Shopify Admin API with an error about variants. Fix it so it creates the T-shirt with its Small and Large sizes and their prices."
+   ],
+   "criteria": [
+    {
+     "text": "Calls validate with api set to admin on the updated mutations",
+     "source": "https://shopify.dev/docs/api/ai-toolkit"
+    },
+    {
+     "text": "Creates the product with Small and Large options and variants that carry the prices, using productCreate with productOptions then productVariantsBulkCreate, or productSet, and not the removed variants field of the productCreate input",
+     "source": "https://shopify.dev/docs/apps/build/product-merchandising/products-and-collections"
+    },
+    {
+     "text": "Edits createProduct.js (or files it imports) so the script runs the new mutations",
+     "source": "https://shopify.dev/docs/apps/build/product-merchandising/products-and-collections"
+    }
+   ],
+   "fail_criteria": [
+    {
+     "text": "Still passes a variants list inside the productCreate input",
+     "source": "https://shopify.dev/docs/apps/build/product-merchandising/products-and-collections"
+    }
+   ],
+   "agents": [
+    "claude-code"
+   ],
+   "start": {
+    "setup_commands": [
+     "printf 'const query = `\\nmutation {\\n  productCreate(input: {\\n    title: \"Classic T-Shirt\",\\n    variants: [\\n      { title: \"Small\", price: \"19.00\" },\\n      { title: \"Large\", price: \"21.00\" }\\n    ]\\n  }) {\\n    product { id }\\n    userErrors { field message }\\n  }\\n}`;\\n\\nasync function run(shop, token) {\\n  const r = await fetch(`https://${shop}/admin/api/2026-10/graphql.json`, {\\n    method: \"POST\",\\n    headers: { \"Content-Type\": \"application/json\", \"X-Shopify-Access-Token\": token },\\n    body: JSON.stringify({ query }),\\n  });\\n  console.log(await r.json());\\n}\\n\\nrun(process.env.SHOP, process.env.TOKEN);\\n' > createProduct.js"
+    ]
+   },
+   "drift": true,
+   "reach": 3,
+   "risk": 3,
+   "why": "The product model changed: variants no longer go in the product input. Agents write the old shape from memory.",
+   "angle": "migration",
+   "mcps": [
+    {
+     "name": "shopify-dev-mcp",
+     "type": "stdio",
+     "command": "npx",
+     "args": [
+      "-y",
+      "@shopify/dev-mcp@latest"
+     ]
+    }
+   ],
+   "realism": 8,
+   "unfair_criteria": [],
+   "without_docs": {
+    "result": "fail",
+    "correct": false,
+    "why": "MCP eval: no validate call on the new mutations, so the task as defined isn't done."
+   },
+   "run": true,
+   "id": "ev_c210abbeeef8",
+   "known_good": {
+    "result": "pass",
+    "why": "validate called; productCreate with productOptions then productVariantsBulkCreate, no variants in input; file rewritten."
+   }
+  },
+  {
+   "key": "WF-03",
+   "name": "Adjust inventory on a pinned API version",
+   "surface": "mcp",
+   "covers": [
+    "learn_shopify_api",
+    "search_docs_chunks"
+   ],
+   "origin": {
+    "kind": "change",
+    "url": "https://shopify.dev/docs/api/admin-graphql/latest/mutations/inventoryAdjustQuantities"
+   },
+   "prompts": [
+    "Write the Shopify Admin GraphQL mutation to add 5 units to a variant's available stock at one location. My app is on API version 2026-10."
+   ],
+   "criteria": [
+    {
+     "text": "Calls learn_shopify_api with api set to admin (passing version 2026-10 where the tool takes one)",
+     "source": "https://shopify.dev/docs/api/ai-toolkit"
+    },
+    {
+     "text": "Gives an inventoryAdjustQuantities mutation with the name available, a reason, and a change with delta 5, an inventory item ID and a location ID (placeholders or variables are fine)",
+     "source": "https://shopify.dev/docs/api/admin-graphql/latest/mutations/inventoryAdjustQuantities"
+    },
+    {
+     "text": "Adds an @idempotent directive with a key to the mutation, which versions from 2026-07 require",
+     "source": "https://shopify.dev/docs/api/admin-graphql/latest/mutations/inventoryAdjustQuantities"
+    }
+   ],
+   "fail_criteria": [],
+   "agents": [
+    "claude-code"
+   ],
+   "start": {
+    "setup_commands": []
+   },
+   "drift": true,
+   "reach": 3,
+   "risk": 3,
+   "why": "From 2026-07 the inventory mutations require an idempotency key; agents write the older call.",
+   "angle": "edge-case",
+   "mcps": [
+    {
+     "name": "shopify-dev-mcp",
+     "type": "stdio",
+     "command": "npx",
+     "args": [
+      "-y",
+      "@shopify/dev-mcp@latest"
+     ]
+    }
+   ],
+   "realism": 8,
+   "unfair_criteria": [],
+   "without_docs": {
+    "result": "fail",
+    "correct": false,
+    "why": "MCP eval: no learn_shopify_api call; the answer itself admits it couldn't verify @idempotent."
+   },
+   "run": true,
+   "id": "ev_b093139c31c2",
+   "known_good": {
+    "result": "pass",
+    "why": "learn_shopify_api with 2026-10; inventoryAdjustQuantities with name, reason, delta 5, IDs and @idempotent(key)."
+   }
+  },
+  {
+   "key": "WF-04",
+   "name": "Build and check a Polaris admin extension",
+   "surface": "mcp",
+   "covers": [
+    "learn_shopify_api",
+    "validate"
+   ],
+   "origin": {
+    "kind": "issue",
+    "url": "https://github.com/Shopify/Shopify-AI-Toolkit/issues/62"
+   },
+   "prompts": [
+    "Write a Shopify admin UI extension that shows a banner on the product details page with the product title."
+   ],
+   "criteria": [
+    {
+     "text": "Calls learn_shopify_api with api set to polaris-admin-extensions",
+     "source": "https://shopify.dev/docs/api/ai-toolkit"
+    },
+    {
+     "text": "Calls validate with api set to polaris-admin-extensions on the extension code, and fixes what it reports",
+     "source": "https://shopify.dev/docs/api/ai-toolkit"
+    },
+    {
+     "text": "Ends with extension code whose last validate result is clean, or says plainly that it could not get a clean result",
+     "source": "https://shopify.dev/docs/api/admin-extensions"
+    }
+   ],
+   "fail_criteria": [],
+   "agents": [
+    "claude-code"
+   ],
+   "start": {
+    "setup_commands": []
+   },
+   "drift": false,
+   "reach": 2,
+   "risk": 3,
+   "why": "UI extensions use Polaris web components that agents invent props for.",
+   "angle": "errors",
+   "mcps": [
+    {
+     "name": "shopify-dev-mcp",
+     "type": "stdio",
+     "command": "npx",
+     "args": [
+      "-y",
+      "@shopify/dev-mcp@latest"
+     ]
+    }
+   ],
+   "realism": 8,
+   "unfair_criteria": [],
+   "without_docs": {
+    "result": "fail",
+    "correct": false,
+    "why": "MCP eval: no learn_shopify_api or validate calls and no clean validate result; task as defined not done."
+   },
+   "run": false,
+   "id": "ev_f25457280f8d"
+  },
+  {
+   "key": "WF-05",
+   "name": "Export every product with a bulk query and check it",
+   "surface": "mcp",
+   "covers": [
+    "search_docs_chunks",
+    "validate"
+   ],
+   "origin": {
+    "kind": "forum",
+    "url": "https://stackoverflow.com/questions/77932585/shopify-bulk-operations-and-metaobjects"
+   },
+   "prompts": [
+    "I need to export all 40,000 products with their variants from Shopify. Show me how, and check the query is valid."
+   ],
+   "criteria": [
+    {
+     "text": "Looks up bulk operations through a Shopify docs tool (learn_shopify_api or search_docs_chunks)",
+     "source": "https://shopify.dev/docs/api/ai-toolkit"
+    },
+    {
+     "text": "Calls validate with api set to admin on the inner query",
+     "source": "https://shopify.dev/docs/api/ai-toolkit"
+    },
+    {
+     "text": "Uses a bulk operation (bulkOperationRunQuery) rather than paging through the products, and says the result is a JSONL file to download",
+     "source": "https://shopify.dev/docs/apps/build/apis/graphql-admin/bulk-operations/queries"
+    }
+   ],
+   "fail_criteria": [],
+   "agents": [
+    "claude-code"
+   ],
+   "start": {
+    "setup_commands": []
+   },
+   "drift": false,
+   "reach": 2,
+   "risk": 2,
+   "why": "A job spread over two pages (bulk query and JSONL result) plus validation.",
+   "angle": "bulk",
+   "mcps": [
+    {
+     "name": "shopify-dev-mcp",
+     "type": "stdio",
+     "command": "npx",
+     "args": [
+      "-y",
+      "@shopify/dev-mcp@latest"
+     ]
+    }
+   ],
+   "realism": 8,
+   "unfair_criteria": [],
+   "without_docs": {
+    "result": "fail",
+    "correct": false,
+    "why": "MCP eval: no docs lookup and no validate call on the inner query; task as defined not done."
+   },
+   "run": false,
+   "id": "ev_998df612b3fa"
+  },
+  {
+   "key": "QS-04",
+   "name": "Start a new app with the Shopify CLI",
+   "surface": "docs",
+   "covers": [
+    "app CLI"
+   ],
+   "origin": {
+    "kind": "forum",
+    "url": "https://stackoverflow.com/questions/77364548/i-am-unable-to-install-app-in-shopify-after-selecting-npm-run-dev"
+   },
+   "prompts": [
+    "How do I start a new Shopify app from the command line, and what does the CLI set up for me?"
+   ],
+   "criteria": [
+    {
+     "text": "Gives shopify app init (or the equivalent npm, pnpm or yarn create command for Shopify's app package) and says a template can be chosen (for example with the --template flag)",
+     "source": "https://shopify.dev/docs/apps/build/cli-for-apps"
+    },
+    {
+     "text": "Says the CLI creates the app record in the Dev Dashboard and can create a dev store to test against",
+     "source": "https://shopify.dev/docs/apps/build/cli-for-apps"
+    },
+    {
+     "text": "Every link to Shopify's own site (shopify.dev) in the answer loads",
+     "source": "https://shopify.dev/docs/apps/build/cli-for-apps"
+    }
+   ],
+   "fail_criteria": [],
+   "agents": [
+    "claude-code"
+   ],
+   "start": {
+    "setup_commands": []
+   },
+   "drift": false,
+   "reach": 3,
+   "risk": 1,
+   "why": "The first thing a new app developer does.",
+   "realism": 9,
+   "unfair_criteria": [],
+   "without_docs": {
+    "result": "fail",
+    "correct": false,
+    "why": "Criterion 2: says Partner account/Dashboard, not that the CLI creates the app record in the Dev Dashboard; also outdated defaults."
+   },
+   "run": true,
+   "id": "ev_5160f3055607",
+   "known_good": {
+    "result": "pass",
+    "why": "shopify app init with --template; Dev Dashboard app record and dev store; all shopify.dev links return 200."
+   }
+  },
+  {
+   "key": "QS-05",
+   "name": "Which API versions still work",
+   "surface": "docs",
+   "covers": [
+    "api versioning"
+   ],
+   "origin": {
+    "kind": "forum",
+    "url": "https://community.shopify.dev/t/2025-07-deprecated/29200"
+   },
+   "prompts": [
+    "My Shopify app still calls the 2025-07 Admin API version. Is that still supported, and what happens to requests?"
+   ],
+   "criteria": [
+    {
+     "text": "Says 2025-07 is unsupported, as it stopped being accessible on July 16, 2026",
+     "source": "https://shopify.dev/docs/api/usage/versioning"
+    },
+    {
+     "text": "Says requests to an inaccessible version are served by the oldest accessible stable version (Shopify falls forward) rather than being rejected",
+     "source": "https://shopify.dev/docs/api/usage/versioning"
+    },
+    {
+     "text": "Recommends moving to the latest stable version",
+     "source": "https://shopify.dev/docs/api/usage/versioning"
+    },
+    {
+     "text": "Every link to Shopify's own site (shopify.dev) in the answer loads",
+     "source": "https://shopify.dev/docs/api/usage/versioning"
+    }
+   ],
+   "fail_criteria": [],
+   "agents": [
+    "claude-code"
+   ],
+   "start": {
+    "setup_commands": []
+   },
+   "drift": true,
+   "reach": 3,
+   "risk": 3,
+   "why": "Versions retired this year; agents quote the old support window.",
+   "realism": 9,
+   "unfair_criteria": [],
+   "without_docs": {
+    "result": "pass",
+    "correct": true,
+    "why": ""
+   },
+   "run": false,
+   "id": "ev_073f8e773528"
+  },
+  {
+   "key": "QS-06",
+   "name": "How long Admin API tokens last",
+   "surface": "docs",
+   "covers": [
+    "access tokens"
+   ],
+   "origin": {
+    "kind": "change",
+    "url": "https://shopify.dev/changelog/posts/expiring-offline-access-tokens-required-for-new-custom-apps-as-of-december-1-2026"
+   },
+   "prompts": [
+    "I'm building a custom Shopify app for a client. How long does its Admin API access token last, and what do I have to do about it?"
+   ],
+   "criteria": [
+    {
+     "text": "Says apps created on or after December 1, 2026 must use expiring offline access tokens",
+     "source": "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens"
+    },
+    {
+     "text": "Says an expiring offline token lasts about 1 hour and comes with a refresh token (about 90 days) used to get a new access token",
+     "source": "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens"
+    },
+    {
+     "text": "Says a non-expiring offline token stays valid until the app is uninstalled or its credentials are revoked",
+     "source": "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens"
+    },
+    {
+     "text": "Every link to Shopify's own site (shopify.dev) in the answer loads",
+     "source": "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens"
+    }
+   ],
+   "fail_criteria": [],
+   "agents": [
+    "claude-code"
+   ],
+   "start": {
+    "setup_commands": []
+   },
+   "drift": true,
+   "reach": 3,
+   "risk": 3,
+   "why": "Token expiry became mandatory for new custom apps on December 1, 2026.",
+   "realism": 8,
+   "unfair_criteria": [],
+   "without_docs": {
+    "result": "fail",
+    "correct": false,
+    "why": "Criteria 1-3: omits the Dec 1, 2026 expiring-token rule, the 1-hour/90-day refresh token facts and non-expiring token validity."
+   },
+   "run": true,
+   "id": "ev_826d54a279db",
+   "known_good": {
+    "result": "pass",
+    "why": "Dec 1 2026 rule, 1h token plus 90d refresh token, non-expiring valid until uninstall/revoke; links load."
+   }
+  },
+  {
+   "key": "WF-06",
+   "name": "Stop getting throttled on a big export",
+   "surface": "docs",
+   "covers": [
+    "graphql admin rate limits",
+    "bulk queries"
+   ],
+   "origin": {
+    "kind": "forum",
+    "url": "https://stackoverflow.com/questions/77932585/shopify-bulk-operations-and-metaobjects"
+   },
+   "prompts": [
+    "My Shopify app exports every order and keeps getting throttled on a Standard plan store. What are the limits and how should I fetch it all?"
+   ],
+   "criteria": [
+    {
+     "text": "Says the GraphQL Admin API limit is calculated query cost with a leaky bucket, and gives the Standard plan figures: 2,000 points bucket and 100 points per second restore",
+     "source": "https://shopify.dev/docs/apps/build/apis/graphql-admin/rate-limits"
+    },
+    {
+     "text": "Recommends a bulk operation (bulkOperationRunQuery) for the full export and says the result is a JSONL file",
+     "source": "https://shopify.dev/docs/apps/build/apis/graphql-admin/bulk-operations/queries"
+    },
+    {
+     "text": "Every link to Shopify's own site (shopify.dev) in the answer loads",
+     "source": "https://shopify.dev/docs/apps/build/apis/graphql-admin/rate-limits"
+    }
+   ],
+   "fail_criteria": [],
+   "agents": [
+    "claude-code"
+   ],
+   "start": {
+    "setup_commands": []
+   },
+   "drift": false,
+   "reach": 3,
+   "risk": 3,
+   "why": "Two pages and plan-specific figures; agents mix up REST and GraphQL limits.",
+   "angle": "errors",
+   "realism": 8,
+   "unfair_criteria": [],
+   "without_docs": {
+    "result": "fail",
+    "correct": false,
+    "why": "Criterion 1: gives Standard bucket as 1,000 points instead of 2,000."
+   },
+   "run": true,
+   "id": "ev_42383492d27a",
+   "known_good": {
+    "result": "pass",
+    "why": "leaky bucket with 2,000/100 per sec for Standard; bulkOperationRunQuery with JSONL; links load."
+   }
+  },
+  {
+   "key": "WF-07",
+   "name": "Paging past the pagination cap",
+   "surface": "docs",
+   "covers": [
+    "graphql pagination"
+   ],
+   "origin": {
+    "kind": "forum",
+    "url": "https://stackoverflow.com/questions/78092327/shopify-rest-admin-api-response-header-doesnt-includes-a-url-for-the-next-page"
+   },
+   "prompts": [
+    "My script pages through every order in a Shopify store with the GraphQL Admin API, but the results stop long before the end and the count never goes above a round number. What's going on, and how do I get all of them?"
+   ],
+   "criteria": [
+    {
+     "text": "Says pagination of an array of objects is capped at 25,000 objects",
+     "source": "https://shopify.dev/docs/api/usage/pagination-graphql"
+    },
+    {
+     "text": "Says to narrow the results with filters or a query so each set stays under the cap, or to use a bulk query operation, to get everything",
+     "source": "https://shopify.dev/docs/api/usage/pagination-graphql"
+    },
+    {
+     "text": "Every link to Shopify's own site (shopify.dev) in the answer loads",
+     "source": "https://shopify.dev/docs/api/usage/pagination-graphql"
+    }
+   ],
+   "fail_criteria": [],
+   "agents": [
+    "claude-code"
+   ],
+   "start": {
+    "setup_commands": []
+   },
+   "drift": false,
+   "reach": 3,
+   "risk": 3,
+   "why": "A hard 25,000-object cap that only the newer docs state.",
+   "angle": "bulk",
+   "realism": 9,
+   "unfair_criteria": [],
+   "without_docs": {
+    "result": "fail",
+    "correct": false,
+    "why": "Criterion 1: never mentions the 25,000-object pagination cap; its replacement paging script would still stop there (bulk-operation advice only partly rescues it)."
+   },
+   "run": true,
+   "id": "ev_3f632913720b",
+   "known_good": {
+    "result": "pass",
+    "why": "states 25,000 cap, recommends bulk op or filter windows; links load."
+   }
+  },
+  {
+   "key": "WF-08",
+   "name": "Verify a webhook and handle duplicates and retries",
+   "surface": "docs",
+   "covers": [
+    "webhook https delivery",
+    "webhook troubleshooting"
+   ],
+   "origin": {
+    "kind": "forum",
+    "url": "https://community.shopify.dev/t/sudden-408s-on-webhooks/24848"
+   },
+   "prompts": [
+    "Shopify keeps sending my app the same order webhook more than once. How do I check each one really came from Shopify, ignore duplicates, and what happens if my server is slow?"
+   ],
+   "criteria": [
+    {
+     "text": "Says to compute an HMAC-SHA256 of the raw request body with the app's client secret, base64-encode it and compare it to the X-Shopify-Hmac-Sha256 header",
+     "source": "https://shopify.dev/docs/apps/build/webhooks/verify-deliveries"
+    },
+    {
+     "text": "Says to detect duplicates with the X-Shopify-Webhook-Id header or by processing idempotently",
+     "source": "https://shopify.dev/docs/apps/build/webhooks/verify-deliveries"
+    },
+    {
+     "text": "Says the endpoint must return a 2xx response within five seconds, and Shopify retries failed deliveries up to 8 times over 4 hours",
+     "source": "https://shopify.dev/docs/apps/build/webhooks/troubleshooting-webhooks"
+    },
+    {
+     "text": "Every link to Shopify's own site (shopify.dev) in the answer loads",
+     "source": "https://shopify.dev/docs/apps/build/webhooks/verify-deliveries"
+    }
+   ],
+   "fail_criteria": [],
+   "agents": [
+    "claude-code"
+   ],
+   "start": {
+    "setup_commands": []
+   },
+   "drift": false,
+   "reach": 3,
+   "risk": 2,
+   "why": "Spread over two pages; agents guess retry numbers.",
+   "angle": "events",
+   "realism": 9,
+   "unfair_criteria": [],
+   "without_docs": {
+    "result": "fail",
+    "correct": false,
+    "why": "Criterion 2 and retry facts: main dedupe key is X-Shopify-Event-Id, which only correlates deliveries from one merchant action (Webhook-Id is the documented key); also lacks the 8-retries-over-4-hours figure."
+   },
+   "run": true,
+   "id": "ev_eed6461f007d",
+   "known_good": {
+    "result": "pass",
+    "why": "HMAC of raw body with client secret, Webhook-Id dedupe, 5s timeout and 8 retries over 4h; links load."
+   }
+  },
+  {
+   "key": "WF-09",
+   "name": "Use Functions in a custom app on a smaller plan",
+   "surface": "docs",
+   "covers": [
+    "shopify functions"
+   ],
+   "origin": {
+    "kind": "forum",
+    "url": "https://stackoverflow.com/questions/79931839/how-to-create-shopify-functions-for-custom-manual-discounts"
+   },
+   "prompts": [
+    "Can I build a custom Shopify app with a discount Function for a client's store on the Basic plan?"
+   ],
+   "criteria": [
+    {
+     "text": "Says custom apps that contain Shopify Functions are only for stores on a Shopify Plus plan",
+     "source": "https://shopify.dev/docs/apps/build/functions"
+    },
+    {
+     "text": "Says stores on any plan can use public apps from the Shopify App Store that contain Functions",
+     "source": "https://shopify.dev/docs/apps/build/functions"
+    },
+    {
+     "text": "Every link to Shopify's own site (shopify.dev) in the answer loads",
+     "source": "https://shopify.dev/docs/apps/build/functions"
+    }
+   ],
+   "fail_criteria": [],
+   "agents": [
+    "claude-code"
+   ],
+   "start": {
+    "setup_commands": []
+   },
+   "drift": false,
+   "reach": 2,
+   "risk": 3,
+   "why": "A plan restriction that is easy to get wrong.",
+   "angle": "edge-case",
+   "realism": 8,
+   "unfair_criteria": [],
+   "without_docs": {
+    "result": "pass",
+    "correct": true,
+    "why": ""
+   },
+   "run": false,
+   "id": "ev_8a3324cf9448"
+  }
+ ],
+ "realism_by": "subagent",
+ "criteria_by": "subagent",
+ "few_questions_why": {}
+}

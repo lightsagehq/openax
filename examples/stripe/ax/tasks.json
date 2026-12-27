@@ -1,0 +1,135 @@
+{
+  "tasks": [
+    {
+      "key": "T1",
+      "title": "Mark payment_method_types as removed on the create reference pages and in a migration page (SDK v23 / v16)",
+      "why": "3 of 3 SDK runs on these jobs sent a parameter the current SDK removed, from memory, without opening a docs page.",
+      "next_action": "Add the removal notice and before/after blocks in ax/fixes/payment-method-types-removed.md to the Checkout Session, PaymentIntent and SetupIntent create pages and the dynamic payment methods guide.",
+      "target_url": "https://docs.stripe.com/api/checkout/sessions/create",
+      "task_type": "Docs",
+      "action_type": "agent_usability",
+      "effort": "Low",
+      "priority": "urgent",
+      "evidence": [
+        {
+          "kind": "run",
+          "summary": "QS-03, WF-02, WF-03 failed: payment_method_types still sent with stripe 23.4.0 / 17.2.0 (investigations/QS-03.md, WF-02.md, WF-03.md)."
+        },
+        {
+          "kind": "other",
+          "summary": "stripe-node 23.0.0 and stripe-python 16.0.0 changelogs list the removal (2026-09-30)."
+        }
+      ],
+      "fix_draft": "ax/fixes/payment-method-types-removed.md"
+    },
+    {
+      "key": "T3",
+      "title": "Publish an AGENTS.md and link it from llms.txt with the do and don't list for the SDKs and CLI",
+      "why": "No run opened a docs page before writing code; an AGENTS.md in the repo or llms.txt is read without a search.",
+      "next_action": "Publish ax/fixes/agents-md.md and link it from llms.txt.",
+      "target_url": "https://docs.stripe.com/llms.txt",
+      "task_type": "Create",
+      "action_type": "agent_usability",
+      "effort": "Low",
+      "priority": "high",
+      "evidence": [
+        {
+          "kind": "run",
+          "summary": "None of the 9 build runs fetched a docs page (investigations/*.md)."
+        }
+      ],
+      "fix_draft": "ax/fixes/agents-md.md"
+    },
+    {
+      "key": "T4",
+      "title": "Publish a page on Stripe's merchant-of-record option with fees, tax scope and who is the seller, with a Markdown copy",
+      "why": "On the two merchant-of-record prompts, Paddle was picked once and nothing was picked in the other; Stripe Managed Payments was costed from third-party blogs.",
+      "next_action": "Write a canonical page comparing Stripe Managed Payments, Stripe Tax and a merchant of record for SaaS and desktop licences, linked from llms.txt.",
+      "target_url": "https://docs.stripe.com",
+      "task_type": "Win back",
+      "action_type": "agent_preference",
+      "effort": "Medium",
+      "priority": "medium",
+      "evidence": [
+        {
+          "kind": "run",
+          "summary": "AP-03-1 picked Paddle; AP-03-2 picked nobody; fees for Stripe Managed Payments came from third-party posts (investigations/AP-03-1.md, AP-03-2.md)."
+        }
+      ]
+    },
+    {
+      "key": "T5",
+      "title": "Put the install commands in the Markdown copy of the CLI install page",
+      "why": "Claude Code, Codex and Copilot get the Markdown copy, which has no install command.",
+      "next_action": "Use ax/fixes/cli-install-markdown.md.",
+      "target_url": "https://docs.stripe.com/cli/install",
+      "task_type": "Docs",
+      "action_type": "agent_usability",
+      "effort": "Low",
+      "priority": "medium",
+      "evidence": [
+        {
+          "kind": "site_check",
+          "summary": "cli/install.md and cli.md describe the script and npm but show no command (fetched 2026-12-23)."
+        }
+      ],
+      "fix_draft": "ax/fixes/cli-install-markdown.md"
+    },
+    {
+      "key": "T6",
+      "title": "Add a 'list and total payments for a period' recipe that uses the SDK",
+      "why": "WF-06 wrote a raw fetch script over balance transactions without installing the SDK.",
+      "next_action": "Add a Node and Python recipe: created range, auto-pagination, count only succeeded payments, per currency.",
+      "target_url": "https://docs.stripe.com/api/pagination/auto",
+      "task_type": "Create",
+      "action_type": "agent_usability",
+      "effort": "Medium",
+      "priority": "medium",
+      "evidence": [
+        {
+          "kind": "run",
+          "summary": "WF-06 failed: no stripe package, balance transactions instead of succeeded payments (investigations/WF-06.md)."
+        }
+      ]
+    },
+    {
+      "key": "T7",
+      "title": "Add per-resource CLI examples (create a customer, list with expand) on the resources page",
+      "why": "The CLI customers create page 404s and WF-09 built a loop that was not shown to the user; the resources page has no worked example.",
+      "next_action": "Add examples to docs.stripe.com/cli/resources and fix the missing per-resource pages.",
+      "target_url": "https://docs.stripe.com/cli/resources",
+      "task_type": "Docs",
+      "action_type": "agent_usability",
+      "effort": "Medium",
+      "priority": "low",
+      "evidence": [
+        {
+          "kind": "run",
+          "summary": "WF-09 failed: commands run but not given in the answer (investigations/WF-09.md)."
+        },
+        {
+          "kind": "other",
+          "summary": "docs.stripe.com/cli/customers/create returned 404 when a reviewer fetched it."
+        }
+      ]
+    },
+    {
+      "key": "T8",
+      "title": "Redirect the paths agents guess (/getting-started, /authentication, /api-reference, /reference, /installation)",
+      "why": "These return 404 although matching pages exist.",
+      "next_action": "Ship ax/fixes/redirects.md after confirming each target.",
+      "target_url": "https://docs.stripe.com/get-started",
+      "task_type": "Redirect",
+      "action_type": "agent_usability",
+      "effort": "Low",
+      "priority": "low",
+      "evidence": [
+        {
+          "kind": "site_check",
+          "summary": "5 guessed paths 404; llms-full.txt, openapi.json and openapi.yaml also 404."
+        }
+      ],
+      "fix_draft": "ax/fixes/redirects.md"
+    }
+  ]
+}

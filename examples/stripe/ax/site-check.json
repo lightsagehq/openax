@@ -1,0 +1,1565 @@
+{
+  "docs_url": "https://docs.stripe.com",
+  "requested_url": null,
+  "checked_at": "2026-12-22T17:59:48+00:00",
+  "discovery": {
+    "method": "sitemap",
+    "sitemaps": [
+      "https://docs.stripe.com/sitemap.xml"
+    ],
+    "docs_pages_found": 5388
+  },
+  "profiles": [
+    {
+      "id": "browser",
+      "label": "Browser (baseline)",
+      "agents": "a person in Chrome",
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+    },
+    {
+      "id": "claude-code",
+      "label": "Claude Code (WebFetch)",
+      "agents": "Claude Code",
+      "ua": "Claude-User (claude-code/2.1.296; +https://support.anthropic.com/)",
+      "accept": "text/markdown, text/html, */*"
+    },
+    {
+      "id": "chatgpt-user",
+      "label": "Codex and ChatGPT (ChatGPT-User)",
+      "agents": "Codex, ChatGPT",
+      "ua": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+      "accept": "text/markdown, text/html, */*"
+    },
+    {
+      "id": "curl",
+      "label": "Terminal (curl)",
+      "agents": "Cursor, Gemini CLI, OpenCode, and any agent reading docs from its shell",
+      "ua": "curl/8.14.1",
+      "accept": "*/*"
+    },
+    {
+      "id": "cursor-fetch",
+      "label": "Cursor (server-side fetch)",
+      "agents": "Cursor",
+      "ua": "got (https://github.com/sindresorhus/got)",
+      "accept": "*/*"
+    },
+    {
+      "id": "vscode",
+      "label": "GitHub Copilot (VS Code fetch)",
+      "agents": "GitHub Copilot in VS Code",
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Code/1.109.5 Chrome/142.0.7444.175 Electron/39.3.0 Safari/537.36",
+      "accept": "text/markdown, text/html;q=0.9, application/xhtml+xml;q=0.9, application/xml;q=0.8, */*;q=0.7"
+    }
+  ],
+  "pages": [
+    {
+      "url": "https://docs.stripe.com/",
+      "by_profile": {
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 204,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 136,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 204,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 510,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Stripe DocumentationThe Stripe Docs logo"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 510,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Stripe DocumentationThe Stripe Docs logo"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 510,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Stripe DocumentationThe Stripe Docs logo"
+        }
+      },
+      "markdown_copy": {
+        "ok": false,
+        "tried": [
+          {
+            "url": "https://docs.stripe.com/index.md",
+            "status": 404,
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.stripe.com/connect/oauth-reference",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2880,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2880,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2871,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Connect OAuth reference | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2812,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2871,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Connect OAuth reference | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2871,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Connect OAuth reference | Stripe DocumentationThe Stripe Docs logo"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.stripe.com/connect/oauth-reference.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.stripe.com/terminal/references/api/js-sdk",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3538,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3538,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3470,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3616,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "JavaScript API reference | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3616,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "JavaScript API reference | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3616,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "JavaScript API reference | Stripe DocumentationThe Stripe Docs logo"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.stripe.com/terminal/references/api/js-sdk.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.stripe.com/terminal/references/sdk-versioning",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 943,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 943,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 875,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1069,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Terminal SDK versioning and support | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1069,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Terminal SDK versioning and support | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1069,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Terminal SDK versioning and support | Stripe DocumentationThe Stripe Docs logo"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.stripe.com/terminal/references/sdk-versioning.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.stripe.com/terminal/references/sdk-migration-guide",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 42,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 42,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 42,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3470,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Terminal SDK migration guide | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3470,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Terminal SDK migration guide | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3470,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Terminal SDK migration guide | Stripe DocumentationThe Stripe Docs logo"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.stripe.com/terminal/references/sdk-migration-guide.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.stripe.com/stripe-apps/reference/extensions-sdk-api",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2869,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2869,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2801,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3292,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "UI Extension SDK API reference | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3292,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "UI Extension SDK API reference | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3292,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "UI Extension SDK API reference | Stripe DocumentationThe Stripe Docs logo"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.stripe.com/stripe-apps/reference/extensions-sdk-api.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.stripe.com/terminal/references/sdk-v4-migration-guide",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 43,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 43,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1997,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Terminal SDK V4 migration guide | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 43,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1997,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Terminal SDK V4 migration guide | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1997,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Terminal SDK V4 migration guide | Stripe DocumentationThe Stripe Docs logo"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.stripe.com/terminal/references/sdk-v4-migration-guide.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.stripe.com/terminal/references/sdk-v5-migration-guide",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 43,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 43,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 43,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2520,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Terminal SDK V5 migration guide | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2520,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Terminal SDK V5 migration guide | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2520,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Terminal SDK V5 migration guide | Stripe DocumentationThe Stripe Docs logo"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.stripe.com/terminal/references/sdk-v5-migration-guide.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.stripe.com/terminal/references/sdk-v3-migration-guide",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 46,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 46,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 46,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1521,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Terminal SDK V3 migration guide | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1521,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Terminal SDK V3 migration guide | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1521,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Terminal SDK V3 migration guide | Stripe DocumentationThe Stripe Docs logo"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.stripe.com/terminal/references/sdk-v3-migration-guide.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.stripe.com/stripe-apps/api-authentication/managed-api-keys",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 980,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 980,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 912,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1285,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Managed API keys | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1285,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Managed API keys | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1285,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Managed API keys | Stripe DocumentationThe Stripe Docs logo"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.stripe.com/stripe-apps/api-authentication/managed-api-keys.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.stripe.com/issuing/controls/real-time-authorizations/quickstart",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3652,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 309,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Set up and manage real-time authorisations | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3652,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 309,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Set up and manage real-time authorisations | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 3584,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 309,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Set up and manage real-time authorisations | Stripe DocumentationThe Stripe Docs logo"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.stripe.com/issuing/controls/real-time-authorizations/quickstart.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.stripe.com/changelog/acacia/2024-09-30/error-code-invalid-mandate-reference-prefix",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 979,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 458,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Adds new error code for invalid mandate prefixes to Bacs Direct Debit and SEPA Direct Debit payments | Stripe Documentat"
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 911,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 458,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Adds new error code for invalid mandate prefixes to Bacs Direct Debit and SEPA Direct Debit payments | Stripe Documentat"
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 979,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 458,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Adds new error code for invalid mandate prefixes to Bacs Direct Debit and SEPA Direct Debit payments | Stripe Documentat"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.stripe.com/changelog/acacia/2024-09-30/error-code-invalid-mandate-reference-prefix.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.stripe.com/sdks",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 234,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 234,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 166,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 414,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Stripe SDKs | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 414,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Stripe SDKs | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 414,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Stripe SDKs | Stripe DocumentationThe Stripe Docs logo"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.stripe.com/sdks.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.stripe.com/sdks/ios",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 258,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 258,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 190,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 401,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Stripe iOS SDK | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 401,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Stripe iOS SDK | Stripe DocumentationThe Stripe Docs logo"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 401,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Stripe iOS SDK | Stripe DocumentationThe Stripe Docs logo"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.stripe.com/sdks/ios.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://docs.stripe.com/api/errors",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 818,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 818,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 712,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1353,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Errors | Stripe API Reference"
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1353,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Errors | Stripe API Reference"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1353,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Errors | Stripe API Reference"
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://docs.stripe.com/api/errors.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    }
+  ],
+  "llms": {
+    "llms.txt": [
+      {
+        "url": "https://docs.stripe.com/llms.txt",
+        "status": 200,
+        "ok": true
+      }
+    ],
+    "llms-full.txt": [
+      {
+        "url": "https://docs.stripe.com/llms-full.txt",
+        "status": 404,
+        "ok": false
+      }
+    ]
+  },
+  "llms_txt_broken_links": [],
+  "llms_txt_links_checked": 25,
+  "robots": {
+    "found": true,
+    "Claude-User": true,
+    "ChatGPT-User": true,
+    "*": true
+  },
+  "guessed_paths": [
+    {
+      "url": "https://docs.stripe.com/llms-full.txt",
+      "status": 404
+    },
+    {
+      "url": "https://docs.stripe.com/quickstart",
+      "status": 200,
+      "redirects_to": "https://docs.stripe.com/payments"
+    },
+    {
+      "url": "https://docs.stripe.com/getting-started",
+      "status": 404,
+      "nearest_page": "https://docs.stripe.com/get-started"
+    },
+    {
+      "url": "https://docs.stripe.com/installation",
+      "status": 404,
+      "nearest_page": "https://docs.stripe.com/cli/install"
+    },
+    {
+      "url": "https://docs.stripe.com/authentication",
+      "status": 404,
+      "nearest_page": "https://docs.stripe.com/api/authentication"
+    },
+    {
+      "url": "https://docs.stripe.com/errors",
+      "status": 200,
+      "redirects_to": "https://docs.stripe.com/error-codes"
+    },
+    {
+      "url": "https://docs.stripe.com/api-reference",
+      "status": 404,
+      "nearest_page": "https://docs.stripe.com/api"
+    },
+    {
+      "url": "https://docs.stripe.com/reference",
+      "status": 404,
+      "nearest_page": "https://docs.stripe.com/api"
+    },
+    {
+      "url": "https://docs.stripe.com/sdks",
+      "status": 200
+    },
+    {
+      "url": "https://docs.stripe.com/changelog",
+      "status": 200
+    },
+    {
+      "url": "https://docs.stripe.com/openapi.json",
+      "status": 404
+    },
+    {
+      "url": "https://docs.stripe.com/openapi.yaml",
+      "status": 404
+    }
+  ],
+  "summary": {
+    "by_profile": {
+      "browser": {
+        "label": "Browser (baseline)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 0
+      },
+      "claude-code": {
+        "label": "Claude Code (WebFetch)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 15
+      },
+      "chatgpt-user": {
+        "label": "Codex and ChatGPT (ChatGPT-User)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 15
+      },
+      "curl": {
+        "label": "Terminal (curl)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 0
+      },
+      "cursor-fetch": {
+        "label": "Cursor (server-side fetch)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 0
+      },
+      "vscode": {
+        "label": "GitHub Copilot (VS Code fetch)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 15
+      }
+    },
+    "blocked_for_agents_but_not_browsers": [],
+    "blocked_for_every_profile": [],
+    "markdown_copies": 14,
+    "pages": 15,
+    "llms_txt": true,
+    "llms_full_txt": false,
+    "llms_txt_broken_links": 0,
+    "robots_blocks": [],
+    "guessed_404": [
+      "https://docs.stripe.com/llms-full.txt",
+      "https://docs.stripe.com/getting-started",
+      "https://docs.stripe.com/installation",
+      "https://docs.stripe.com/authentication",
+      "https://docs.stripe.com/api-reference",
+      "https://docs.stripe.com/reference",
+      "https://docs.stripe.com/openapi.json",
+      "https://docs.stripe.com/openapi.yaml"
+    ]
+  }
+}

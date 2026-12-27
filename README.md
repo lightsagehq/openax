@@ -108,7 +108,9 @@ For a full check, it stops at these points:
    them, then say yes.
 
 When it's done, read `ax/runs/<date>/report.md`. Drafts of the top fixes are in
-`ax/fixes/`; it changes your site or code only if you ask.
+`ax/fixes/`; it changes your site or code only if you ask. To see what a
+finished run looks like first, read the [examples](examples/): full checks on
+Stripe, Shopify, Firecrawl, Neon and Trigger.dev.
 
 After you ship a fix, ask it to rerun. It reruns only what the fix should
 change, asks you to approve those runs, and compares them with the earlier

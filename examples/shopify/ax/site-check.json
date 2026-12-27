@@ -1,0 +1,1528 @@
+{
+  "docs_url": "https://shopify.dev/docs",
+  "requested_url": null,
+  "checked_at": "2026-12-22T18:32:22+00:00",
+  "discovery": {
+    "method": "sitemap",
+    "sitemaps": [
+      "https://shopify.dev/sitemap_md.xml",
+      "https://shopify.dev/sitemap.xml",
+      "https://shopify.dev/docs/sitemap.xml",
+      "https://shopify.dev/sitemap_standard.xml.gz"
+    ],
+    "docs_pages_found": 8570
+  },
+  "profiles": [
+    {
+      "id": "browser",
+      "label": "Browser (baseline)",
+      "agents": "a person in Chrome",
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+    },
+    {
+      "id": "claude-code",
+      "label": "Claude Code (WebFetch)",
+      "agents": "Claude Code",
+      "ua": "Claude-User (claude-code/2.1.296; +https://support.anthropic.com/)",
+      "accept": "text/markdown, text/html, */*"
+    },
+    {
+      "id": "chatgpt-user",
+      "label": "Codex and ChatGPT (ChatGPT-User)",
+      "agents": "Codex, ChatGPT",
+      "ua": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+      "accept": "text/markdown, text/html, */*"
+    },
+    {
+      "id": "curl",
+      "label": "Terminal (curl)",
+      "agents": "Cursor, Gemini CLI, OpenCode, and any agent reading docs from its shell",
+      "ua": "curl/8.14.1",
+      "accept": "*/*"
+    },
+    {
+      "id": "cursor-fetch",
+      "label": "Cursor (server-side fetch)",
+      "agents": "Cursor",
+      "ua": "got (https://github.com/sindresorhus/got)",
+      "accept": "*/*"
+    },
+    {
+      "id": "vscode",
+      "label": "GitHub Copilot (VS Code fetch)",
+      "agents": "GitHub Copilot in VS Code",
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Code/1.109.5 Chrome/142.0.7444.175 Electron/39.3.0 Safari/537.36",
+      "accept": "text/markdown, text/html;q=0.9, application/xhtml+xml;q=0.9, application/xml;q=0.8, */*;q=0.7"
+    }
+  ],
+  "pages": [
+    {
+      "url": "https://shopify.dev/docs",
+      "by_profile": {
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 782,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 782,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 996,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Shopify Dev Docs"
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 996,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Shopify Dev Docs"
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/html",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 996,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": false,
+          "title": "Shopify Dev Docs"
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 782,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": true,
+        "tried": [
+          {
+            "url": "https://shopify.dev/docs.md",
+            "status": 200,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://shopify.dev/docs/api/shop-sdk/reference/login.md",
+      "by_profile": {
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1850,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1850,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1850,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1850,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1850,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1850,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": false,
+        "tried": [
+          {
+            "url": "https://shopify.dev/docs/api/shop-sdk/reference/login.md.md",
+            "status": 404,
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://shopify.dev/docs/api/shop-sdk/reference/shop-sdk.md",
+      "by_profile": {
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 4852,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 4852,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 4852,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 4852,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 4852,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 4852,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": false,
+        "tried": [
+          {
+            "url": "https://shopify.dev/docs/api/shop-sdk/reference/shop-sdk.md.md",
+            "status": 404,
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://shopify.dev/docs/api/shop-sdk/reference/listener.md",
+      "by_profile": {
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 540,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 540,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 540,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 540,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 540,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 540,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": false,
+        "tried": [
+          {
+            "url": "https://shopify.dev/docs/api/shop-sdk/reference/listener.md.md",
+            "status": 404,
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://shopify.dev/docs/api/shop-sdk/reference/lead-capture.md",
+      "by_profile": {
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2487,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2487,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2487,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2487,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2487,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2487,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": false,
+        "tried": [
+          {
+            "url": "https://shopify.dev/docs/api/shop-sdk/reference/lead-capture.md.md",
+            "status": 404,
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://shopify.dev/docs/apps/build/performance/admin-installation-oauth.md",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1332,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1332,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1332,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1332,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1332,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 1332,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": false,
+        "tried": [
+          {
+            "url": "https://shopify.dev/docs/apps/build/performance/admin-installation-oauth.md.md",
+            "status": 404,
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://shopify.dev/docs/api/admin-graphql/latest/objects/AppUninstallAppUninstallError.md",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 197,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 197,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 197,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 197,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 197,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 197,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": false,
+        "tried": [
+          {
+            "url": "https://shopify.dev/docs/api/admin-graphql/latest/objects/AppUninstallAppUninstallError.md.md",
+            "status": 404,
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://shopify.dev/docs/api/admin-graphql/latest/enums/AppUninstallAppUninstallErrorCode.md",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 107,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 107,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 107,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 107,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 107,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 107,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": false,
+        "tried": [
+          {
+            "url": "https://shopify.dev/docs/api/admin-graphql/latest/enums/AppUninstallAppUninstallErrorCode.md.md",
+            "status": 404,
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://shopify.dev/docs/api/shop-sdk.md",
+      "by_profile": {
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 770,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 770,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 770,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 770,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 770,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 770,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": false,
+        "tried": [
+          {
+            "url": "https://shopify.dev/docs/api/shop-sdk.md.md",
+            "status": 404,
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://shopify.dev/docs/api/ajax/reference.md",
+      "by_profile": {
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 122,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 122,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 122,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 122,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 122,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 122,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": false,
+        "tried": [
+          {
+            "url": "https://shopify.dev/docs/api/ajax/reference.md.md",
+            "status": 404,
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://shopify.dev/docs/api/usage/web-bot-auth.md",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2565,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2565,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2565,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2565,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2565,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 2565,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": false,
+        "tried": [
+          {
+            "url": "https://shopify.dev/docs/api/usage/web-bot-auth.md.md",
+            "status": 404,
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://shopify.dev/docs/api/ajax/reference/cart.md",
+      "by_profile": {
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 4722,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 4722,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 4722,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 4722,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 4722,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 4722,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": false,
+        "tried": [
+          {
+            "url": "https://shopify.dev/docs/api/ajax/reference/cart.md.md",
+            "status": 404,
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://shopify.dev/docs/api/usage/authentication.md",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 653,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 653,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 653,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 653,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 653,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 653,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": false,
+        "tried": [
+          {
+            "url": "https://shopify.dev/docs/api/usage/authentication.md.md",
+            "status": 404,
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://shopify.dev/docs/api/shop/guides/shop-sdk.md",
+      "by_profile": {
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 807,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 807,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 807,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 807,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 807,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 807,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": false,
+        "tried": [
+          {
+            "url": "https://shopify.dev/docs/api/shop/guides/shop-sdk.md.md",
+            "status": 404,
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://shopify.dev/docs/api/ajax/reference/product.md",
+      "by_profile": {
+        "browser": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 446,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "claude-code": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 446,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "cursor-fetch": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 446,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "curl": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 446,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "chatgpt-user": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 446,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        },
+        "vscode": {
+          "status": 200,
+          "final_url": null,
+          "content_type": "text/markdown",
+          "error": null,
+          "blocked": false,
+          "block_reason": null,
+          "words": 446,
+          "js_only": false,
+          "js_only_hurts": false,
+          "markdown": true
+        }
+      },
+      "markdown_copy": {
+        "ok": false,
+        "tried": [
+          {
+            "url": "https://shopify.dev/docs/api/ajax/reference/product.md.md",
+            "status": 404,
+            "ok": false
+          }
+        ]
+      }
+    }
+  ],
+  "llms": {
+    "llms.txt": [
+      {
+        "url": "https://shopify.dev/llms.txt",
+        "status": 200,
+        "ok": true
+      },
+      {
+        "url": "https://shopify.dev/docs/llms.txt",
+        "status": 404,
+        "ok": false
+      }
+    ],
+    "llms-full.txt": [
+      {
+        "url": "https://shopify.dev/llms-full.txt",
+        "status": 200,
+        "ok": true
+      },
+      {
+        "url": "https://shopify.dev/docs/llms-full.txt",
+        "status": 404,
+        "ok": false
+      }
+    ]
+  },
+  "llms_txt_broken_links": [],
+  "llms_txt_links_checked": 25,
+  "robots": {
+    "found": true,
+    "Claude-User": true,
+    "ChatGPT-User": true,
+    "*": true
+  },
+  "guessed_paths": [
+    {
+      "url": "https://shopify.dev/docs/quickstart",
+      "status": 404
+    },
+    {
+      "url": "https://shopify.dev/docs/getting-started",
+      "status": 404
+    },
+    {
+      "url": "https://shopify.dev/docs/installation",
+      "status": 404
+    },
+    {
+      "url": "https://shopify.dev/docs/authentication",
+      "status": 404
+    },
+    {
+      "url": "https://shopify.dev/docs/errors",
+      "status": 404
+    },
+    {
+      "url": "https://shopify.dev/docs/api-reference",
+      "status": 404
+    },
+    {
+      "url": "https://shopify.dev/docs/reference",
+      "status": 404
+    },
+    {
+      "url": "https://shopify.dev/docs/sdks",
+      "status": 404
+    },
+    {
+      "url": "https://shopify.dev/docs/changelog",
+      "status": 404
+    },
+    {
+      "url": "https://shopify.dev/openapi.json",
+      "status": 404
+    },
+    {
+      "url": "https://shopify.dev/openapi.yaml",
+      "status": 404
+    }
+  ],
+  "summary": {
+    "by_profile": {
+      "browser": {
+        "label": "Browser (baseline)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 14
+      },
+      "claude-code": {
+        "label": "Claude Code (WebFetch)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 15
+      },
+      "chatgpt-user": {
+        "label": "Codex and ChatGPT (ChatGPT-User)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 15
+      },
+      "curl": {
+        "label": "Terminal (curl)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 14
+      },
+      "cursor-fetch": {
+        "label": "Cursor (server-side fetch)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 14
+      },
+      "vscode": {
+        "label": "GitHub Copilot (VS Code fetch)",
+        "pages": 15,
+        "readable": 15,
+        "blocked": [],
+        "empty_without_js": [],
+        "errors": [],
+        "markdown_on_request": 15
+      }
+    },
+    "blocked_for_agents_but_not_browsers": [],
+    "blocked_for_every_profile": [],
+    "markdown_copies": 1,
+    "pages": 15,
+    "llms_txt": true,
+    "llms_full_txt": true,
+    "llms_txt_broken_links": 0,
+    "robots_blocks": [],
+    "guessed_404": [
+      "https://shopify.dev/docs/quickstart",
+      "https://shopify.dev/docs/getting-started",
+      "https://shopify.dev/docs/installation",
+      "https://shopify.dev/docs/authentication",
+      "https://shopify.dev/docs/errors",
+      "https://shopify.dev/docs/api-reference",
+      "https://shopify.dev/docs/reference",
+      "https://shopify.dev/docs/sdks",
+      "https://shopify.dev/docs/changelog",
+      "https://shopify.dev/openapi.json",
+      "https://shopify.dev/openapi.yaml"
+    ]
+  }
+}

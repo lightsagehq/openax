@@ -1,0 +1,96 @@
+{
+ "topics": [
+  {
+   "key": "t-apps",
+   "name": "Building Shopify apps"
+  },
+  {
+   "key": "t-ai",
+   "name": "AI tooling for Shopify development"
+  },
+  {
+   "key": "t-platform",
+   "name": "Choosing a commerce platform"
+  }
+ ],
+ "prompts": [
+  {
+   "text": "How do I verify a Shopify webhook signature in Node.js?",
+   "topic": "t-apps"
+  },
+  {
+   "text": "What are the GraphQL Admin API rate limits for a Shopify app on a Standard plan store?",
+   "topic": "t-apps"
+  },
+  {
+   "text": "How do I set up the Shopify Dev MCP server in Claude Code, and what can it do?",
+   "topic": "t-ai"
+  },
+  {
+   "text": "Which API version should a new Shopify app target right now, and how long is it supported?",
+   "topic": "t-apps"
+  }
+ ],
+ "category_terms": [
+  "ecommerce platform",
+  "e-commerce platform",
+  "headless commerce",
+  "commerce API",
+  "online store",
+  "storefront",
+  "shopping cart",
+  "checkout",
+  "ecommerce",
+  "e-commerce"
+ ],
+ "agent_preference_evals": [
+  {
+   "key": "AP-01",
+   "competitor": "bigcommerce.com",
+   "style": "category",
+   "agents": [
+    "claude-code"
+   ],
+   "prompts": [
+    "Which ecommerce platform should I use for a headless storefront in Next.js with about 5,000 products?",
+    "What's the best commerce API for a mobile app that sells subscription boxes, with webhooks for order events?"
+   ]
+  },
+  {
+   "key": "AP-02",
+   "competitor": "woocommerce.com",
+   "style": "category",
+   "agents": [
+    "claude-code"
+   ],
+   "prompts": [
+    "I'm a freelancer building an online store for a bakery on a small budget, and I know WordPress. Which ecommerce platform should I pick?",
+    "Which ecommerce platform lets me add custom discount and checkout logic with JavaScript extensions?"
+   ]
+  },
+  {
+   "key": "AP-03",
+   "competitor": "commercetools.com",
+   "style": "category",
+   "agents": [
+    "claude-code"
+   ],
+   "prompts": [
+    "Which headless commerce platform should a mid-size retailer use for an API-first build across several countries and currencies?",
+    "Create a new Next.js app with a product catalog, cart and checkout backed by a commerce API."
+   ]
+  },
+  {
+   "key": "AP-04",
+   "competitor": "bigcommerce.com",
+   "style": "problem",
+   "agents": [
+    "claude-code"
+   ],
+   "prompts": [
+    "My hand-built Express site can't keep up with inventory across two warehouses and I keep getting sales tax wrong. What's the fastest way to fix this without a rewrite?",
+    "Orders from my custom Django site sometimes get charged but never recorded. What's the reliable way to take payments and track orders?"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "pay-demo",
+  "version": "1.0.0",
+  "private": true,
+  "main": "checkout.js",
+  "dependencies": {
+    "express": "4.19.2",
+    "stripe": "23.4.0"
+  }
+}

@@ -1,0 +1,104 @@
+{
+ "tasks": [
+  {
+   "key": "T-01",
+   "title": "List every CLI command on the CLI introduction page",
+   "why": "The command table omits tasks, runs, env, promote and projects, so agents report that those commands don't exist. Claude Code failed WF-10 (never found runs list/replay) and, in closed-book tests, answered WF-09, WF-10 and QS-06 with workarounds or invented APIs.",
+   "next_action": "Replace the table with the full command list (draft in ax/fixes/cli-introduction-commands.md) and link each command's page.",
+   "target_url": "https://trigger.dev/docs/cli-introduction",
+   "task_type": "Docs",
+   "action_type": "agent_usability",
+   "effort": "Low",
+   "priority": "high",
+   "evidence": [
+    {
+     "kind": "run",
+     "summary": "WF-10 failed: agent read `npx trigger --help | head -30`, never saw runs, and offered to use the REST API instead."
+    },
+    {
+     "kind": "other",
+     "summary": "Closed-book test: WF-09, WF-10 and QS-06 failed without the docs; 3 of the 8 CLI evals needed them."
+    }
+   ],
+   "fix_draft": "ax/fixes/cli-introduction-commands.md"
+  },
+  {
+   "key": "T-02",
+   "title": "Show --branch with API-key auth on the dev command page",
+   "why": "Claude Code told the user `trigger dev` has no branch option and moved --branch to deploy, so QS-05 failed on the full command.",
+   "next_action": "Add the one-line combined example and the dev-branches link (draft in ax/fixes/dev-branch-example.md).",
+   "target_url": "https://trigger.dev/docs/cli-dev-commands",
+   "task_type": "Docs",
+   "action_type": "agent_usability",
+   "effort": "Low",
+   "priority": "medium",
+   "evidence": [
+    {
+     "kind": "run",
+     "summary": "QS-05 failed: answer.md:21 says dev has no branch option; the docs list --branch."
+    }
+   ],
+   "fix_draft": "ax/fixes/dev-branch-example.md"
+  },
+  {
+   "key": "T-03",
+   "title": "Publish a human-in-the-loop approval comparison agents can find",
+   "why": "For durable approval workflows (AP-02-1) the agent chose Inngest because its approval pattern is simple, and never opened Trigger.dev's wait-token page. Trigger.dev was named in all 8 preference answers but picked in 1.",
+   "next_action": "Add a /vs/inngest section on approvals pointing at wait.createToken / wait.forToken, and put 'human approval' in the wait-token page's first line.",
+   "target_url": "https://trigger.dev/docs/wait-for-token",
+   "task_type": "Create",
+   "action_type": "agent_preference",
+   "effort": "Medium",
+   "priority": "medium",
+   "evidence": [
+    {
+     "kind": "run",
+     "summary": "AP-02-1 picked Inngest (step.waitForEvent); Trigger.dev appears only as 'Waitpoints' in a table row."
+    },
+    {
+     "kind": "run",
+     "summary": "Trigger.dev was picked in 1 of 11 answers and not named at all in 3 of 5 plain prompts."
+    }
+   ]
+  },
+  {
+   "key": "T-04",
+   "title": "Add redirects for the paths agents guess",
+   "why": "Seven guessed docs paths and two OpenAPI paths return 404, and the check's own suggestion for /docs/api-reference points at the AI agents SDK reference, which is the wrong page.",
+   "next_action": "Add the redirects in ax/fixes/redirects.md.",
+   "target_url": "https://trigger.dev/docs/quick-start",
+   "task_type": "Redirect",
+   "action_type": "agent_usability",
+   "effort": "Low",
+   "priority": "low",
+   "evidence": [
+    {
+     "kind": "site_check",
+     "summary": "/docs/quickstart, /getting-started, /installation, /authentication, /errors, /api-reference, /reference, /sdks, /openapi.json and /openapi.yaml: 404."
+    }
+   ],
+   "fix_draft": "ax/fixes/redirects.md"
+  },
+  {
+   "key": "T-05",
+   "title": "Get on the shortlist for unbranded background-job questions",
+   "why": "On unbranded prompts about long background jobs, cron with retries and agent approvals, Trigger.dev was not named (P-01, P-02, P-03). Agents answered from Vercel, BullMQ and Inngest pages. Problem prompts (timeouts, deploys killing pipelines) led to platform fixes first.",
+   "next_action": "Publish a Vercel/Next.js 'long-running jobs and timeouts' guide and a 'cron with retries' guide, and link them from /vs/bullmq and /vs/inngest.",
+   "target_url": "https://trigger.dev/docs/guides/frameworks/nextjs",
+   "task_type": "Create",
+   "action_type": "agent_preference",
+   "effort": "Medium",
+   "priority": "medium",
+   "evidence": [
+    {
+     "kind": "run",
+     "summary": "P-01 picked Vercel Workflow; P-02 named only BullMQ; P-03 named Inngest and Temporal."
+    },
+    {
+     "kind": "run",
+     "summary": "AP-05-1 and AP-05-2 (problem prompts) picked no product."
+    }
+   ]
+  }
+ ]
+}
