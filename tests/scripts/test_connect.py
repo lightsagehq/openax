@@ -77,7 +77,21 @@ class ConnectTest(unittest.TestCase):
         Api.live = False
         result = connect.start(EXAMPLE, self.api)
         self.assertEqual(result["mode"], "upload")
-        self.assertEqual(result["url"], "https://app.lightsage.com/welcome/openax?domain=lumen.dev")
+        self.assertEqual(result["url"], "https://app.lightsage.com/welcome/openax?domain=lumen.dev&utm_source=openax"
+                                        "&utm_medium=skill&utm_campaign=openax&utm_content=import_link")
+
+    def test_the_connect_link_carries_the_utms_and_keeps_its_code(self):
+        Api.live = True
+        result = connect.start(EXAMPLE, self.api)
+        self.assertEqual(result["connect_url"], "https://app.test/connect?code=ABCD-1234&utm_source=openax"
+                                                "&utm_medium=skill&utm_campaign=openax&utm_content=connect_code")
+
+    def test_utms_replace_old_ones_and_keep_everything_else(self):
+        url = connect.with_utm("https://app.test/welcome/openax?code=AB%2BC-12&utm_content=x&empty=#top", "connect_code")
+        self.assertEqual(url, "https://app.test/welcome/openax?code=AB%2BC-12&empty=&utm_source=openax"
+                              "&utm_medium=skill&utm_campaign=openax&utm_content=connect_code#top")
+        self.assertEqual(connect.upload_url("a b.dev"), connect.with_utm(
+            "https://app.lightsage.com/welcome/openax?domain=a+b.dev", "import_link"))
 
     def test_a_refused_bundle_says_what_to_fix(self):
         Api.live = Api.refuse = True

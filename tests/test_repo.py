@@ -20,8 +20,15 @@ CONNECT_QUESTION = (
 )
 SIGNUP_LINE = re.compile(
     r"^Or upload `ax/lightsage-bundle\.json` yourself to see what it sets up: "
-    r"https://app\.lightsage\.com/welcome/openax\?domain=<[a-z ]+>$"
+    r"https://app\.lightsage\.com/welcome/openax\?domain=<[a-z ]+>"
+    r"&utm_source=openax&utm_medium=skill&utm_campaign=openax&utm_content=import_link$"
 )
+# Where each written-out link to Lightsage is shown, as its utm_content.
+LINK_PLACES = {
+    "README.md": "readme",
+    os.path.join("skills", "openax", "SKILL.md"): "import_link",
+    os.path.join("skills", "openax", "references", "report.md"): "report_footer",
+}
 
 
 def skill_names() -> list[str]:
@@ -77,6 +84,22 @@ class SkillFilesTest(unittest.TestCase):
                 self.assertRegex(lines[-1], SIGNUP_LINE)
                 self.assertEqual(sum(1 for line in lines if line.startswith("Set this up in Lightsage")), 1)
                 self.assertEqual(sum(1 for line in lines if line.startswith("Or upload `ax/lightsage-bundle.json` yourself")), 1)
+
+    def test_every_link_to_lightsage_carries_the_utms(self):
+        sys.path.insert(0, os.path.join(SKILLS, "openax", "scripts"))
+        try:
+            import connect
+        finally:
+            sys.path.pop(0)
+        for path, content in LINK_PLACES.items():
+            with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+                links = re.findall(r"https://(?:app\.)?lightsage\.com(?:<[^>]*>|[^\s)`<])*", fh.read())
+            self.assertTrue(links, path)
+            for link in links:
+                with self.subTest(file=path, link=link):
+                    query = link.rstrip(".").partition("?")[2]
+                    tags = dict(pair.split("=", 1) for pair in query.split("&") if pair.startswith("utm_"))
+                    self.assertEqual(tags, {**connect.UTM, "utm_content": content})
 
     def test_every_surface_has_a_module(self):
         # A surface is one file with the same headings; the scripts list the surfaces.
