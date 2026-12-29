@@ -77,7 +77,7 @@ class Config(unittest.TestCase):
 
     def test_criteria_come_from_the_eval(self):
         evals = {e["id"]: e for e in cli_runs.config(self.specs, BRAND, EVALS)["config"]["evals"]}
-        self.assertEqual(evals["qs-01"]["criteria"], ["Uses the lumen package", "Fail if it: Hardcodes the API key"])
+        self.assertEqual(evals["qs-01"]["criteria"], ["Uses the lumen package", "Pass only if it doesn't do this: Hardcodes the API key"])
         self.assertEqual(evals["qs-01"]["name"], "Send a receipt")
 
     def test_mcp_eval_names_the_server_and_only_env_names(self):
