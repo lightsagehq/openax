@@ -139,5 +139,6 @@ python3 <this skill's folder>/scripts/check_results.py ax/runs/<date>
 It fails a finished run with no row, an ungraded criterion, a failure or a pass
 nobody checked again, evidence naming a file or line the run didn't write, a
 `result` the verdicts don't support, a criterion added after the runs, and one changed since the user approved them that no row lists.
-It warns where the Lightsage CLI's own judge came to the other result. Put
+It warns where the Lightsage CLI's own judge came to the other result, and
+notes where it couldn't decide a criterion without failing any. Put
 what it prints under "For the report's Limits" in the report.

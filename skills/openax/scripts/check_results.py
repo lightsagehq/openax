@@ -16,11 +16,12 @@ changed since the user approved the runs that the grade doesn't list in
 Warnings: a run graded by the agent that wrote the evals (`graded_by: self`,
 with its reason),
 a passing criterion whose evidence names no file, and a run where the
-Lightsage CLI's own judge came to the other result.
+Lightsage CLI's own judge came to the other result. A judge that failed no
+criterion but couldn't decide one is a note, not a disagreement.
 
 Ends with what the report lists under Limits: changed criteria, problems no
 criterion covers (`noted`), and where the
-second check or the CLI's judge disagreed.
+second check or the CLI's judge disagreed or couldn't decide.
 """
 
 from __future__ import annotations
@@ -141,8 +142,12 @@ def check(runs: str) -> tuple[list[Finding], list[str]]:
         cli = _load(os.path.join(run_dir, "cli.json"), {})
         verdicts = cli.get("judgeVerdicts") or []
         if verdicts and row.get("result") in ("pass", "fail"):
-            judge = "pass" if all(v.get("pass") for v in verdicts) else "fail"
-            if judge != row["result"]:
+            undecided = [str(v.get("criterion") or "") for v in verdicts if v.get("pass") is None]
+            judge = "fail" if any(v.get("pass") is False for v in verdicts) else "undecided" if undecided else "pass"
+            if judge == "undecided":
+                notes.append(f"{label}: graded {row['result']}; the Lightsage CLI's judge couldn't decide "
+                             + "; ".join(c[:60] for c in undecided))
+            elif judge != row["result"]:
                 found.append(("warning", label, f"graded {row['result']}, but the Lightsage CLI's judge says {judge}"))
                 notes.append(f"{label}: graded {row['result']}; the Lightsage CLI's judge says {judge}")
 
