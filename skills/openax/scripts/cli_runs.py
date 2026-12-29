@@ -93,9 +93,10 @@ def mcp_entry(path: str) -> Tuple[Dict[str, Any], str]:
 
 
 def criteria(ev: Dict[str, Any]) -> List[str]:
-    """The eval's criteria for the CLI's judge, fail criteria phrased as fails."""
+    """The eval's criteria for the CLI's judge. A fail criterion says what a pass means, so a pass is
+    always good: with "Fail if it: ...", judges sometimes passed it because the run did the thing."""
     text = lambda c: c["text"] if isinstance(c, dict) else c  # noqa: E731
-    return [text(c) for c in ev.get("criteria", [])] + [f"Fail if it: {text(c)}" for c in ev.get("fail_criteria", [])]
+    return [text(c) for c in ev.get("criteria", [])] + [f"Pass only if it doesn't do this: {text(c)}" for c in ev.get("fail_criteria", [])]
 
 
 def config(specs: List[Dict[str, Any]], brand: Dict[str, Any], evals: Optional[Dict[str, Any]] = None,

@@ -319,6 +319,19 @@ class CheckResultsTest(unittest.TestCase):
         self.assertEqual(found, [("warning", "graded pass, but the Lightsage CLI's judge says fail")])
         self.assertEqual(notes, ["claude-code/QS-01: graded pass; the Lightsage CLI's judge says fail"])
 
+    def test_a_cli_judge_that_couldnt_decide_is_a_note_not_a_disagreement(self):
+        write(os.path.join(self.run, "claude-code", "QS-01", "cli.json"),
+              {"judgeVerdicts": [{"criterion": "c", "pass": True}, {"criterion": "Every link loads", "pass": None}]})
+        found, notes = self.check()
+        self.assertEqual(found, [])
+        self.assertEqual(notes, ["claude-code/QS-01: graded pass; the Lightsage CLI's judge couldn't decide Every link loads"])
+
+    def test_a_cli_judge_failure_outweighs_an_undecided_criterion(self):
+        write(os.path.join(self.run, "claude-code", "QS-01", "cli.json"),
+              {"judgeVerdicts": [{"criterion": "c", "pass": False}, {"criterion": "d", "pass": None}]})
+        found, _ = self.check()
+        self.assertEqual(found, [("warning", "graded pass, but the Lightsage CLI's judge says fail")])
+
 
 if __name__ == "__main__":
     unittest.main()
