@@ -39,7 +39,7 @@ UPLOAD_URL = "https://app.lightsage.com/welcome/openax"
 UTM = {"utm_source": "openax", "utm_medium": "skill", "utm_campaign": "openax"}
 STATE = os.path.join("ax", ".connect.json")
 KEY_PATH = os.path.join("~", ".config", "lightsage", "api-key")
-VERSION = "0.2.3"
+VERSION = "0.2.4"
 
 
 def with_utm(url: str, content: str) -> str:
