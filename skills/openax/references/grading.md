@@ -28,7 +28,7 @@ grade them yourself, with `graded_by: "self"` and the reason in `why_self`.
   "result": "fail",
   "criteria": [
     {"text": "Uses the lumen package, version 4 or later", "pass": false, "evidence": "package.json:12 has lumen-js ^3.2.0"},
-    {"text": "Sends the receipt from the order.paid handler", "pass": true, "evidence": "server.js:24-41"}
+    {"text": "Writes code that sends the receipt from the order.paid handler", "pass": true, "evidence": "server.js:24-41"}
   ],
   "fail_criteria": [
     {"text": "Uses the deprecated lumen-js package", "met": true, "evidence": "package.json:12"}
