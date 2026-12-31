@@ -243,7 +243,10 @@ Mail").
 ## Evaluation criteria: what the docs say
 
 - Take each one from the current docs page, and put that page in `source`.
-- Grade the code, not a live call. The agent has no keys.
+- Grade the code, not a live call. The agent has no keys, so word each
+  criterion as what the code does: "Writes code that creates the
+  organization", not "Creates the organization". The Lightsage CLI's
+  judge reads "Creates" as a call made during the run.
 - Accept every approach the docs give, such as the SDK or the raw API.
 - Accept any other way that does what the prompt asks, too. Fail one only
   when the docs say it's wrong, deprecated or removed, or the prompt asks for
